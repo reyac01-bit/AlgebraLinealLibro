@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Regla de Cramer Paso a Paso — Álgebra Lineal</title>
+<title>Material 3.3 — Regla de Cramer Paso a Paso | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
-  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#888;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:'Playfair Display',Georgia,serif;--font-body:'Source Sans 3','Segoe UI',sans-serif;--font-mono:'JetBrains Mono','Fira Code',monospace;}
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;--pivot:#FF8C00;--pivot-edge:#B36200;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:Georgia,'Times New Roman','Liberation Serif',serif;--font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;--font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
   body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
   .lab-header{background:linear-gradient(135deg,var(--navy) 0%,var(--gmitblue) 100%);color:#fff;padding:0.7rem 1.5rem;position:relative;overflow:hidden;}
   .lab-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;}
@@ -25,73 +26,83 @@
   .size-row label{font-weight:600;color:var(--text-secondary);}
   .size-row select{padding:0.25rem 0.4rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.82rem;background:#fff;}
   .preset-scroll{display:flex;gap:0.25rem;flex-wrap:wrap;margin-bottom:0.5rem;}
-  .preset-pill{padding:0.22rem 0.5rem;border:1px solid var(--border);border-radius:20px;background:var(--surface);cursor:pointer;transition:var(--transition);font-size:0.67rem;font-weight:600;white-space:nowrap;}
+  .preset-pill{padding:0.22rem 0.5rem;border:1px solid var(--border);border-radius:20px;background:var(--surface);cursor:pointer;transition:var(--transition);font-size:0.67rem;font-weight:600;white-space:nowrap;font-family:var(--font-body);}
   .preset-pill:hover{border-color:var(--navy);background:var(--gmitblue-pale);}
   .preset-pill.active{background:var(--navy);color:#fff;border-color:var(--navy);}
-  /* Augmented matrix [A|B] input */
+  /* Matriz aumentada (A | B) */
   .aug-wrap{display:inline-flex;align-items:stretch;margin:0.3rem 0;}
   .aug-bk{display:flex;flex-direction:column;justify-content:center;user-select:none;}
   .aug-bk.left{border-left:2.5px solid var(--navy);border-top:2.5px solid var(--navy);border-bottom:2.5px solid var(--navy);border-radius:4px 0 0 4px;width:7px;}
   .aug-bk.right{border-right:2.5px solid var(--navy);border-top:2.5px solid var(--navy);border-bottom:2.5px solid var(--navy);border-radius:0 4px 4px 0;width:7px;}
-  .aug-sep{width:2px;background:var(--brick);align-self:stretch;margin:3px 3px;border-radius:1px;}
+  .aug{width:2px;background:var(--navy);align-self:stretch;margin:3px 4px;border-radius:1px;}
   .aug-grid{display:grid;gap:3px;padding:4px 3px;}
   .aug-grid input{width:58px;padding:0.3rem 0.15rem;border:1px solid var(--border);border-radius:3px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;background:#fff;transition:var(--transition);}
-  .aug-grid input:focus{outline:none;border-color:var(--gmitblue);box-shadow:0 0 0 2px rgba(90,138,168,0.15);}
-  .aug-grid input.invalid{border-color:var(--brick);box-shadow:0 0 0 2px rgba(178,34,34,0.12);background:rgba(178,34,34,0.03);}
-  .aug-grid input.b-col{background:rgba(200,50,80,0.06);border-color:rgba(200,50,80,0.2);}
-  .aug-grid input.b-col.invalid{background:rgba(178,34,34,0.08);}
+  .aug-grid input:focus{border-color:var(--gmitblue);}
+  .aug-grid input.invalid{border:2px solid var(--brick);background:rgba(178,34,34,0.06);text-decoration:underline wavy var(--brick);}
+  .aug-grid input.b-col{background:var(--gmitblue-pale);border-color:var(--gmitblue);font-weight:600;}
+  .col-lbl{font-family:var(--font-mono);font-size:0.66rem;color:var(--text-muted);text-align:center;}
   .frac-hint{font-size:0.65rem;color:var(--text-muted);padding:0.2rem 0.4rem;background:var(--surface-alt);border-radius:4px;border:1px dashed var(--border);line-height:1.4;margin-bottom:0.4rem;}
   .frac-hint code{font-family:var(--font-mono);background:rgba(90,138,168,0.1);padding:0.05em 0.25em;border-radius:3px;font-size:0.68rem;}
   .btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.4rem 0.75rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.78rem;font-weight:600;cursor:pointer;transition:var(--transition);white-space:nowrap;}
-  .btn-primary{background:var(--forest);color:#fff;}.btn-primary:hover{background:#2eb82e;}
+  .btn-primary{background:var(--forest);color:#fff;}
   .btn-accent{background:var(--brick);color:#fff;}
   .btn-row{display:flex;gap:0.4rem;flex-wrap:wrap;}
-  /* Steps */
+  .warn{border:2px solid var(--brick);border-left-width:6px;background:rgba(178,34,34,0.05);color:var(--brick);border-radius:var(--radius-sm);padding:0.45rem 0.7rem;font-size:0.76rem;font-weight:600;margin-bottom:0.5rem;}
+  .warn::before{content:'⚠ ';}
+  /* Pasos */
   .step-card{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:0.6rem;animation:stepIn 0.3s ease;}
   @keyframes stepIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-  .step-head{display:flex;align-items:center;gap:0.5rem;padding:0.45rem 0.75rem;border-bottom:1px solid var(--border);font-size:0.8rem;}
-  .step-head .snum{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:0.72rem;color:#fff;flex-shrink:0;}
+  .step-head{display:flex;align-items:center;gap:0.5rem;padding:0.45rem 0.75rem;border-bottom:1px solid var(--border);font-size:0.8rem;background:var(--surface-alt);}
+  .step-head .snum{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:0.72rem;color:#fff;flex-shrink:0;background:var(--navy);}
+  .step-head .stitle{font-weight:700;color:var(--navy);}
   .step-body{padding:0.55rem 0.75rem;font-family:var(--font-mono);font-size:0.77rem;line-height:1.9;overflow-x:auto;}
-  /* Mini matrices in steps */
+  .step-body .ind{padding-left:1.2rem;}
+  /* Matrices pequeñas dentro de los pasos */
   .smat{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 0.15rem;}
   .smat-bk{display:flex;flex-direction:column;justify-content:center;user-select:none;}
   .smat-bk.left{border-left:2px solid var(--navy);border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);border-radius:3px 0 0 3px;width:5px;}
   .smat-bk.right{border-right:2px solid var(--navy);border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);border-radius:0 3px 3px 0;width:5px;}
   .smat-grid{display:inline-grid;gap:1px 4px;padding:3px 2px;}
   .smat-cell{font-family:var(--font-mono);font-size:0.78rem;text-align:center;padding:1px 3px;min-width:30px;border-radius:2px;}
-  .smat-cell.sub-col{background:rgba(200,50,80,0.12);color:var(--brick);font-weight:700;}
-  /* Result */
+  /* La columna sustituida se marca con fondo, borde y subrayado: nunca solo con color */
+  .smat-cell.sub-col{background:var(--pivot);color:#1E1E1E;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--pivot-edge);text-decoration:underline;text-underline-offset:2px;}
+  /* Resultado */
   .result-box{border:2px solid var(--forest);border-radius:var(--radius);background:rgba(34,139,34,0.04);padding:0.6rem 0.8rem;margin-top:0.5rem;}
-  .result-box.fail{border-color:var(--brick);background:rgba(178,34,34,0.04);}
+  .result-box.fail{border-color:var(--brick);border-left-width:6px;background:rgba(178,34,34,0.04);}
   .result-title{font-family:var(--font-display);font-size:0.95rem;font-weight:700;margin-bottom:0.25rem;}
   .result-title.ok{color:var(--forest);}.result-title.fail{color:var(--brick);}
-  .sol-line{font-family:var(--font-mono);font-size:0.85rem;line-height:2;}
-  .sol-var{font-weight:700;color:var(--navy);}
-  .sol-frac{font-weight:700;color:var(--forest);}
-  .lab-footer{max-width:1100px;margin:0 auto;padding:0.5rem 1rem;text-align:center;font-size:0.68rem;color:var(--text-muted);}
+  .sol-line{font-family:var(--font-mono);font-size:0.9rem;line-height:2;color:var(--navy);font-weight:700;}
+  .sol-detail{font-family:var(--font-mono);font-size:0.76rem;color:var(--text-secondary);line-height:1.8;}
+  .check{font-family:var(--font-mono);font-size:0.74rem;color:var(--text-secondary);border-top:1px dashed var(--border);margin-top:0.4rem;padding-top:0.35rem;line-height:1.8;}
+  .check b{color:var(--forest);}
+  .lab-footer{max-width:1100px;margin:0 auto;padding:0.6rem 1rem 1rem;text-align:center;font-size:0.68rem;color:var(--text-muted);line-height:1.7;}
+  .lab-footer strong{color:var(--navy);font-family:var(--font-display);font-size:0.75rem;}
   @media(max-width:600px){.main{padding:0.4rem;}.aug-grid input{width:48px;font-size:0.78rem;}}
 </style>
 </head>
 <body>
-<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">📏</div><div><h1><span class="lab-badge">Cap 3</span>Regla de Cramer Paso a Paso</h1><div class="lab-subtitle">Laboratorio Interactivo · Determinantes</div></div></div></header>
+<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">📏</div><div><h1><span class="lab-badge">Cap 3</span>Regla de Cramer Paso a Paso</h1><div class="lab-subtitle">Material interactivo 3.3 · Determinantes</div></div></div></header>
 <div class="main">
   <div class="panel">
     <div class="panel-head">📝 Sistema AX = B</div>
     <div class="panel-body">
       <div class="context-box">
-        Ingresa la <strong>matriz aumentada (A | B)</strong> del sistema.
-        La Regla de Cramer calcula cada variable sustituyendo la columna
-        correspondiente de A por el vector B:
-        <strong>x_j = det(A_j : B) / det(A)</strong>.
-        Solo funciona si det(A) ≠ 0.
+        Ingrese la <strong>matriz aumentada (A | B)</strong> del sistema. Si <strong>det(A) ≠ 0</strong>,
+        la Regla de Cramer entrega la única solución mediante
+        <strong>x<sub>j</sub> = det(A<sub>j</sub> : B) / det(A)</strong>, donde
+        <strong>(A<sub>j</sub> : B)</strong> es la matriz que resulta de sustituir la columna <em>j</em>
+        de A por la columna B. El material muestra cada determinante, resalta la columna sustituida y
+        comprueba la solución obtenida reemplazándola en el sistema. Todos los cálculos se hacen con
+        <strong>aritmética exacta de fracciones</strong>.
       </div>
-      <div class="frac-hint">Acepta fracciones: <code>1/2</code> <code>-3/4</code> <code>7/3</code> y decimales: <code>0.5</code></div>
+      <div class="frac-hint">Acepta enteros, fracciones como <code>1/2</code>, <code>-3/4</code>, <code>7/3</code> y decimales como <code>0.125</code>, que se convierten a fracción exacta.</div>
       <div class="preset-scroll" id="presets"></div>
       <div class="size-row">
-        <label>n (ecuaciones e incógnitas):</label>
+        <label for="selN">Número de ecuaciones e incógnitas:</label>
         <select id="selN" onchange="rebuild()"><option selected>2</option><option>3</option><option>4</option></select>
       </div>
       <div style="overflow-x:auto;" id="inputWrap"></div>
+      <div id="inputWarn"></div>
       <div class="btn-row" style="margin-top:0.5rem;">
         <button class="btn btn-primary" onclick="solve()">▶ Resolver por Cramer</button>
         <button class="btn btn-accent" onclick="clearInput()">Limpiar</button>
@@ -99,153 +110,280 @@
     </div>
   </div>
   <div class="panel" id="stepsPanel" style="display:none;">
-    <div class="panel-head">📊 Resolución por Regla de Cramer</div>
-    <div class="panel-body" id="stepsBox"></div>
+    <div class="panel-head">📊 Resolución por la Regla de Cramer</div>
+    <div class="panel-body" id="stepsBox" aria-live="polite"></div>
   </div>
 </div>
-<footer class="lab-footer">Álgebra Lineal con Abordaje Tecnológico · Laboratorio 3.3 · Regla de Cramer</footer>
+<footer class="lab-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 3.3 · Regla de Cramer Paso a Paso<br>
+  Capítulo 3 · Determinantes
+</footer>
 
 <script>
-// ---- FRACTION ARITHMETIC ----
-function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
-function fr(n,d){if(!d)d=1;if(!n)return{n:0,d:1};const g=gcd(Math.abs(n),Math.abs(d));n/=g;d/=g;if(d<0){n=-n;d=-d;}return{n,d};}
-function frN(x){if(Number.isInteger(x))return fr(x,1);for(let d=1;d<=10000;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-10)return fr(n,d);}return fr(Math.round(x*10000),10000);}
-function fStr(f){return f.d===1?''+f.n:f.n+'/'+f.d;}
-function fVal(f){return f.n/f.d;}
+/* ============================================================
+   ARITMÉTICA EXACTA DE FRACCIONES
+   Numeradores y denominadores son BigInt. Los determinantes de
+   orden 4 con entradas fraccionarias superan con facilidad los
+   2^53 de un Number, y con enteros ordinarios el resultado
+   dejaria de ser exacto justo en los casos grandes.
+   ============================================================ */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fInv(a){return fr(a.d,a.n);}
+function fDiv(a,b){return fMul(a,fInv(b));}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fEq(a,b){return a.n===b.n&&a.d===b.d;}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Signo menos tipográfico para el texto visible */
+function fD(f){return fStr(f).replace('-','\u2212');}
+function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
 
-// ---- FRACTION INPUT ----
-function parseFrac(str){if(str==null)return 0;str=String(str).trim().replace(/\s/g,'').replace(/−/g,'-');if(str===''||str==='-')return 0;const m=str.match(/^(-?\d+)\/(-?\d+)$/);if(m){const n=parseInt(m[1],10),d=parseInt(m[2],10);if(d===0)return NaN;return n/d;}const v=parseFloat(str);return isNaN(v)?NaN:v;}
-function _gcd2(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
-function fmtInput(val){if(val==null||isNaN(val))return'0';if(Number.isInteger(val))return String(val);for(let d=2;d<=12;d++){const n=val*d;if(Math.abs(n-Math.round(n))<1e-9){const num=Math.round(n),g=_gcd2(Math.abs(num),d),rn=num/g,rd=d/g;if(rd===1)return String(rn);return`${rn}/${rd}`;}}return String(parseFloat(val.toFixed(4)));}
-function validateInput(el){const v=parseFrac(el.value);el.classList.toggle('invalid',isNaN(v)&&el.value.trim()!==''&&el.value.trim()!=='-');}
+function parseFrac(s){
+  s=(s||'').toString().trim().replace(/\s/g,'').replace(/\u2212/g,'-').replace(/,/g,'.');
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
+  return null;
+}
 
+/* ============================================================
+   DETERMINANTE Y SUSTITUCIÓN DE COLUMNA
+   ============================================================ */
+function subMatrix(M,row,col){return M.filter((_,i)=>i!==row).map(r=>r.filter((_,j)=>j!==col));}
+
+function det(M){
+  const n=M.length;
+  if(n===1)return M[0][0];
+  if(n===2)return fSub(fMul(M[0][0],M[1][1]),fMul(M[0][1],M[1][0]));
+  let s=fr(0n);
+  for(let j=0;j<n;j++){
+    if(fIsZ(M[0][j]))continue;
+    const t=fMul(M[0][j],det(subMatrix(M,0,j)));
+    s=(j%2===0)?fAdd(s,t):fSub(s,t);
+  }
+  return s;
+}
+
+/* (A_j : B): sustituye la columna j de A por la columna B */
+function replaceCol(A,B,j){return A.map((row,i)=>row.map((v,k)=>k===j?B[i]:v));}
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
 let N=2;
 const VARS=['x','y','z','w'];
 
 const PRESETS=[
-  {name:'Libro: 2x+y-z=1, 4x-5y+2z=3, x-y=−5',n:3,A:[[2,1,-1],[4,-5,2],[1,-1,0]],B:[1,3,-5]},
-  {name:'Libro: x+2y=1, 4x-5y=−3',n:2,A:[[1,2],[4,-5]],B:[1,-3]},
-  {name:'Libro: 3x+2y+z=1, x-2y+z=0, 2x+y-3z=2',n:3,A:[[3,2,1],[1,-2,1],[2,1,-3]],B:[1,0,2]},
-  {name:'2×2: 3x+2y=1, x-y=2',n:2,A:[[3,2],[1,-1]],B:[1,2]},
-  {name:'det=0 (sin solución)',n:2,A:[[1,1],[2,2]],B:[1,3]},
-  {name:'4×4 sistema',n:4,A:[[1,1,1,0],[1,1,0,1],[1,0,1,1],[0,1,1,1]],B:[2,3,4,5]},
+  {name:'3×3, solución entera',n:3,A:[[2,1,-1],[4,-5,2],[1,-1,0]],B:[1,3,-5]},
+  {name:'3×3, solución fraccionaria',n:3,A:[[3,2,1],[1,-2,1],[2,1,-3]],B:[1,0,2]},
+  {name:'2×2 sencillo',n:2,A:[[1,3],[-1,5]],B:[1,3]},
+  {name:'2×2 con coeficientes fraccionarios',n:2,A:[['1/2','2/3'],['3/4','-1/6']],B:['5/6','1/3']},
+  {name:'det(A) = 0: no aplicable',n:2,A:[[1,1],[2,2]],B:[1,3]},
+  {name:'Sistema homogéneo',n:3,A:[[2,1,-1],[4,-5,2],[1,-1,0]],B:[0,0,0]},
+  {name:'4×4',n:4,A:[[1,1,1,-1],[2,1,-1,1],[-1,2,0,-2],[1,0,2,2]],B:[-4,8,-5,3]},
 ];
 
 window.addEventListener('DOMContentLoaded',()=>{buildPresets();rebuild();loadPreset(0);});
 
-function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
+function buildPresets(){
+  const g=document.getElementById('presets');
+  PRESETS.forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.className='preset-pill';b.type='button';b.textContent=p.name;
+    b.onclick=()=>loadPreset(i);
+    g.appendChild(b);
+  });
+}
 
-function loadPreset(i){const p=PRESETS[i];document.getElementById('selN').value=p.n;N=p.n;rebuild();
-  for(let r=0;r<p.n;r++){for(let c=0;c<p.n;c++){const el=document.getElementById(`a_${r}_${c}`);if(el){el.value=fmtInput(p.A[r][c]);el.classList.remove('invalid');}}
-    const bel=document.getElementById(`b_${r}`);if(bel){bel.value=fmtInput(p.B[r]);bel.classList.remove('invalid');}}
+function loadPreset(i){
+  const p=PRESETS[i];
+  document.getElementById('selN').value=p.n;N=p.n;rebuild();
+  for(let r=0;r<p.n;r++){
+    for(let c=0;c<p.n;c++){
+      const el=document.getElementById(`a_${r}_${c}`);
+      if(el){el.value=String(p.A[r][c]);el.classList.remove('invalid');}
+    }
+    const bel=document.getElementById(`b_${r}`);
+    if(bel){bel.value=String(p.B[r]);bel.classList.remove('invalid');}
+  }
   document.querySelectorAll('.preset-pill').forEach((b,j)=>b.classList.toggle('active',j===i));
-  document.getElementById('stepsPanel').style.display='none';}
+  solve();
+}
 
 function rebuild(){
-  N=parseInt(document.getElementById('selN').value);
+  N=parseInt(document.getElementById('selN').value,10);
   const w=document.getElementById('inputWrap');
   let html=`<div class="aug-wrap"><div class="aug-bk left"></div>`;
   html+=`<div class="aug-grid" style="grid-template-columns:repeat(${N},1fr);">`;
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++) html+=`<input type="text" id="a_${i}_${j}" value="0" onfocus="this.select()" oninput="validateInput(this)">`;
-  html+=`</div><div class="aug-sep"></div>`;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)
+    html+=`<input type="text" id="a_${i}_${j}" value="0" aria-label="Coeficiente de ${VARS[j]||'x'+(j+1)} en la ecuación ${i+1}" onfocus="this.select()" oninput="validateInput(this)">`;
+  html+=`</div><div class="aug"></div>`;
   html+=`<div class="aug-grid" style="grid-template-columns:1fr;">`;
-  for(let i=0;i<N;i++) html+=`<input type="text" id="b_${i}" value="0" class="b-col" onfocus="this.select()" oninput="validateInput(this)">`;
+  for(let i=0;i<N;i++)
+    html+=`<input type="text" id="b_${i}" value="0" class="b-col" aria-label="Término independiente de la ecuación ${i+1}" onfocus="this.select()" oninput="validateInput(this)">`;
   html+=`</div><div class="aug-bk right"></div></div>`;
   w.innerHTML=html;
   document.getElementById('stepsPanel').style.display='none';
+  document.getElementById('inputWarn').innerHTML='';
 }
 
-function clearInput(){document.querySelectorAll('.aug-grid input').forEach(inp=>{inp.value=0;inp.classList.remove('invalid');});document.getElementById('stepsPanel').style.display='none';}
-
-function readA(){const M=[];for(let i=0;i<N;i++){const r=[];for(let j=0;j<N;j++){const v=parseFrac(document.getElementById(`a_${i}_${j}`).value);r.push(isNaN(v)?0:v);}M.push(r);}return M;}
-function readB(){const v=[];for(let i=0;i<N;i++){const val=parseFrac(document.getElementById(`b_${i}`).value);v.push(isNaN(val)?0:val);}return v;}
-function r2(x){return Math.round(x*1000)/1000;}
-
-// ---- DETERMINANT ----
-function det(M){
-  const n=M.length;
-  if(n===1)return M[0][0];
-  if(n===2)return M[0][0]*M[1][1]-M[0][1]*M[1][0];
-  let s=0;for(let j=0;j<n;j++){s+=((j%2===0)?1:-1)*M[0][j]*det(M.filter((_,i)=>i!==0).map(r=>r.filter((_,k)=>k!==j)));}return s;
+function validateInput(el){
+  const v=parseFrac(el.value);
+  el.classList.toggle('invalid',v===null&&el.value.trim()!==''&&el.value.trim()!=='-');
 }
 
-// Replace column j of A with B
-function replaceCol(A,B,j){return A.map((row,i)=>row.map((v,k)=>k===j?B[i]:v));}
+function clearInput(){
+  document.querySelectorAll('.aug-grid input').forEach(inp=>{inp.value='0';inp.classList.remove('invalid');});
+  document.querySelectorAll('.preset-pill').forEach(b=>b.classList.remove('active'));
+  document.getElementById('stepsPanel').style.display='none';
+  document.getElementById('inputWarn').innerHTML='';
+}
 
-// ---- SOLVE ----
+/* Lee (A|B); devuelve null si alguna entrada no es un número válido */
+function read(){
+  const A=[],B=[],malas=[];
+  for(let i=0;i<N;i++){
+    const r=[];
+    for(let j=0;j<N;j++){
+      const el=document.getElementById(`a_${i}_${j}`);
+      const v=parseFrac(el.value);
+      if(v===null){malas.push(`fila ${i+1}, columna ${j+1}`);el.classList.add('invalid');}
+      r.push(v||fr(0n));
+    }
+    A.push(r);
+    const eb=document.getElementById(`b_${i}`);
+    const vb=parseFrac(eb.value);
+    if(vb===null){malas.push(`término independiente ${i+1}`);eb.classList.add('invalid');}
+    B.push(vb||fr(0n));
+  }
+  if(malas.length){
+    document.getElementById('inputWarn').innerHTML=
+      `<div class="warn">Hay entradas que no son números válidos en: ${malas.join('; ')}. Corríjalas para resolver el sistema.</div>`;
+    return null;
+  }
+  document.getElementById('inputWarn').innerHTML='';
+  return {A,B};
+}
+
+/* ============================================================
+   RESOLUCIÓN
+   ============================================================ */
 function solve(){
-  const A=readA(), B=readB();
+  const datos=read();
+  if(!datos){document.getElementById('stepsPanel').style.display='none';return;}
+  const {A,B}=datos;
   const detA=det(A);
   let html='';
 
-  // Step 0: det(A)
-  html+=`<div class="step-card"><div class="step-head" style="background:rgba(0,0,128,0.05);"><span class="snum" style="background:var(--navy);">0</span><span style="font-weight:700;">Determinante de A</span></div>`;
-  html+=`<div class="step-body">`;
-  html+=`<div>det(A) = det${renderMiniMat(A)}</div>`;
-  if(N===2){
-    html+=`<div style="padding-left:1rem;">= (${fStr(frN(A[0][0]))})(${fStr(frN(A[1][1]))}) − (${fStr(frN(A[0][1]))})(${fStr(frN(A[1][0]))})</div>`;
-    html+=`<div style="padding-left:1rem;">= ${fStr(frN(A[0][0]*A[1][1]))} − ${fStr(frN(A[0][1]*A[1][0]))}</div>`;
-  }
-  html+=`<div style="padding-left:1rem;"><strong style="color:var(--navy);">det(A) = ${fStr(frN(detA))}</strong></div>`;
-  if(Math.abs(detA)<1e-10){
-    html+=`<div style="margin-top:0.3rem;color:var(--brick);font-weight:700;">det(A) = 0 → No se puede aplicar la Regla de Cramer.</div>`;
-  } else {
-    html+=`<div style="margin-top:0.2rem;color:var(--forest);font-size:0.73rem;">det(A) ≠ 0 → Se puede aplicar la Regla de Cramer ✓</div>`;
-  }
-  html+=`</div></div>`;
+  // Paso 0: determinante de la matriz de coeficientes
+  html+=tarjeta(0,'Determinante de la matriz de coeficientes',
+    `<div>det(A) = det ${miniMat(A)}</div>`+
+    desarrolloDet(A)+
+    `<div class="ind"><strong style="color:var(--navy);">det(A) = ${fD(detA)}</strong></div>`+
+    (fIsZ(detA)
+      ? `<div style="margin-top:0.3rem;color:var(--brick);font-weight:700;">det(A) = 0: la Regla de Cramer no es aplicable.</div>`
+      : `<div style="margin-top:0.2rem;color:var(--forest);">det(A) ≠ 0: el sistema tiene solución única y la Regla de Cramer es aplicable.</div>`));
 
-  if(Math.abs(detA)<1e-10){
-    html+=`<div class="result-box fail"><div class="result-title fail">✗ No aplicable</div><div style="font-size:0.8rem;">det(A) = 0. El sistema puede tener infinitas soluciones o ninguna. Use reducción gaussiana para determinarlo.</div></div>`;
+  // La decisión es exacta: se compara el numerador con cero, sin tolerancias.
+  if(fIsZ(detA)){
+    html+=`<div class="result-box fail"><div class="result-title fail">✗ No aplicable</div>`+
+          `<div style="font-size:0.8rem;">Como det(A) = 0, el sistema no tiene solución única: puede ser inconsistente o tener infinitas soluciones. `+
+          `Para decidir cuál de los dos casos ocurre hay que reducir la matriz aumentada por filas.</div></div>`;
     document.getElementById('stepsBox').innerHTML=html;
     document.getElementById('stepsPanel').style.display='';
     return;
   }
 
-  // Steps 1..n: each variable
-  const solutions=[];
+  // Pasos 1..n: una variable por paso
+  const sol=[];
   for(let j=0;j<N;j++){
     const Aj=replaceCol(A,B,j);
     const detAj=det(Aj);
-    const xj=frN(detAj/detA);
-    solutions.push({detAj,xj,Aj});
-
-    const varName=j<VARS.length?VARS[j]:`x${j+1}`;
-    const colors=['#2980B9','#E67E22','#8E44AD','#16A085'];
-    const color=colors[j%colors.length];
-
-    html+=`<div class="step-card" style="animation-delay:${(j+1)*0.08}s;"><div class="step-head" style="background:${color}0A;"><span class="snum" style="background:${color};">${j+1}</span><span style="font-weight:700;color:${color};">Variable ${varName}</span></div>`;
-    html+=`<div class="step-body">`;
-    html+=`<div style="margin-bottom:0.3rem;">Se sustituye la <strong>columna ${j+1}</strong> de A por <strong style="color:var(--brick);">B</strong>:</div>`;
-    html+=`<div>(A${sub(j+1)} : B) = ${renderMiniMat(Aj,j)}</div>`;
-    html+=`<div style="margin-top:0.3rem;">det(A${sub(j+1)} : B) = <strong>${fStr(frN(detAj))}</strong></div>`;
-    html+=`<div style="margin-top:0.2rem;font-size:0.85rem;"><span class="sol-var">${varName}</span> = det(A${sub(j+1)} : B) / det(A) = ${fStr(frN(detAj))} / ${fStr(frN(detA))} = <span class="sol-frac">${fStr(xj)}</span></div>`;
-    html+=`</div></div>`;
+    const xj=fDiv(detAj,detA);
+    sol.push(xj);
+    const v=VARS[j]||('x'+(j+1));
+    html+=tarjeta(j+1,`Variable ${v}`,
+      `<div>Se sustituye la columna ${j+1} de A por la columna B:</div>`+
+      `<div class="ind">(A${sub(j+1)} : B) = ${miniMat(Aj,j)}</div>`+
+      `<div class="ind">det(A${sub(j+1)} : B) = <strong>${fD(detAj)}</strong></div>`+
+      `<div class="ind">${v} = det(A${sub(j+1)} : B) / det(A) = ${fParen(detAj)} / ${fParen(detA)} = <strong style="color:var(--forest);">${fD(xj)}</strong></div>`);
   }
 
-  // Result
-  html+=`<div class="result-box"><div class="result-title ok">✓ Solución por Regla de Cramer</div>`;
-  html+=`<div class="sol-line">S = { (`;
-  html+=solutions.map((s,j)=>{
-    const varName=j<VARS.length?VARS[j]:`x${j+1}`;
-    return `<span class="sol-var">${varName}</span> = <span class="sol-frac">${fStr(s.xj)}</span>`;
-  }).join(',&nbsp; ');
-  html+=`) }</div></div>`;
+  // Conjunto solución, en la notación del capítulo
+  const tupla=sol.map(s=>fD(s)).join(', ');
+  html+=`<div class="result-box"><div class="result-title ok">✓ Solución por la Regla de Cramer</div>`;
+  html+=`<div class="sol-line">S = {(${tupla})}</div>`;
+  html+=`<div class="sol-detail">`+sol.map((s,j)=>`${VARS[j]||('x'+(j+1))} = ${fD(s)}`).join('&nbsp;&nbsp;·&nbsp;&nbsp;')+`</div>`;
+  html+=comprobacion(A,B,sol);
+  html+=`</div>`;
 
   document.getElementById('stepsBox').innerHTML=html;
   document.getElementById('stepsPanel').style.display='';
 }
 
-function sub(n){const s='₀₁₂₃₄₅₆₇₈₉';return(''+n).split('').map(c=>s[parseInt(c)]||c).join('');}
+function tarjeta(num,titulo,cuerpo){
+  return `<div class="step-card"><div class="step-head"><span class="snum">${num}</span><span class="stitle">${titulo}</span></div><div class="step-body">${cuerpo}</div></div>`;
+}
 
-function renderMiniMat(M,highlightCol){
+/* Desarrollo del determinante de A: definición directa si n=2,
+   desarrollo por la primera fila si n>2. */
+function desarrolloDet(A){
+  const n=A.length;
+  if(n===2){
+    return `<div class="ind">= ${fParen(A[0][0])}·${fParen(A[1][1])} − ${fParen(A[0][1])}·${fParen(A[1][0])}`+
+           ` = ${fD(fMul(A[0][0],A[1][1]))} − ${fD(fMul(A[0][1],A[1][0]))}</div>`;
+  }
+  const partes=[];
+  for(let j=0;j<n;j++){
+    const signo=(j%2===0)?1:-1;
+    const coef=signo===1?A[0][j]:fNeg(A[0][j]);
+    partes.push({neg:coef.n<0n,cuerpo:`${fD(fAbs(coef))}·det(A${sub(1)}${sub(j+1)})`,
+                 cuerpo2:`${fD(fAbs(coef))}·${fParen(det(subMatrix(A,0,j)))}`});
+  }
+  const linea=k=>partes.map((p,i)=>{
+    const sg=i===0?(p.neg?'−':''):(p.neg?' − ':' + ');
+    return sg+(k===1?p.cuerpo:p.cuerpo2);
+  }).join('');
+  return `<div class="ind">= ${linea(1)}</div><div class="ind">= ${linea(2)}</div>`;
+}
+
+/* Comprueba A·X = B sustituyendo la solución en cada ecuación */
+function comprobacion(A,B,X){
+  const n=A.length;
+  let filas=[],ok=true;
+  for(let i=0;i<n;i++){
+    let s=fr(0n);
+    for(let j=0;j<n;j++) s=fAdd(s,fMul(A[i][j],X[j]));
+    const bien=fEq(s,B[i]);
+    if(!bien)ok=false;
+    filas.push(`ecuación ${i+1}: ${fD(s)} = ${fD(B[i])} ${bien?'✓':'✗'}`);
+  }
+  return `<div class="check"><b>Comprobación</b> — se sustituye la solución en cada ecuación:<br>`+
+         filas.join('<br>')+`<br>${ok?'<b>A·X = B se cumple en todas las ecuaciones.</b>':'No se cumple: revise las entradas.'}</div>`;
+}
+
+function sub(n){const s='₀₁₂₃₄₅₆₇₈₉';return(''+n).split('').map(c=>s[parseInt(c,10)]||c).join('');}
+
+function miniMat(M,colResaltada){
   const n=M.length;
   let html='<div class="smat"><div class="smat-bk left"></div>';
   html+=`<div class="smat-grid" style="grid-template-columns:repeat(${n},1fr);">`;
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
-    const cls=j===highlightCol?'smat-cell sub-col':'smat-cell';
-    html+=`<span class="${cls}">${fStr(frN(M[i][j]))}</span>`;
+    const cls=j===colResaltada?'smat-cell sub-col':'smat-cell';
+    html+=`<span class="${cls}">${fD(M[i][j])}</span>`;
   }
-  html+=`</div><div class="smat-bk right"></div></div>`;
+  html+='</div><div class="smat-bk right"></div></div>';
   return html;
 }
 </script>
