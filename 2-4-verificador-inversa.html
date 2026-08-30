@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verificador de Inversa — Álgebra Lineal</title>
+<title>Material 2.4 — Verificador de Inversa | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
-  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#888;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:'Playfair Display',Georgia,serif;--font-body:'Source Sans 3','Segoe UI',sans-serif;--font-mono:'JetBrains Mono','Fira Code',monospace;}
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:Georgia,'Times New Roman','Liberation Serif',serif;--font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;--font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  /* Foco visible para navegación por teclado */
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;}}
   body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
   .lab-header{background:linear-gradient(135deg,var(--navy) 0%,var(--gmitblue) 100%);color:#fff;padding:0.7rem 1.5rem;position:relative;overflow:hidden;}
   .lab-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;}
@@ -37,7 +39,7 @@
   .mat-bk.r{border-right:2px solid var(--navy);border-radius:0 4px 4px 0;}
   .mat-grid{display:grid;gap:4px;padding:5px 6px;}
   .mat-grid input{width:54px;padding:0.32rem 0.2rem;border:1px solid var(--border);border-radius:3px;font-family:var(--font-mono);font-size:0.82rem;text-align:center;background:#fff;transition:var(--transition);}
-  .mat-grid input:focus{outline:none;border-color:var(--gmitblue);box-shadow:0 0 0 2px rgba(90,138,168,0.15);}
+  .mat-grid input:focus{border-color:var(--gmitblue);}
   .btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.4rem 0.75rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.78rem;font-weight:600;cursor:pointer;transition:var(--transition);}
   .btn-primary{background:var(--forest);color:#fff;}.btn-secondary{background:var(--gmitblue-pale);color:var(--gmitblue);border:1px solid rgba(90,138,168,0.3);}
   .btn-accent{background:var(--brick);color:#fff;}
@@ -70,8 +72,8 @@
   .smat-bk.right{border-right:2px solid var(--navy);border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);border-radius:0 3px 3px 0;width:5px;}
   .smat-grid{display:inline-grid;gap:2px 6px;padding:4px 3px;}
   .smat-cell{font-family:var(--font-mono);font-size:0.82rem;text-align:center;padding:2px 4px;min-width:34px;border-radius:2px;}
-  .smat-cell.diagok{background:rgba(34,139,34,0.13);font-weight:700;}
-  .smat-cell.offbad{background:rgba(178,34,34,0.13);font-weight:700;color:var(--brick);}
+  .smat-cell.diagok{background:rgba(34,139,34,0.13);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--forest);}
+  .smat-cell.offbad{background:rgba(178,34,34,0.13);font-weight:700;color:var(--brick);box-shadow:inset 0 0 0 1.5px var(--brick);text-decoration:underline;text-underline-offset:2px;}
   .smat-cell.detail{font-size:0.7rem;color:var(--text-secondary);min-width:64px;}
   .detail-toggle{font-size:0.72rem;font-weight:700;color:var(--navy);cursor:pointer;margin-top:0.3rem;display:inline-block;}
   .lab-footer{max-width:960px;margin:0 auto;padding:0.5rem 1rem;text-align:center;font-size:0.68rem;color:var(--text-muted);}
@@ -79,15 +81,15 @@
 </style>
 </head>
 <body>
-<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">🔁</div><div><h1><span class="lab-badge">Cap 2</span>Verificador de Inversa</h1><div class="lab-subtitle">Verificador Interactivo · Matrices</div></div></div></header>
+<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">🔁</div><div><h1><span class="lab-badge">Cap 2</span>Verificador de Inversa</h1><div class="lab-subtitle">Material interactivo 2.4 · Matrices</div></div></div></header>
 <div class="main">
   <div class="panel">
-    <div class="panel-head">📝 Ingresa A y la candidata B</div>
+    <div class="panel-head">📝 Ingrese A y la candidata B</div>
     <div class="panel-body">
-      <div class="context-box">Por la definición del libro, <strong>B = A⁻¹</strong> si y solo si <strong>AB = BA = Iₙ</strong> (ambos productos dan la identidad). Ingresa A y tu candidata B; el verificador calcula los dos productos <strong>entrada por entrada</strong> con fracciones exactas y resalta en verde las entradas que coinciden con la identidad y en rojo las que no. Acepta enteros, decimales y fracciones como <strong>1/2, -3/4</strong>. Trae precargado el ejemplo del libro: A = (2 1; 3 2), B = (2 −1; −3 2).</div>
+      <div class="context-box">Por definición, <strong>B = A⁻¹</strong> si y solo si <strong>AB = BA = I<sub>n</sub></strong>, es decir, si los dos productos dan la identidad. Ingrese A y su candidata B; el material calcula ambos productos <strong>entrada por entrada</strong> con fracciones exactas y marca las entradas que coinciden con la identidad y las que no. Conviene fijarse en que hacen falta las dos igualdades: el producto de matrices no es conmutativo. Acepta enteros, decimales y fracciones como <strong>1/2</strong> o <strong>-3/4</strong>.</div>
       <div class="preset-scroll" id="presets"></div>
       <div class="size-row">
-        <label>Tamaño n:</label>
+        <label for="selN">Tamaño n:</label>
         <select id="selN" onchange="resize()"><option>2</option><option>3</option><option>4</option></select>
         <span style="font-size:0.7rem;color:var(--text-muted);">Solo matrices cuadradas n×n pueden tener inversa.</span>
       </div>
@@ -96,22 +98,25 @@
         <div class="mat-block"><span class="mlabel">Candidata B</span><div class="mat-input-wrap"><div class="mat-bk l"></div><div class="mat-grid" id="gridB"></div><div class="mat-bk r"></div></div></div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="verify()">▶ Verificar si B = A⁻¹</button>
-        <button class="btn btn-secondary" onclick="swapAB()">⇄ Intercambiar A y B</button>
-        <button class="btn btn-accent" onclick="clearAll()">Limpiar</button>
+        <button type="button" class="btn btn-primary" onclick="verify()">▶ Verificar si B = A⁻¹</button>
+        <button type="button" class="btn btn-secondary" onclick="swapAB()">⇄ Intercambiar A y B</button>
+        <button type="button" class="btn btn-accent" onclick="clearAll()">Limpiar</button>
       </div>
       <div id="errBox"></div>
     </div>
   </div>
   <div id="outputArea"></div>
 </div>
-<footer class="lab-footer">Álgebra Lineal con Abordaje Tecnológico · Verificador 2.4 · Matriz Inversa</footer>
+<footer class="lab-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 2.4 · Verificador de Inversa<br>
+  <span style="opacity:0.85;">Capítulo 2: Matrices</span>
+</footer>
 
 <script>
 // ---- FRACTION ARITHMETIC ----
 function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
 function fr(n,d){if(!d)d=1;if(!n)return{n:0,d:1};const g=gcd(Math.abs(n),Math.abs(d));n/=g;d/=g;if(d<0){n=-n;d=-d;}return{n,d};}
-function frN(x){if(Number.isInteger(x))return fr(x,1);for(let d=1;d<=1000;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-10)return fr(n,d);}return fr(Math.round(x*10000),10000);}
 function fAdd(a,b){return fr(a.n*b.d+b.n*a.d,a.d*b.d);}
 function fMul(a,b){return fr(a.n*b.n,a.d*b.d);}
 function fIsZ(a){return a.n===0;}
@@ -126,7 +131,9 @@ function parseFrac(s){
   let m=s.match(/^(-?\d+)\s*\/\s*(-?\d+)$/);
   if(m){const d=parseInt(m[2],10);if(d===0)return null;return fr(parseInt(m[1],10),d);}
   if(/^-?\d+$/.test(s))return fr(parseInt(s,10),1);
-  if(/^-?\d*\.\d+$/.test(s)){const dec=s.split('.')[1].length;const den=Math.pow(10,dec);return fr(Math.round(parseFloat(s)*den),den);}
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1:1;const ent=m[2]===''?0:parseInt(m[2],10);const dec=m[3];
+        const den=Math.pow(10,dec.length);return fr(sg*(ent*den+parseInt(dec,10)),den);}
   return null;
 }
 
@@ -134,16 +141,18 @@ function parseFrac(s){
 let N=2;
 let dataA=[],dataB=[];
 const PRESETS=[
-  {name:'Libro: A=(2 1;3 2), B=(2 −1;−3 2) → SÍ',n:2,a:[['2','1'],['3','2']],b:[['2','-1'],['-3','2']]},
-  {name:'Falso: misma A, B=(2 1;3 2) → NO',n:2,a:[['2','1'],['3','2']],b:[['2','1'],['3','2']]},
-  {name:'A=(1 2;3 4), B=(−2 1;3/2 −1/2) → SÍ',n:2,a:[['1','2'],['3','4']],b:[['-2','1'],['3/2','-1/2']]},
-  {name:'Con fracciones 3×3 → SÍ',n:3,a:[['2','0','0'],['0','1','0'],['0','0','4']],b:[['1/2','0','0'],['0','1','0'],['0','0','1/4']]},
-  {name:'Singular A=(1 1;0 0) no tiene inversa → NO',n:2,a:[['1','1'],['0','0']],b:[['1','0'],['0','1']]},
-  {name:'Identidad I·I = I → SÍ',n:3,a:[['1','0','0'],['0','1','0'],['0','0','1']],b:[['1','0','0'],['0','1','0'],['0','0','1']]},
+  {name:'2×2: sí es la inversa',n:2,a:[['2','1'],['3','2']],b:[['2','-1'],['-3','2']]},
+  {name:'2×2: no lo es',n:2,a:[['2','1'],['3','2']],b:[['2','1'],['3','2']]},
+  {name:'2×2 con inversa fraccionaria',n:2,a:[['1','2'],['3','4']],b:[['-2','1'],['3/2','-1/2']]},
+  {name:'3×3 diagonal con fracciones',n:3,a:[['2','0','0'],['0','1','0'],['0','0','4']],b:[['1/2','0','0'],['0','1','0'],['0','0','1/4']]},
+  {name:'A con una fila nula: no invertible',n:2,a:[['1','1'],['0','0']],b:[['1','0'],['0','1']]},
+  {name:'Producto por la identidad',n:3,a:[['1','0','0'],['0','1','0'],['0','0','1']],b:[['1','0','0'],['0','1','0'],['0','0','1']]},
+  {name:'AB = I pero BA ≠ I no puede ocurrir en n×n',n:2,a:[['0','1'],['0','0']],b:[['0','0'],['1','0']]},
+  {name:'3×3 general con inversa exacta',n:3,a:[['1','1','0'],['-1','3','4'],['0','4','3']],b:[['7/4','3/4','-1'],['-3/4','-3/4','1'],['1','1','-1']]},
 ];
 
 window.addEventListener('DOMContentLoaded',()=>{buildPresets();dataA=[['2','1'],['3','2']];dataB=[['2','-1'],['-3','2']];buildGrids();});
-function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
+function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.type='button';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
 function loadPreset(i){const p=PRESETS[i];N=p.n;document.getElementById('selN').value=N;dataA=p.a.map(r=>[...r]);dataB=p.b.map(r=>[...r]);buildGrids();clearOutput();document.querySelectorAll('.preset-pill').forEach((b,j)=>b.classList.toggle('active',j===i));}
 function resize(){
   sync();
@@ -159,7 +168,8 @@ function fitMat(M,n){
 }
 function gridHTML(id,data){
   let h='';
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++)h+=`<input type="text" id="${id}_${i}_${j}" value="${(data[i][j]||'').replace(/"/g,'&quot;')}" inputmode="text" onfocus="this.select()">`;
+  const nom=(id==='A')?'A':'candidata B';
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)h+=`<input type="text" id="${id}_${i}_${j}" value="${(data[i][j]||'').replace(/"/g,'&quot;')}" inputmode="text" aria-label="Entrada de la matriz ${nom}, fila ${i+1}, columna ${j+1}" onfocus="this.select()">`;
   return h;
 }
 function buildGrids(){
@@ -184,7 +194,7 @@ function readMat(id){
   const M=[];
   for(let i=0;i<N;i++){const row=[];for(let j=0;j<N;j++){
     const f=parseFrac((id==='A'?dataA:dataB)[i][j]);
-    if(f===null)throw new Error(`Entrada inválida en ${id}[${i+1},${j+1}]. Usa enteros, decimales o fracciones como 2/3.`);
+    if(f===null)throw new Error(`Entrada no válida en ${id}[${i+1},${j+1}]. Use enteros, decimales o fracciones como 2/3.`);
     row.push(f);
   }M.push(row);}
   return M;
