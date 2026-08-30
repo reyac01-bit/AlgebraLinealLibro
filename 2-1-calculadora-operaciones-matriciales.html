@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora de Operaciones Matriciales — Álgebra Lineal</title>
+<title>Material 2.1 — Calculadora de Operaciones Matriciales | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
-  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#888;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:'Playfair Display',Georgia,serif;--font-body:'Source Sans 3','Segoe UI',sans-serif;--font-mono:'JetBrains Mono','Fira Code',monospace;}
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:Georgia,'Times New Roman','Liberation Serif',serif;--font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;--font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  /* Foco visible para navegación por teclado */
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;}}
   body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
   .lab-header{background:linear-gradient(135deg,var(--navy) 0%,var(--gmitblue) 100%);color:#fff;padding:0.7rem 1.5rem;position:relative;overflow:hidden;}
   .lab-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;}
@@ -38,11 +40,11 @@
   .mat-bk.right{border-right:2.5px solid var(--navy);border-top:2.5px solid var(--navy);border-bottom:2.5px solid var(--navy);border-radius:0 4px 4px 0;width:7px;}
   .mat-grid{display:grid;gap:3px;padding:4px 3px;}
   .mat-grid input{width:56px;padding:0.3rem 0.15rem;border:1px solid var(--border);border-radius:3px;font-family:var(--font-mono);font-size:0.82rem;text-align:center;background:#fff;transition:var(--transition);}
-  .mat-grid input:focus{outline:none;border-color:var(--gmitblue);box-shadow:0 0 0 2px rgba(90,138,168,0.15);}
+  .mat-grid input:focus{border-color:var(--gmitblue);}
   .mat-grid input.invalid{border-color:var(--brick);box-shadow:0 0 0 2px rgba(178,34,34,0.12);background:rgba(178,34,34,0.03);}
-  .mat-grid input.hl-row{background:rgba(41,128,185,0.1);border-color:rgba(41,128,185,0.3);}
-  .mat-grid input.hl-col{background:rgba(230,126,34,0.1);border-color:rgba(230,126,34,0.3);}
-  .mat-grid input.hl-cell{background:rgba(34,139,34,0.15);border-color:var(--forest);font-weight:700;}
+  .mat-grid input.hl-row{background:rgba(41,128,185,0.14);border-color:#1F6391;border-width:2px;font-weight:700;}
+  .mat-grid input.hl-col{background:rgba(230,126,34,0.16);border-color:#B36200;border-style:dashed;border-width:2px;font-weight:700;}
+  .mat-grid input.hl-cell{background:rgba(34,139,34,0.16);border-color:var(--forest);border-width:2px;font-weight:700;}
   .frac-hint{font-size:0.65rem;color:var(--text-muted);padding:0.2rem 0.4rem;background:var(--surface-alt);border-radius:4px;border:1px dashed var(--border);line-height:1.4;margin-bottom:0.5rem;text-align:center;}
   .frac-hint code{font-family:var(--font-mono);background:rgba(90,138,168,0.1);padding:0.05em 0.25em;border-radius:3px;font-size:0.68rem;}
   .op-symbol{font-size:1.8rem;font-weight:300;color:var(--navy);line-height:1;user-select:none;padding:0 0.3rem;}
@@ -81,27 +83,26 @@
 </style>
 </head>
 <body>
-<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">🧮</div><div><h1><span class="lab-badge">Cap 2</span>Calculadora de Operaciones Matriciales</h1><div class="lab-subtitle">Laboratorio Interactivo · Matrices</div></div></div></header>
+<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">🧮</div><div><h1><span class="lab-badge">Cap 2</span>Calculadora de Operaciones Matriciales</h1><div class="lab-subtitle">Material interactivo 2.1 · Matrices</div></div></div></header>
 <div class="main">
   <!-- Operation selector -->
   <div class="panel">
     <div class="panel-body" style="padding:0.4rem 0.9rem;">
       <div class="op-tabs">
-        <button class="op-tab active" onclick="setOp('sum')">A + B</button>
-        <button class="op-tab" onclick="setOp('sub')">A − B</button>
-        <button class="op-tab" onclick="setOp('scalar')">kA</button>
-        <button class="op-tab" onclick="setOp('mul')">A · B</button>
-        <button class="op-tab" onclick="setOp('trans')">Aᵀ</button>
+        <button type="button" class="op-tab active" aria-pressed="true" onclick="setOp('sum')">A + B</button>
+        <button type="button" class="op-tab" aria-pressed="false" onclick="setOp('sub')">A − B</button>
+        <button type="button" class="op-tab" aria-pressed="false" onclick="setOp('scalar')">kA</button>
+        <button type="button" class="op-tab" aria-pressed="false" onclick="setOp('mul')">A · B</button>
       </div>
       <div class="preset-scroll" id="presets"></div>
       <div class="size-row">
-        <label>A:</label>
+        <label for="rowsA">A:</label>
         <select id="rowsA" onchange="rebuild()"><option>2</option><option selected>3</option><option>4</option></select>×
         <select id="colsA" onchange="rebuild()"><option>2</option><option selected>3</option><option>4</option></select>
-        <span id="sizeBWrap"><label style="margin-left:0.6rem;">B:</label>
+        <span id="sizeBWrap"><label for="rowsB" style="margin-left:0.6rem;">B:</label>
         <select id="rowsB" onchange="rebuild()"><option>2</option><option selected>3</option><option>4</option></select>×
         <select id="colsB" onchange="rebuild()"><option>2</option><option selected>3</option><option>4</option></select></span>
-        <span id="scalarWrap" style="display:none;margin-left:0.6rem;"><label>k =</label><input type="text" id="scalarK" value="9" style="width:60px;padding:0.25rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;" oninput="validateInput(this);compute()"></span>
+        <span id="scalarWrap" style="display:none;margin-left:0.6rem;"><label for="scalarK">k =</label><input type="text" id="scalarK" value="9" style="width:60px;padding:0.25rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;" oninput="validateInput(this);compute()"></span>
       </div>
     </div>
   </div>
@@ -109,7 +110,7 @@
   <div class="panel">
     <div class="panel-head">📝 Matrices<span style="margin-left:auto;font-size:0.7rem;color:var(--text-muted);font-family:var(--font-mono);" id="dimInfo"></span></div>
     <div class="panel-body">
-      <div class="frac-hint">Acepta fracciones: <code>1/2</code> <code>-3/4</code> <code>7/3</code> y decimales: <code>0.5</code></div>
+      <div class="frac-hint">Acepta enteros, fracciones <code>1/2</code> <code>-3/4</code> <code>7/3</code> y decimales <code>0.5</code>. Todo se convierte a fracción exacta.</div>
       <div class="matrices-row" id="matricesRow"></div>
       <div class="err-msg" id="errMsg"></div>
       <div class="btn-row" style="margin-top:0.5rem;justify-content:center;">
@@ -127,32 +128,56 @@
     </div>
   </div>
 </div>
-<footer class="lab-footer">Álgebra Lineal con Abordaje Tecnológico · Laboratorio 2.1 · Operaciones Matriciales</footer>
+<footer class="lab-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 2.1 · Calculadora de Operaciones Matriciales<br>
+  <span style="opacity:0.85;">Capítulo 2: Matrices</span>
+</footer>
 
 <script>
 let op='sum';
 let highlightRC=null;
 
-// ---- FRACTION SUPPORT ----
-function parseFrac(str){if(str==null)return 0;str=String(str).trim().replace(/\s/g,'').replace(/−/g,'-');if(str===''||str==='-')return 0;const m=str.match(/^(-?\d+)\/(-?\d+)$/);if(m){const n=parseInt(m[1],10),d=parseInt(m[2],10);if(d===0)return NaN;return n/d;}const v=parseFloat(str);return isNaN(v)?NaN:v;}
-function _gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
-function fmtNum(val){if(val==null||isNaN(val))return'0';if(Number.isInteger(val))return String(val);for(let d=2;d<=12;d++){const n=val*d;if(Math.abs(n-Math.round(n))<1e-9){const num=Math.round(n),g=_gcd(Math.abs(num),d),rn=num/g,rd=d/g;if(rd===1)return String(rn);return`${rn}/${rd}`;}}return val.toFixed(3).replace(/0+$/,'').replace(/\.$/,'');}
-function fmtInput(val){if(val==null||isNaN(val))return'0';if(Number.isInteger(val))return String(val);for(let d=2;d<=12;d++){const n=val*d;if(Math.abs(n-Math.round(n))<1e-9){const num=Math.round(n),g=_gcd(Math.abs(num),d),rn=num/g,rd=d/g;if(rd===1)return String(rn);return`${rn}/${rd}`;}}return String(parseFloat(val.toFixed(4)));}
-function validateInput(el){const v=parseFrac(el.value);el.classList.toggle('invalid',isNaN(v)&&el.value.trim()!==''&&el.value.trim()!=='-');}
+// ---- ARITMÉTICA EXACTA DE FRACCIONES ----
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function fr(n,d){if(d===undefined)d=1;if(d===0)return null;if(n===0)return{n:0,d:1};const g=gcd(n,d);n=n/g;d=d/g;if(d<0){n=-n;d=-d;}return{n:n,d:d};}
+function fAdd(a,b){return fr(a.n*b.d+b.n*a.d,a.d*b.d);}
+function fSub(a,b){return fr(a.n*b.d-b.n*a.d,a.d*b.d);}
+function fMul(a,b){return fr(a.n*b.n,a.d*b.d);}
+function fStr(f){return f.d===1?''+f.n:f.n+'/'+f.d;}
+// Los coeficientes negativos se muestran entre paréntesis dentro de un producto.
+function fPar(f){return f.n<0?'('+fStr(f)+')':fStr(f);}
+
+// ---- ENTRADA: cadena -> fracción exacta (null si no es válida) ----
+function parseFrac(str){
+  if(str==null)return null;
+  str=String(str).trim().replace(/\s/g,'').replace(/\u2212/g,'-');
+  if(str===''||str==='-')return fr(0,1);
+  let m=str.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=parseInt(m[2],10);if(d===0)return null;return fr(parseInt(m[1],10),d);}
+  m=str.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1:1;const ent=m[2]===''?0:parseInt(m[2],10);const dec=m[3];
+        const den=Math.pow(10,dec.length);return fr(sg*(ent*den+parseInt(dec,10)),den);}
+  if(/^-?\d+$/.test(str))return fr(parseInt(str,10),1);
+  return null;
+}
+function validateInput(el){el.classList.toggle('invalid',parseFrac(el.value)===null);}
 
 const PRESETS=[
-  {name:'Libro: A+B (2×3)',op:'sum',rA:2,cA:3,rB:2,cB:3,A:[[2,-1,0],[5,4,7]],B:[[5,8,4],[0,-3,9]]},
-  {name:'Libro: 9A (2×3)',op:'scalar',rA:2,cA:3,k:9,A:[[2,5,4],[-1,0,8]]},
-  {name:'Libro: A-B (2×2)',op:'sub',rA:2,cA:2,rB:2,cB:2,A:[[4,5],[8,0]],B:[[-1,2],[4,5]]},
-  {name:'Libro: CD (3×3)',op:'mul',rA:3,cA:3,rB:3,cB:3,A:[[8,-2,3],[4,10,0],[-3,5,-1]],B:[[1,-5,2],[0,-1,3],[13,7,2]]},
-  {name:'Identidad 3×3',op:'mul',rA:3,cA:3,rB:3,cB:3,A:[[1,0,0],[0,1,0],[0,0,1]],B:[[2,3,4],[5,6,7],[8,9,10]]},
-  {name:'Transpuesta 2×3',op:'trans',rA:2,cA:3,A:[[1,2,3],[4,5,6]]},
-  {name:'AB vs BA',op:'mul',rA:2,cA:2,rB:2,cB:2,A:[[1,2],[3,4]],B:[[0,1],[1,0]]},
+  {name:'Suma 2×3',op:'sum',rA:2,cA:3,rB:2,cB:3,A:[['2','-1','0'],['5','4','7']],B:[['5','8','4'],['0','-3','9']]},
+  {name:'Escalar k = 9',op:'scalar',rA:2,cA:3,k:'9',A:[['2','5','4'],['-1','0','8']]},
+  {name:'Escalar fraccionario k = -1/3',op:'scalar',rA:2,cA:2,k:'-1/3',A:[['3','-6'],['9','1/2']]},
+  {name:'Resta 2×2',op:'sub',rA:2,cA:2,rB:2,cB:2,A:[['4','5'],['8','0']],B:[['-1','2'],['4','5']]},
+  {name:'Producto 3×3',op:'mul',rA:3,cA:3,rB:3,cB:3,A:[['8','-2','3'],['4','10','0'],['-3','5','-1']],B:[['1','-5','2'],['0','-1','3'],['13','7','2']]},
+  {name:'Producto con fracciones',op:'mul',rA:2,cA:2,rB:2,cB:2,A:[['1/2','1/3'],['1/4','2/5']],B:[['1/4','2/3'],['-1/2','3/4']]},
+  {name:'Producto por la identidad',op:'mul',rA:3,cA:3,rB:3,cB:3,A:[['1','0','0'],['0','1','0'],['0','0','1']],B:[['2','3','4'],['5','6','7'],['8','9','10']]},
+  {name:'AB ≠ BA',op:'mul',rA:2,cA:2,rB:2,cB:2,A:[['1','1'],['0','1']],B:[['1','0'],['1','1']]},
+  {name:'Producto no definido',op:'mul',rA:2,cA:3,rB:2,cB:3,A:[['1','2','3'],['4','5','6']],B:[['1','2','3'],['4','5','6']]},
 ];
 
 window.addEventListener('DOMContentLoaded',()=>{buildPresets();rebuild();});
 
-function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
+function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.type='button';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
 
 function loadPreset(i){
   const p=PRESETS[i];
@@ -161,36 +186,35 @@ function loadPreset(i){
   if(p.rB){document.getElementById('rowsB').value=p.rB;document.getElementById('colsB').value=p.cB;}
   if(p.k)document.getElementById('scalarK').value=p.k;
   rebuild();
-  // Fill A
-  for(let i=0;i<p.A.length;i++)for(let j=0;j<p.A[0].length;j++){const el=document.getElementById(`a_${i}_${j}`);if(el){el.value=fmtInput(p.A[i][j]);el.classList.remove('invalid');}}
-  // Fill B
-  if(p.B)for(let i=0;i<p.B.length;i++)for(let j=0;j<p.B[0].length;j++){const el=document.getElementById(`b_${i}_${j}`);if(el){el.value=fmtInput(p.B[i][j]);el.classList.remove('invalid');}}
+  for(let i=0;i<p.A.length;i++)for(let j=0;j<p.A[0].length;j++){const el=document.getElementById(`a_${i}_${j}`);if(el){el.value=p.A[i][j];el.classList.remove('invalid');}}
+  if(p.B)for(let i=0;i<p.B.length;i++)for(let j=0;j<p.B[0].length;j++){const el=document.getElementById(`b_${i}_${j}`);if(el){el.value=p.B[i][j];el.classList.remove('invalid');}}
   document.querySelectorAll('.preset-pill').forEach((b,j)=>b.classList.toggle('active',j===i));
   compute();
 }
 
 function setOp(o){
   op=o;
-  document.querySelectorAll('.op-tab').forEach(t=>t.classList.toggle('active',t.textContent.includes(
-    o==='sum'?'+':o==='sub'?'−':o==='scalar'?'kA':o==='mul'?'·':'ᵀ')));
-  const showB=o==='sum'||o==='sub'||o==='mul';
+  document.querySelectorAll('.op-tab').forEach(t=>{
+    const act=t.textContent.includes(o==='sum'?'+':o==='sub'?'−':o==='scalar'?'kA':'·');
+    t.classList.toggle('active',act);
+    t.setAttribute('aria-pressed',act?'true':'false');
+  });
+  const showB=(o==='sum'||o==='sub'||o==='mul');
   document.getElementById('sizeBWrap').style.display=showB?'':'none';
-  document.getElementById('scalarWrap').style.display=o==='scalar'?'':'none';
-  // For mul, colsA must equal rowsB
-  if(o==='mul'){document.getElementById('rowsB').value=document.getElementById('colsA').value;}
+  document.getElementById('scalarWrap').style.display=(o==='scalar')?'':'none';
+  // Las dimensiones de B NO se fuerzan: si el producto no está definido,
+  // conviene que el estudiante lo vea y lea el mensaje de error.
   rebuild();
 }
 
-function gSize(id){return parseInt(document.getElementById(id).value);}
-function r2(x){return fmtNum(x);}
+function gSize(id){return parseInt(document.getElementById(id).value,10);}
 
 function rebuild(){
   const rA=gSize('rowsA'),cA=gSize('colsA');
-  let rB=gSize('rowsB'),cB=gSize('colsB');
-  if(op==='mul'){rB=cA;document.getElementById('rowsB').value=rB;}
+  const rB=gSize('rowsB'),cB=gSize('colsB');
   const row=document.getElementById('matricesRow');
+  const definido=(op!=='mul')||(cA===rB);
   let html='';
-  // Matrix A
   html+=buildMatrixHTML('A','a',rA,cA,'blue');
   if(op==='sum')html+=`<span class="op-symbol">+</span>`;
   else if(op==='sub')html+=`<span class="op-symbol">−</span>`;
@@ -198,17 +222,18 @@ function rebuild(){
     html=`<span class="op-symbol" style="font-size:1.2rem;">${document.getElementById('scalarK').value} ·</span>`+html;
   }
   else if(op==='mul')html+=`<span class="op-symbol">·</span>`;
-  else if(op==='trans')html+=`<span class="op-symbol" style="font-size:1rem;">→ Aᵀ</span>`;
-  // Matrix B (if needed)
   if(op==='sum'||op==='sub')html+=buildMatrixHTML('B','b',rA,cA,'orange');
   else if(op==='mul')html+=buildMatrixHTML('B','b',rB,cB,'orange');
-  // Equals + Result
-  const rR=op==='trans'?cA:(op==='mul'?rA:rA);
-  const cR=op==='trans'?rA:(op==='mul'?cB:cA);
-  html+=`<span class="eq-symbol">=</span>`;
-  html+=buildMatrixHTML('R','r',rR,cR,'green',true);
+  if(definido){
+    const rR=(op==='mul')?rA:rA;
+    const cR=(op==='mul')?cB:cA;
+    html+=`<span class="eq-symbol">=</span>`;
+    html+=buildMatrixHTML('R','r',rR,cR,'green',true);
+  }
   row.innerHTML=html;
-  document.getElementById('dimInfo').textContent=op==='mul'?`(${rA}×${cA}) · (${rB}×${cB}) = (${rA}×${cB})`:op==='trans'?`(${rA}×${cA})ᵀ = (${cA}×${rA})`:`(${rA}×${cA})`;
+  document.getElementById('dimInfo').textContent=(op==='mul')
+    ?(definido?`(${rA}×${cA}) · (${rB}×${cB}) = (${rA}×${cB})`:`(${rA}×${cA}) · (${rB}×${cB}): producto no definido`)
+    :`(${rA}×${cA})`;
   document.getElementById('stepsPanel').style.display='none';
   document.getElementById('errMsg').style.display='none';
 }
@@ -217,61 +242,99 @@ function buildMatrixHTML(label,prefix,rows,cols,colorClass,disabled){
   let html=`<div class="mat-block"><span class="mat-label ${colorClass}">${label}</span><div class="mat-wrap"><div class="mat-bk left"></div>`;
   html+=`<div class="mat-grid" style="grid-template-columns:repeat(${cols},1fr);">`;
   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
-    html+=`<input type="text" id="${prefix}_${i}_${j}" value="0" ${disabled?'disabled':''} onfocus="this.select()" ${disabled?'':'oninput="validateInput(this)"'}>`;
+    const nom=label==='R'?'resultado':'matriz '+label;
+    html+=`<input type="text" id="${prefix}_${i}_${j}" value="0" ${disabled?'disabled':''} aria-label="Entrada de la ${nom}, fila ${i+1}, columna ${j+1}" onfocus="this.select()" ${disabled?'':'oninput="validateInput(this)"'}>`;
   }
   html+=`</div><div class="mat-bk right"></div></div></div>`;
   return html;
 }
 
+// Lee la matriz en fracciones exactas. Devuelve null si hay entradas inválidas.
+let readErrors=0;
 function readMatrix(prefix,rows,cols){
   const M=[];
-  for(let i=0;i<rows;i++){const row=[];for(let j=0;j<cols;j++){const v=parseFrac(document.getElementById(`${prefix}_${i}_${j}`)?.value);row.push(isNaN(v)?0:v);}M.push(row);}
+  for(let i=0;i<rows;i++){
+    const row=[];
+    for(let j=0;j<cols;j++){
+      const el=document.getElementById(`${prefix}_${i}_${j}`);
+      const v=el?parseFrac(el.value):fr(0,1);
+      if(el)el.classList.toggle('invalid',v===null);
+      if(v===null){readErrors++;row.push(fr(0,1));}else row.push(v);
+    }
+    M.push(row);
+  }
   return M;
 }
 
 function writeResult(M){
-  for(let i=0;i<M.length;i++)for(let j=0;j<M[0].length;j++){const el=document.getElementById(`r_${i}_${j}`);if(el)el.value=fmtInput(M[i][j]);}
+  for(let i=0;i<M.length;i++)for(let j=0;j<M[0].length;j++){const el=document.getElementById(`r_${i}_${j}`);if(el)el.value=fStr(M[i][j]);}
 }
 
 function clearAll(){
-  document.querySelectorAll('.mat-grid input').forEach(inp=>{if(!inp.disabled){inp.value=0;inp.classList.remove('invalid');}else inp.value='';});
+  document.querySelectorAll('.mat-grid input').forEach(inp=>{if(!inp.disabled){inp.value='0';inp.classList.remove('invalid');}else inp.value='';});
   document.getElementById('stepsPanel').style.display='none';
   document.getElementById('errMsg').style.display='none';
+  document.querySelectorAll('.preset-pill').forEach(b=>b.classList.remove('active'));
 }
 
 // ---- COMPUTE ----
 function compute(){
   const rA=gSize('rowsA'),cA=gSize('colsA');
-  const A=readMatrix('a',rA,cA);
   const err=document.getElementById('errMsg');
   err.style.display='none';
   highlightRC=null;
   clearHighlights();
+  readErrors=0;
+
+  // El producto solo está definido si el número de columnas de A coincide
+  // con el número de filas de B. Se comprueba antes de calcular nada.
+  if(op==='mul'){
+    const rB=gSize('rowsB'),cB=gSize('colsB');
+    if(cA!==rB){
+      err.innerHTML=`El producto <strong>AB no está definido</strong>: A tiene ${cA} columna${cA===1?'':'s'} y B tiene ${rB} fila${rB===1?'':'s'}. `+
+        `Para que AB exista, el número de columnas de A debe ser igual al número de filas de B.`;
+      err.style.display='block';
+      document.getElementById('stepsPanel').style.display='none';
+      return;
+    }
+  }
+
+  const A=readMatrix('a',rA,cA);
 
   if(op==='sum'||op==='sub'){
     const B=readMatrix('b',rA,cA);
-    const R=A.map((row,i)=>row.map((v,j)=>op==='sum'?v+B[i][j]:v-B[i][j]));
+    if(!validEntries(err))return;
+    const R=A.map((row,i)=>row.map((v,j)=>op==='sum'?fAdd(v,B[i][j]):fSub(v,B[i][j])));
     writeResult(R);
     showStepsAddSub(A,B,R);
   } else if(op==='scalar'){
-    const k=parseFrac(document.getElementById('scalarK').value)||0;
-    const R=A.map(row=>row.map(v=>k*v));
+    const kEl=document.getElementById('scalarK');
+    const k=parseFrac(kEl.value);
+    kEl.classList.toggle('invalid',k===null);
+    if(k===null)readErrors++;
+    if(!validEntries(err))return;
+    const R=A.map(row=>row.map(v=>fMul(k,v)));
     writeResult(R);
     showStepsScalar(A,k,R);
   } else if(op==='mul'){
     const rB=gSize('rowsB'),cB=gSize('colsB');
-    if(cA!==rB){err.textContent=`Error: columnas de A (${cA}) ≠ filas de B (${rB}). El producto no está definido.`;err.style.display='block';return;}
     const B=readMatrix('b',rB,cB);
+    if(!validEntries(err))return;
     const R=[];
-    for(let i=0;i<rA;i++){const row=[];for(let j=0;j<cB;j++){let s=0;for(let k=0;k<cA;k++)s+=A[i][k]*B[k][j];row.push(s);}R.push(row);}
+    for(let i=0;i<rA;i++){const row=[];for(let j=0;j<cB;j++){let s=fr(0,1);for(let k=0;k<cA;k++)s=fAdd(s,fMul(A[i][k],B[k][j]));row.push(s);}R.push(row);}
     writeResult(R);
     showStepsMul(A,B,R,rA,cA,cB);
-  } else if(op==='trans'){
-    const R=[];for(let j=0;j<cA;j++){const row=[];for(let i=0;i<rA;i++)row.push(A[i][j]);R.push(row);}
-    writeResult(R);
-    showStepsTrans(A,R,rA,cA);
   }
   document.getElementById('stepsPanel').style.display='';
+}
+
+function validEntries(err){
+  if(readErrors===0)return true;
+  err.textContent='Hay '+readErrors+(readErrors===1?' entrada no válida.':' entradas no válidas.')+
+    ' Use enteros, fracciones como 3/4 o decimales como 0.5.';
+  err.style.display='block';
+  document.getElementById('stepsPanel').style.display='none';
+  return false;
 }
 
 // ---- STEPS ----
@@ -282,19 +345,19 @@ function showStepsAddSub(A,B,R){
   for(let i=0;i<A.length;i++)for(let j=0;j<A[0].length;j++){
     html+=`<div class="step-entry" onmouseenter="hlCell('a',${i},${j});hlCell('b',${i},${j});hlCell('r',${i},${j})" onmouseleave="clearHighlights()">
       <span class="se-pos">(${i+1},${j+1})</span>
-      <span class="se-calc">${r2(A[i][j])} ${sign} ${r2(B[i][j])}</span> = <span class="se-val">${r2(R[i][j])}</span></div>`;
+      <span class="se-calc">${fStr(A[i][j])} ${sign} ${fPar(B[i][j])}</span> = <span class="se-val">${fStr(R[i][j])}</span></div>`;
   }
   document.getElementById('stepsBox').innerHTML=html;
   document.getElementById('stepCount').textContent=`${A.length*A[0].length} entradas`;
 }
 
 function showStepsScalar(A,k,R){
-  document.getElementById('stepsCtx').innerHTML=`Multiplicación escalar: cada entrada se multiplica por <strong>k = ${r2(k)}</strong>`;
+  document.getElementById('stepsCtx').innerHTML=`Multiplicación por un escalar: cada entrada se multiplica por <strong>k = ${fStr(k)}</strong>, es decir (kA)<sub>ij</sub> = k·a<sub>ij</sub>`;
   let html='';
   for(let i=0;i<A.length;i++)for(let j=0;j<A[0].length;j++){
     html+=`<div class="step-entry" onmouseenter="hlCell('a',${i},${j});hlCell('r',${i},${j})" onmouseleave="clearHighlights()">
       <span class="se-pos">(${i+1},${j+1})</span>
-      <span class="se-calc">${r2(k)} × ${r2(A[i][j])}</span> = <span class="se-val">${r2(R[i][j])}</span></div>`;
+      <span class="se-calc">${fPar(k)} · ${fPar(A[i][j])}</span> = <span class="se-val">${fStr(R[i][j])}</span></div>`;
   }
   document.getElementById('stepsBox').innerHTML=html;
   document.getElementById('stepCount').textContent=`${A.length*A[0].length} entradas`;
@@ -305,29 +368,17 @@ function showStepsMul(A,B,R,m,n,p){
   let html='';
   for(let i=0;i<m;i++)for(let j=0;j<p;j++){
     const terms=[];
-    for(let k=0;k<n;k++) terms.push(`(${r2(A[i][k])})(${r2(B[k][j])})`);
+    for(let k=0;k<n;k++) terms.push(`(${fStr(A[i][k])})(${fStr(B[k][j])})`);
     const products=[];
-    for(let k=0;k<n;k++) products.push(r2(A[i][k]*B[k][j]));
+    for(let k=0;k<n;k++) products.push(fPar(fMul(A[i][k],B[k][j])));
     html+=`<div class="step-entry" onmouseenter="hlRowCol(${i},${j},${n},${p})" onmouseleave="clearHighlights()">
       <span class="se-pos">(${i+1},${j+1})</span>
       <span class="se-calc">${terms.join(' + ')}</span><br>
       <span class="se-calc" style="padding-left:2.5rem;">= ${products.join(' + ')}</span>
-       = <span class="se-val">${r2(R[i][j])}</span></div>`;
+       = <span class="se-val">${fStr(R[i][j])}</span></div>`;
   }
   document.getElementById('stepsBox').innerHTML=html;
   document.getElementById('stepCount').textContent=`${m*p} entradas (${m*p*n} multiplicaciones)`;
-}
-
-function showStepsTrans(A,R,m,n){
-  document.getElementById('stepsCtx').innerHTML=`Transpuesta: (Aᵀ)<sub>ij</sub> = A<sub>ji</sub> — se intercambian filas y columnas.`;
-  let html='';
-  for(let i=0;i<n;i++)for(let j=0;j<m;j++){
-    html+=`<div class="step-entry" onmouseenter="hlCell('a',${j},${i});hlCell('r',${i},${j})" onmouseleave="clearHighlights()">
-      <span class="se-pos">(Aᵀ)<sub>${i+1},${j+1}</sub></span>
-      <span class="se-calc">= A<sub>${j+1},${i+1}</sub></span> = <span class="se-val">${r2(R[i][j])}</span></div>`;
-  }
-  document.getElementById('stepsBox').innerHTML=html;
-  document.getElementById('stepCount').textContent=`${m*n} entradas`;
 }
 
 // ---- HIGHLIGHTING ----
