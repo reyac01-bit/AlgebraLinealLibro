@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Resolvedor de Ecuaciones Matriciales — Álgebra Lineal</title>
+<title>Material 2.7 — Resolvedor de Ecuaciones Matriciales | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
-  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#888;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:'Playfair Display',Georgia,serif;--font-body:'Source Sans 3','Segoe UI',sans-serif;--font-mono:'JetBrains Mono','Fira Code',monospace;}
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:Georgia,'Times New Roman','Liberation Serif',serif;--font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;--font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  /* Foco visible para navegación por teclado */
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;}}
   body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
   .lab-header{background:linear-gradient(135deg,var(--navy) 0%,var(--gmitblue) 100%);color:#fff;padding:0.7rem 1.5rem;position:relative;overflow:hidden;}
   .lab-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;}
@@ -41,7 +43,7 @@
   .mat-bk.r{border-right:2px solid var(--navy);border-radius:0 4px 4px 0;}
   .mat-grid{display:grid;gap:4px;padding:5px 6px;}
   .mat-grid input{width:50px;padding:0.32rem 0.2rem;border:1px solid var(--border);border-radius:3px;font-family:var(--font-mono);font-size:0.82rem;text-align:center;background:#fff;transition:var(--transition);}
-  .mat-grid input:focus{outline:none;border-color:var(--gmitblue);box-shadow:0 0 0 2px rgba(90,138,168,0.15);}
+  .mat-grid input:focus{border-color:var(--gmitblue);}
   .btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.4rem 0.75rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.78rem;font-weight:600;cursor:pointer;transition:var(--transition);}
   .btn-primary{background:var(--forest);color:#fff;}.btn-secondary{background:var(--gmitblue-pale);color:var(--gmitblue);border:1px solid rgba(90,138,168,0.3);}
   .btn-accent{background:var(--brick);color:#fff;}
@@ -79,27 +81,31 @@
 </style>
 </head>
 <body>
-<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">🟰</div><div><h1><span class="lab-badge">Cap 2</span>Resolvedor de Ecuaciones Matriciales</h1><div class="lab-subtitle">Calculadora Paso a Paso · Matrices</div></div></div></header>
+<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">🟰</div><div><h1><span class="lab-badge">Cap 2</span>Resolvedor de Ecuaciones Matriciales</h1><div class="lab-subtitle">Material interactivo 2.7 · Matrices</div></div></div></header>
 <div class="main">
   <div class="panel">
-    <div class="panel-head">📝 Elige el tipo de ecuación e ingresa las matrices</div>
+    <div class="panel-head">📝 Elija el tipo de ecuación e ingrese las matrices</div>
     <div class="panel-body">
-      <div class="context-box">Despeja la matriz incógnita <strong>X</strong> en ecuaciones matriciales. La clave, como insiste el libro, es <strong>respetar el lado</strong> donde se multiplica por la inversa, porque el producto de matrices <strong>no es conmutativo</strong>: si A está a la izquierda de X se multiplica por A⁻¹ por la izquierda; si está a la derecha, por la derecha. El resolvedor muestra la estrategia de despeje simbólico y luego calcula X con fracciones exactas, verificando el resultado. Acepta fracciones como <strong>1/2, -3/4</strong>.</div>
+      <div class="context-box">Despeje la matriz incógnita <strong>X</strong> en ecuaciones matriciales. La clave es <strong>respetar el lado</strong> por el que se multiplica por la inversa, porque el producto de matrices <strong>no es conmutativo</strong>: si A está a la izquierda de X se multiplica por A⁻¹ por la izquierda; si está a la derecha, por la derecha. El material muestra primero la estrategia de despeje simbólico y después calcula X con fracciones exactas, verificando que la solución satisface la ecuación original. Acepta enteros, decimales y fracciones como <strong>1/2</strong> o <strong>-3/4</strong>.</div>
       <div class="preset-scroll" id="presets"></div>
       <div class="eqtypes" id="eqtypes"></div>
-      <div class="size-row"><label>Tamaño n:</label><select id="selN" onchange="resize()"><option selected>2</option><option>3</option></select></div>
+      <div class="size-row"><label for="selN">Tamaño n:</label><select id="selN" onchange="resize()"><option selected>2</option><option>3</option></select></div>
       <div class="eqshow" id="eqShow"></div>
       <div class="mat-pair" id="matInputs"></div>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="solve()">▶ Resolver para X</button>
-        <button class="btn btn-accent" onclick="clearAll()">Limpiar</button>
+        <button type="button" class="btn btn-primary" onclick="solve()">▶ Resolver para X</button>
+        <button type="button" class="btn btn-accent" onclick="clearAll()">Limpiar</button>
       </div>
       <div id="errBox"></div>
     </div>
   </div>
   <div id="outputArea"></div>
 </div>
-<footer class="lab-footer">Álgebra Lineal con Abordaje Tecnológico · Calculadora 2.7 · Ecuaciones Matriciales</footer>
+<footer class="lab-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 2.7 · Resolvedor de Ecuaciones Matriciales<br>
+  <span style="opacity:0.85;">Capítulo 2: Matrices</span>
+</footer>
 
 <script>
 // ---- FRACTION ARITHMETIC ----
@@ -117,7 +123,9 @@ function parseFrac(s){
   let m=s.match(/^(-?\d+)\s*\/\s*(-?\d+)$/);
   if(m){const d=parseInt(m[2],10);if(d===0)return null;return fr(parseInt(m[1],10),d);}
   if(/^-?\d+$/.test(s))return fr(parseInt(s,10),1);
-  if(/^-?\d*\.\d+$/.test(s)){const dec=s.split('.')[1].length;const den=Math.pow(10,dec);return fr(Math.round(parseFloat(s)*den),den);}
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1:1;const ent=m[2]===''?0:parseInt(m[2],10);const dec=m[3];
+        const den=Math.pow(10,dec.length);return fr(sg*(ent*den+parseInt(dec,10)),den);}
   return null;
 }
 
@@ -172,10 +180,12 @@ let N=2,data={};
 const PRESETS=[
   {name:'A X = B básico',t:'AXB',n:2,m:{A:[['2','1'],['1','1']],B:[['3','5'],['2','3']]}},
   {name:'X A = B básico',t:'XAB',n:2,m:{A:[['2','1'],['1','1']],B:[['1','2'],['3','4']]}},
-  {name:'Libro: A X B = C (variante directa)',t:'AXBC',n:2,m:{A:[['1','-2'],['1','-3']],B:[['2','3'],['1','2']],C:[['1','2'],['3','4']]}},
+  {name:'A X B = C',t:'AXBC',n:2,m:{A:[['1','-2'],['1','-3']],B:[['2','3'],['1','2']],C:[['1','2'],['3','4']]}},
   {name:'A X + B = C',t:'AXBeqC',n:2,m:{A:[['2','0'],['0','2']],B:[['1','1'],['1','1']],C:[['5','3'],['3','5']]}},
   {name:'Con fracciones (A X = B)',t:'AXB',n:2,m:{A:[['1/2','0'],['0','1/3']],B:[['1','2'],['3','3']]}},
-  {name:'A no invertible → falla',t:'AXB',n:2,m:{A:[['1','2'],['2','4']],B:[['1','0'],['0','1']]}},
+  {name:'A no invertible: no se puede despejar',t:'AXB',n:2,m:{A:[['1','2'],['2','4']],B:[['1','0'],['0','1']]}},
+  {name:'A X = B con solución fraccionaria',t:'AXB',n:2,m:{A:[['2','3'],['1','2']],B:[['1','0'],['0','1']]}},
+  {name:'X A = B de orden 3',t:'XAB',n:3,m:{A:[['1','1','0'],['-1','3','4'],['0','4','3']],B:[['1','0','0'],['0','1','0'],['0','0','1']]}},
 ];
 
 window.addEventListener('DOMContentLoaded',()=>{buildPresets();buildTypes();loadDefault();});
@@ -198,7 +208,7 @@ function loadPreset(i){
 function zeros(n){const M=[];for(let i=0;i<n;i++)M.push(new Array(n).fill('0'));return M;}
 function resize(){syncData();N=parseInt(document.getElementById('selN').value);['A','B','C'].forEach(k=>{data[k]=fit(data[k]||[],N);});buildInputs();clearOutput();document.querySelectorAll('.preset-pill').forEach(b=>b.classList.remove('active'));}
 function fit(M,n){const R=[];for(let i=0;i<n;i++){const row=[];for(let j=0;j<n;j++)row.push((M[i]&&M[i][j]!==undefined)?M[i][j]:'0');R.push(row);}return R;}
-function gridHTML(id,d){let h='';for(let i=0;i<N;i++)for(let j=0;j<N;j++)h+=`<input type="text" id="${id}_${i}_${j}" value="${(d[i][j]||'').replace(/"/g,'&quot;')}" onfocus="this.select()">`;return h;}
+function gridHTML(id,d){let h='';for(let i=0;i<N;i++)for(let j=0;j<N;j++)h+=`<input type="text" id="${id}_${i}_${j}" value="${(d[i][j]||'').replace(/"/g,'&quot;')}" aria-label="Entrada de la matriz ${id}, fila ${i+1}, columna ${j+1}" onfocus="this.select()">`;return h;}
 function buildInputs(){
   document.getElementById('eqShow').textContent=TYPES[curType].eq+'  (resolver para X)';
   const knowns=TYPES[curType].knowns;
