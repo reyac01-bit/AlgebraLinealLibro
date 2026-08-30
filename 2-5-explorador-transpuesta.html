@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Laboratorio de Transpuesta — Álgebra Lineal</title>
+<title>Material 2.5 — Explorador de la Transpuesta | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
-  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#888;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:'Playfair Display',Georgia,serif;--font-body:'Source Sans 3','Segoe UI',sans-serif;--font-mono:'JetBrains Mono','Fira Code',monospace;}
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:Georgia,'Times New Roman','Liberation Serif',serif;--font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;--font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  /* Foco visible para navegación por teclado */
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;}}
   body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
   .lab-header{background:linear-gradient(135deg,var(--navy) 0%,var(--gmitblue) 100%);color:#fff;padding:0.7rem 1.5rem;position:relative;overflow:hidden;}
   .lab-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;}
@@ -39,7 +41,7 @@
   .mat-bk.r{border-right:2px solid var(--navy);border-radius:0 4px 4px 0;}
   .mat-grid{display:grid;gap:4px;padding:5px 6px;}
   .mat-grid input{width:52px;padding:0.32rem 0.2rem;border:1px solid var(--border);border-radius:3px;font-family:var(--font-mono);font-size:0.82rem;text-align:center;background:#fff;transition:var(--transition);}
-  .mat-grid input:focus{outline:none;border-color:var(--gmitblue);box-shadow:0 0 0 2px rgba(90,138,168,0.15);}
+  .mat-grid input:focus{border-color:var(--gmitblue);}
   .prop-row{display:flex;gap:0.3rem;flex-wrap:wrap;margin-bottom:0.5rem;}
   .prop-pill{font-family:var(--font-mono);font-size:0.72rem;padding:0.28rem 0.6rem;border:1.5px solid var(--gmitblue);border-radius:20px;background:var(--surface);color:var(--navy);cursor:pointer;transition:var(--transition);font-weight:600;}
   .prop-pill:hover{background:var(--gmitblue-pale);}
@@ -74,25 +76,25 @@
   .smat-bk.right{border-right:2px solid var(--navy);border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);border-radius:0 3px 3px 0;width:5px;}
   .smat-grid{display:inline-grid;gap:2px 6px;padding:4px 3px;}
   .smat-cell{font-family:var(--font-mono);font-size:0.82rem;text-align:center;padding:2px 4px;min-width:32px;border-radius:2px;}
-  .smat-cell.diff{background:rgba(178,34,34,0.14);color:var(--brick);font-weight:700;}
+  .smat-cell.diff{background:rgba(178,34,34,0.14);color:var(--brick);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--brick);text-decoration:underline;text-underline-offset:2px;}
   .smat-lbl{font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);text-align:center;margin-bottom:2px;}
   .lab-footer{max-width:960px;margin:0 auto;padding:0.5rem 1rem;text-align:center;font-size:0.68rem;color:var(--text-muted);}
   @media(max-width:600px){.main{padding:0.4rem;}.mat-grid input{width:44px;}}
 </style>
 </head>
 <body>
-<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">↹</div><div><h1><span class="lab-badge">Cap 2</span>Laboratorio de Transpuesta</h1><div class="lab-subtitle">Laboratorio de Exploración · Matrices</div></div></div></header>
+<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">↹</div><div><h1><span class="lab-badge">Cap 2</span>Explorador de la Transpuesta</h1><div class="lab-subtitle">Material interactivo 2.5 · Matrices</div></div></div></header>
 <div class="main">
   <div class="panel">
-    <div class="panel-head">📝 Ingresa A y B y elige la propiedad a verificar</div>
+    <div class="panel-head">📝 Ingrese A y B y elija la propiedad que desea verificar</div>
     <div class="panel-body">
-      <div class="context-box">Explora las propiedades de la transpuesta enunciadas como teoremas en el libro: <strong>(A+B)ᵀ = Aᵀ+Bᵀ</strong>, <strong>(kA)ᵀ = kAᵀ</strong>, <strong>(Aᵀ)ᵀ = A</strong> y <strong>(AB)ᵀ = BᵀAᵀ</strong>. El laboratorio calcula ambos lados de la igualdad con fracciones exactas y los compara entrada por entrada. Incluye además la <strong>trampa</strong> (AB)ᵀ =? AᵀBᵀ para que veas que en general es falsa: el orden se invierte. Acepta enteros, decimales y fracciones como <strong>1/2, -3/4</strong>.</div>
+      <div class="context-box">Explore las cuatro propiedades de la transpuesta demostradas en esta sección: <strong>(A+B)ᵀ = Aᵀ+Bᵀ</strong>, <strong>(kA)ᵀ = kAᵀ</strong>, <strong>(Aᵀ)ᵀ = A</strong> y <strong>(AB)ᵀ = BᵀAᵀ</strong>. El material calcula ambos lados de la igualdad con fracciones exactas y los compara entrada por entrada. Incluye además el caso <strong>(AB)ᵀ =? AᵀBᵀ</strong>, para comprobar con números que en general es falso: al transponer un producto el orden de los factores se invierte. Acepta enteros, decimales y fracciones como <strong>1/2</strong> o <strong>-3/4</strong>.</div>
       <div class="preset-scroll" id="presets"></div>
       <div class="size-row">
-        <label>A es</label>
+        <label for="selMA">A es</label>
         <select id="selMA" onchange="resize()"><option selected>2</option><option>3</option></select>×
         <select id="selNA" onchange="resize()"><option selected>2</option><option>3</option></select>
-        <label>k =</label><input type="text" id="kVal" value="2">
+        <label for="kVal">k =</label><input type="text" id="kVal" value="2">
         <span class="dimtag" id="dimNote"></span>
       </div>
       <div class="prop-row" id="propRow"></div>
@@ -101,15 +103,19 @@
         <div class="mat-block" id="blockB"><span class="mlabel">Matriz B <span class="dimtag" id="dimB"></span></span><div class="mat-input-wrap"><div class="mat-bk l"></div><div class="mat-grid" id="gridB"></div><div class="mat-bk r"></div></div></div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="verify()">▶ Verificar propiedad</button>
-        <button class="btn btn-accent" onclick="clearAll()">Limpiar</button>
+        <button type="button" class="btn btn-primary" onclick="verify()">▶ Verificar propiedad</button>
+        <button type="button" class="btn btn-accent" onclick="clearAll()">Limpiar</button>
       </div>
       <div id="errBox"></div>
     </div>
   </div>
   <div id="outputArea"></div>
 </div>
-<footer class="lab-footer">Álgebra Lineal con Abordaje Tecnológico · Laboratorio 2.5 · Matriz Transpuesta</footer>
+<footer class="lab-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 2.5 · Explorador de la Transpuesta<br>
+  <span style="opacity:0.85;">Capítulo 2: Matrices</span>
+</footer>
 
 <script>
 // ---- FRACTION ARITHMETIC ----
@@ -126,7 +132,9 @@ function parseFrac(s){
   let m=s.match(/^(-?\d+)\s*\/\s*(-?\d+)$/);
   if(m){const d=parseInt(m[2],10);if(d===0)return null;return fr(parseInt(m[1],10),d);}
   if(/^-?\d+$/.test(s))return fr(parseInt(s,10),1);
-  if(/^-?\d*\.\d+$/.test(s)){const dec=s.split('.')[1].length;const den=Math.pow(10,dec);return fr(Math.round(parseFloat(s)*den),den);}
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1:1;const ent=m[2]===''?0:parseInt(m[2],10);const dec=m[3];
+        const den=Math.pow(10,dec.length);return fr(sg*(ent*den+parseInt(dec,10)),den);}
   return null;
 }
 
@@ -160,22 +168,27 @@ let curProp='sum';
 // ---- ESTADO ----
 let mA=2,nA=2,dataA=[],dataB=[];
 const PRESETS=[
-  {name:'Libro: (A+B)ᵀ = Aᵀ+Bᵀ',prop:'sum',ma:2,na:2,a:[['1','2'],['3','4']],b:[['0','1'],['2','5']]},
-  {name:'Libro: (kA)ᵀ = kAᵀ con k=3',prop:'scale',k:'3',ma:2,na:2,a:[['1','-2'],['0','4']]},
-  {name:'(Aᵀ)ᵀ = A (3×2)',prop:'double',ma:3,na:2,a:[['1','2'],['3','4'],['5','6']]},
-  {name:'Libro: (AB)ᵀ = BᵀAᵀ',prop:'prod',ma:2,na:3,a:[['1','2','0'],['3','1','4']],b:[['2','1'],['0','3'],['1','2']]},
-  {name:'Trampa: (AB)ᵀ ≠ AᵀBᵀ',prop:'trap',ma:2,na:2,a:[['1','2'],['3','4']],b:[['0','1'],['2','1']]},
-  {name:'Con fracciones',prop:'sum',ma:2,na:2,a:[['1/2','1/3'],['2','-1/2']],b:[['1/2','2/3'],['1','1/2']]},
+  {name:'(A+B)ᵀ = Aᵀ+Bᵀ',prop:'sum',ma:2,na:2,a:[['1','2'],['3','4']],b:[['0','1'],['2','5']]},
+  {name:'(kA)ᵀ = kAᵀ con k = 3',prop:'scale',k:'3',ma:2,na:2,a:[['1','-2'],['0','4']]},
+  {name:'(kA)ᵀ = kAᵀ con k = -2/3',prop:'scale',k:'-2/3',ma:2,na:2,a:[['3','-6'],['9','1/2']]},
+  {name:'(Aᵀ)ᵀ = A en una 3×2',prop:'double',ma:3,na:2,a:[['1','2'],['3','4'],['5','6']]},
+  {name:'(AB)ᵀ = BᵀAᵀ con A de 2×3',prop:'prod',ma:2,na:3,a:[['1','2','0'],['3','1','4']],b:[['2','1'],['0','3'],['1','2']]},
+  {name:'⚠ (AB)ᵀ ≠ AᵀBᵀ',prop:'trap',ma:2,na:2,a:[['1','2'],['3','4']],b:[['0','1'],['2','1']]},
+  {name:'Suma con fracciones',prop:'sum',ma:2,na:2,a:[['1/2','1/3'],['2','-1/2']],b:[['1/2','2/3'],['1','1/2']]},
+  {name:'Producto con fracciones',prop:'prod',ma:2,na:2,a:[['1/2','1/3'],['1/4','2/5']],b:[['1/4','2/3'],['-1/2','3/4']]},
 ];
 
 window.addEventListener('DOMContentLoaded',()=>{buildPresets();buildProps();dataA=[['1','2'],['3','4']];dataB=[['0','1'],['2','5']];mA=2;nA=2;syncSelects();buildGrids();updateProps();});
-function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
+function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.type='button';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
 function buildProps(){
   const row=document.getElementById('propRow');row.innerHTML='';
   Object.keys(PROPS).forEach(key=>{
     const b=document.createElement('button');
     b.className='prop-pill'+(PROPS[key].trap?' trap':'')+(key===curProp?' active':'');
-    b.textContent=PROPS[key].label;b.dataset.key=key;
+    // el signo ⚠ acompaña al color para no codificar la advertencia solo por color
+    b.type='button';
+    b.textContent=(PROPS[key].trap?'⚠ ':'')+PROPS[key].label;b.dataset.key=key;
+    b.setAttribute('aria-pressed',key===curProp?'true':'false');
     b.onclick=()=>{curProp=key;buildProps();updateProps();clearOutput();};
     row.appendChild(b);
   });
@@ -210,7 +223,7 @@ function resize(){
   document.querySelectorAll('.preset-pill').forEach(b=>b.classList.remove('active'));
 }
 function fit(M,r,c){const R=[];for(let i=0;i<r;i++){const row=[];for(let j=0;j<c;j++)row.push((M[i]&&M[i][j]!==undefined)?M[i][j]:'0');R.push(row);}return R;}
-function gridHTML(id,data,r,c){let h='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)h+=`<input type="text" id="${id}_${i}_${j}" value="${(data[i][j]||'').replace(/"/g,'&quot;')}" onfocus="this.select()">`;return h;}
+function gridHTML(id,data,r,c){let h='';for(let i=0;i<r;i++)for(let j=0;j<c;j++)h+=`<input type="text" id="${id}_${i}_${j}" value="${(data[i][j]||'').replace(/"/g,'&quot;')}" aria-label="Entrada de la matriz ${id}, fila ${i+1}, columna ${j+1}" onfocus="this.select()">`;return h;}
 function buildGrids(){
   const ga=document.getElementById('gridA');
   ga.style.gridTemplateColumns=`repeat(${nA},auto)`;
@@ -273,14 +286,14 @@ function verify(){
   const goodResult=isTrap?!igual:igual;
   html+=`<div class="result-box ${igual?'ok':'no'}">`;
   if(isTrap){
-    html+=`<div class="result-title ${igual?'ok':'no'}">${igual?'⚠ Coinciden en este caso particular':'✓ Como esperábamos: (AB)ᵀ ≠ AᵀBᵀ'}</div>`;
+    html+=`<div class="result-title ${igual?'ok':'no'}">${igual?'⚠ Coinciden en este caso particular':'✓ Como era de esperar: (AB)ᵀ ≠ AᵀBᵀ'}</div>`;
     html+=`<div class="result-body">`;
-    if(igual)html+=`En este ejemplo concreto resultaron iguales (puede pasar con matrices especiales), pero <strong>en general la igualdad (AB)ᵀ = AᵀBᵀ es FALSA</strong>. La propiedad correcta invierte el orden: <span class="mono">(AB)ᵀ = BᵀAᵀ</span>. Prueba con A = (1 2; 3 4), B = (0 1; 2 1).`;
-    else html+=`Los dos lados <strong>no coinciden</strong>: esto confirma que <span class="mono">(AB)ᵀ ≠ AᵀBᵀ</span> en general. La propiedad verdadera es <span class="mono">(AB)ᵀ = BᵀAᵀ</span> — el orden de los factores se invierte al transponer.`;
+    if(igual)html+=`En este caso concreto resultaron iguales, cosa que puede ocurrir con matrices particulares, pero <strong>en general la igualdad (AB)ᵀ = AᵀBᵀ es falsa</strong>. La propiedad correcta invierte el orden: <span class="mono">(AB)ᵀ = BᵀAᵀ</span>. Pruebe con A = (1 2; 3 4) y B = (0 1; 2 1).`;
+    else html+=`Los dos lados <strong>no coinciden</strong>: esto confirma que <span class="mono">(AB)ᵀ ≠ AᵀBᵀ</span> en general. La propiedad verdadera es <span class="mono">(AB)ᵀ = BᵀAᵀ</span>; el orden de los factores se invierte al transponer.`;
     html+=`</div>`;
   }else{
     html+=`<div class="result-title ${igual?'ok':'no'}">${igual?'✓ La igualdad se cumple':'✗ Los lados no coinciden'}</div>`;
-    html+=`<div class="result-body">Se verificó <span class="mono">${pr.label}</span>: ambos lados ${igual?'producen la misma matriz':'difieren'}. ${igual?'Esto ilustra el teorema correspondiente del libro.':'Revisa las entradas resaltadas.'}</div>`;
+    html+=`<div class="result-body">Se verificó <span class="mono">${pr.label}</span>: ambos lados ${igual?'producen la misma matriz':'difieren'}. ${igual?'Esto ilustra el teorema correspondiente.':'Revise las entradas resaltadas.'}</div>`;
   }
   html+=`</div>`;
 
@@ -294,10 +307,10 @@ function verify(){
 
   // nota teórica
   const notas={
-    sum:'<strong>Teorema (libro):</strong> (A+B)ᵀ = Aᵀ+Bᵀ. Transponer respeta la suma.',
-    scale:'<strong>Teorema (libro):</strong> (kA)ᵀ = kAᵀ para todo k ∈ ℝ. El escalar sale intacto.',
-    double:'<strong>Teorema (libro):</strong> (Aᵀ)ᵀ = A. Transponer dos veces devuelve la matriz original. En particular Iₙ = Iₙᵀ.',
-    prod:'<strong>Teorema (libro):</strong> (AB)ᵀ = BᵀAᵀ (no AᵀBᵀ). Al transponer un producto, el orden de los factores se invierte.',
+    sum:'<strong>Teorema:</strong> (A+B)ᵀ = Aᵀ+Bᵀ. Transponer respeta la suma.',
+    scale:'<strong>Teorema:</strong> (kA)ᵀ = kAᵀ para todo k ∈ ℝ. El escalar sale intacto.',
+    double:'<strong>Teorema:</strong> (Aᵀ)ᵀ = A. Transponer dos veces devuelve la matriz original. En particular Iₙ = Iₙᵀ.',
+    prod:'<strong>Teorema:</strong> (AB)ᵀ = BᵀAᵀ, y no AᵀBᵀ. Al transponer un producto, el orden de los factores se invierte.',
     trap:'<strong>Cuidado:</strong> el error más común es escribir (AB)ᵀ = AᵀBᵀ. La forma correcta invierte el orden: (AB)ᵀ = BᵀAᵀ. Además, AᵀBᵀ a veces ni siquiera está definido por incompatibilidad de dimensiones.'
   };
   html+=`<div class="teo-note">${notas[curProp]}</div>`;
