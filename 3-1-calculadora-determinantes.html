@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora de Determinantes por Cofactores — Álgebra Lineal</title>
+<title>Material 3.1 — Calculadora de Determinantes por Cofactores | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
-  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#888;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:'Playfair Display',Georgia,serif;--font-body:'Source Sans 3','Segoe UI',sans-serif;--font-mono:'JetBrains Mono','Fira Code',monospace;--plus:#228B22;--minus:#B22222;}
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;--pivot:#FF8C00;--pivot-edge:#B36200;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:Georgia,'Times New Roman','Liberation Serif',serif;--font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;--font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;--plus:#228B22;--minus:#B22222;}
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
   body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
   .lab-header{background:linear-gradient(135deg,var(--navy) 0%,var(--gmitblue) 100%);color:#fff;padding:0.7rem 1.5rem;position:relative;overflow:hidden;}
   .lab-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;}
@@ -25,7 +26,7 @@
   .size-row label{font-weight:600;color:var(--text-secondary);}
   .size-row select{padding:0.25rem 0.4rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.82rem;background:#fff;}
   .preset-scroll{display:flex;gap:0.25rem;flex-wrap:wrap;margin-bottom:0.5rem;}
-  .preset-pill{padding:0.22rem 0.5rem;border:1px solid var(--border);border-radius:20px;background:var(--surface);cursor:pointer;transition:var(--transition);font-size:0.67rem;font-weight:600;white-space:nowrap;}
+  .preset-pill{padding:0.22rem 0.5rem;border:1px solid var(--border);border-radius:20px;background:var(--surface);cursor:pointer;transition:var(--transition);font-size:0.67rem;font-weight:600;white-space:nowrap;font-family:var(--font-body);}
   .preset-pill:hover{border-color:var(--navy);background:var(--gmitblue-pale);}
   .preset-pill.active{background:var(--navy);color:#fff;border-color:var(--navy);}
   .mat-wrap{display:inline-flex;align-items:stretch;}
@@ -34,62 +35,71 @@
   .mat-bk.right{border-right:2.5px solid var(--navy);border-top:2.5px solid var(--navy);border-bottom:2.5px solid var(--navy);border-radius:0 4px 4px 0;width:7px;}
   .mat-grid{display:grid;gap:3px;padding:4px 3px;}
   .mat-grid input{width:58px;padding:0.3rem 0.15rem;border:1px solid var(--border);border-radius:3px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;background:#fff;transition:var(--transition);}
-  .mat-grid input:focus{outline:none;border-color:var(--gmitblue);box-shadow:0 0 0 2px rgba(90,138,168,0.15);}
-  .mat-grid input.invalid{border-color:var(--brick);box-shadow:0 0 0 2px rgba(178,34,34,0.12);background:rgba(178,34,34,0.03);}
-  .mat-grid input.hl-entry{background:rgba(255,140,0,0.15);border-color:rgba(255,140,0,0.4);font-weight:700;}
-  .mat-grid input.hl-dead{opacity:0.25;}
+  .mat-grid input:focus{border-color:var(--gmitblue);}
+  .mat-grid input.invalid{border:2px solid var(--brick);background:rgba(178,34,34,0.06);text-decoration:underline wavy var(--brick);}
+  /* La entrada activa se marca con color, borde grueso y negrita: nunca solo con color */
+  .mat-grid input.hl-entry{background:var(--pivot);color:#1E1E1E;border:2px solid var(--pivot-edge);box-shadow:inset 0 0 0 1px var(--pivot-edge);font-weight:700;}
+  /* Las filas y columnas eliminadas se atenúan y se tachan */
+  .mat-grid input.hl-dead{opacity:0.3;text-decoration:line-through;text-decoration-color:var(--text-muted);}
   .frac-hint{font-size:0.65rem;color:var(--text-muted);padding:0.2rem 0.4rem;background:var(--surface-alt);border-radius:4px;border:1px dashed var(--border);line-height:1.4;margin-bottom:0.4rem;}
   .frac-hint code{font-family:var(--font-mono);background:rgba(90,138,168,0.1);padding:0.05em 0.25em;border-radius:3px;font-size:0.68rem;}
   .btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.4rem 0.75rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.78rem;font-weight:600;cursor:pointer;transition:var(--transition);white-space:nowrap;}
-  .btn-primary{background:var(--forest);color:#fff;}.btn-primary:hover{background:#2eb82e;}
+  .btn-primary{background:var(--forest);color:#fff;}
   .btn-accent{background:var(--brick);color:#fff;}
   .btn-row{display:flex;gap:0.4rem;flex-wrap:wrap;}
-  /* Result */
+  .warn{border:2px solid var(--brick);border-left-width:6px;background:rgba(178,34,34,0.05);color:var(--brick);border-radius:var(--radius-sm);padding:0.45rem 0.7rem;font-size:0.76rem;font-weight:600;margin-bottom:0.5rem;}
+  .warn::before{content:'⚠ ';}
   .det-result{font-family:var(--font-mono);font-size:1.3rem;font-weight:700;color:var(--navy);text-align:center;padding:0.6rem;border:2px solid var(--navy);border-radius:var(--radius);background:rgba(0,0,128,0.04);margin-bottom:0.7rem;}
-  /* Expansion steps */
   .exp-container{font-family:var(--font-mono);font-size:0.78rem;line-height:1.9;}
-  .exp-term{display:inline-flex;align-items:center;gap:0.2rem;padding:0.2rem 0.5rem;border-radius:var(--radius-sm);margin:0.15rem 0.1rem;cursor:pointer;transition:var(--transition);border:1px solid transparent;}
+  .exp-line{display:flex;flex-wrap:wrap;align-items:center;gap:0.1rem;margin-bottom:0.15rem;}
+  .exp-lead{font-weight:700;color:var(--navy);margin-right:0.3rem;}
+  .exp-term{display:inline-flex;align-items:center;gap:0.2rem;padding:0.2rem 0.5rem;border-radius:var(--radius-sm);margin:0.15rem 0.1rem;cursor:pointer;transition:var(--transition);border:1px solid transparent;font-family:var(--font-mono);font-size:0.78rem;background:none;}
   .exp-term:hover{background:var(--gmitblue-pale);border-color:var(--gmitblue);}
-  .exp-term.active{background:rgba(255,140,0,0.1);border-color:rgba(255,140,0,0.4);}
+  .exp-term.active{background:rgba(255,140,0,0.12);border-color:var(--pivot-edge);border-style:dashed;}
   .exp-sign{font-weight:700;font-size:0.9rem;min-width:1rem;text-align:center;}
   .exp-sign.plus{color:var(--plus);}.exp-sign.minus{color:var(--minus);}
   .exp-coef{font-weight:700;color:var(--navy);}
   .exp-det{color:var(--text-secondary);}
-  .exp-val{font-weight:700;color:var(--gmitblue);}
-  /* Submatrix detail */
+  .exp-sub{color:var(--text-secondary);padding-left:1.2rem;}
   .sub-detail{border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.5rem 0.7rem;margin-top:0.4rem;background:var(--surface-alt);animation:fadeIn 0.2s ease;}
   @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
-  .sub-detail .sd-title{font-weight:700;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;}
+  .sub-detail .sd-title{font-weight:700;font-size:0.75rem;color:var(--navy);margin-bottom:0.2rem;font-family:var(--font-body);}
   .mini-mat{display:inline-grid;gap:1px 4px;padding:2px;font-size:0.78rem;border:1px solid var(--border);border-radius:3px;background:#fff;vertical-align:middle;}
   .mini-mat .mc{text-align:center;padding:1px 3px;min-width:28px;}
-  /* Checkerboard sign pattern */
   .sign-grid{display:inline-grid;gap:1px;padding:3px;font-size:0.72rem;margin-top:0.3rem;}
-  .sign-grid .sc{text-align:center;padding:2px 5px;border-radius:2px;font-weight:700;}
-  .sign-grid .sc.plus{background:rgba(34,139,34,0.1);color:var(--plus);}.sign-grid .sc.minus{background:rgba(178,34,34,0.08);color:var(--minus);}
-  .lab-footer{max-width:1100px;margin:0 auto;padding:0.5rem 1rem;text-align:center;font-size:0.68rem;color:var(--text-muted);}
+  .sign-grid .sc{text-align:center;padding:2px 5px;border-radius:2px;font-weight:700;border:1px solid transparent;}
+  .sign-grid .sc.plus{background:rgba(34,139,34,0.1);color:var(--plus);border-color:rgba(34,139,34,0.35);}
+  .sign-grid .sc.minus{background:rgba(178,34,34,0.08);color:var(--minus);border-style:dashed;border-color:rgba(178,34,34,0.4);}
+  .hint{font-size:0.72rem;color:var(--text-secondary);margin:0.5rem 0 0.3rem;font-family:var(--font-body);}
+  .lab-footer{max-width:1100px;margin:0 auto;padding:0.6rem 1rem 1rem;text-align:center;font-size:0.68rem;color:var(--text-muted);line-height:1.7;}
+  .lab-footer strong{color:var(--navy);font-family:var(--font-display);font-size:0.75rem;}
   @media(max-width:600px){.main{padding:0.4rem;}.mat-grid input{width:48px;font-size:0.78rem;}}
 </style>
 </head>
 <body>
-<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">📐</div><div><h1><span class="lab-badge">Cap 3</span>Calculadora de Determinantes por Cofactores</h1><div class="lab-subtitle">Laboratorio Interactivo · Determinantes</div></div></div></header>
+<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">📐</div><div><h1><span class="lab-badge">Cap 3</span>Calculadora de Determinantes por Cofactores</h1><div class="lab-subtitle">Material interactivo 3.1 · Determinantes</div></div></div></header>
 <div class="main">
   <div class="panel">
     <div class="panel-head">📝 Matriz A</div>
     <div class="panel-body">
       <div class="context-box">
-        Ingresa una matriz cuadrada de hasta <strong>5×5</strong>. Elige la fila o columna para
-        expandir y observa la <strong>expansión por cofactores</strong> paso a paso, con el patrón de signos
-        (+/−), las submatrices A<sub>ij</sub>, y el cálculo recursivo hasta llegar a determinantes 2×2.
+        Ingrese una matriz cuadrada de hasta <strong>5×5</strong>, elija la fila o la columna por la que
+        desea desarrollar y observe la <strong>expansión por cofactores</strong> paso a paso: el patrón de
+        signos <span class="mono">(−1)<sup>i+j</sup></span>, cada submatriz <strong>A<sub>ij</sub></strong>
+        y la suma final. Desarrollar una misma matriz por dos filas o columnas distintas y comparar los
+        resultados es la forma más directa de convencerse de que el valor del determinante no depende de
+        esa elección. Todos los cálculos se hacen con <strong>aritmética exacta de fracciones</strong>.
       </div>
-      <div class="frac-hint">Acepta fracciones: <code>1/2</code> <code>-3/4</code> <code>7/3</code> y decimales: <code>0.5</code></div>
+      <div class="frac-hint">Acepta enteros, fracciones como <code>1/2</code>, <code>-3/4</code>, <code>7/3</code> y decimales como <code>0.125</code>, que se convierten a fracción exacta.</div>
       <div class="preset-scroll" id="presets"></div>
       <div class="size-row">
-        <label>Orden n:</label>
+        <label for="selN">Orden n:</label>
         <select id="selN" onchange="rebuild()"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
-        <label style="margin-left:0.8rem;">Expandir por:</label>
+        <label for="selExpand" style="margin-left:0.8rem;">Desarrollar por:</label>
         <select id="selExpand" onchange="compute()"><option value="r0">Fila 1</option><option value="r1">Fila 2</option><option value="r2">Fila 3</option></select>
       </div>
       <div style="overflow-x:auto;" id="matWrap"></div>
+      <div id="inputWarn"></div>
       <div class="btn-row" style="margin-top:0.5rem;">
         <button class="btn btn-primary" onclick="compute()">▶ Calcular det(A)</button>
         <button class="btn btn-accent" onclick="clearMat()">Limpiar</button>
@@ -97,233 +107,294 @@
     </div>
   </div>
   <div class="panel" id="resultPanel" style="display:none;">
-    <div class="panel-head">📊 Expansión por Cofactores</div>
+    <div class="panel-head">📊 Expansión por cofactores</div>
     <div class="panel-body">
-      <div id="detResult" class="det-result"></div>
+      <div id="detResult" class="det-result" aria-live="polite"></div>
       <div id="signPattern"></div>
       <div id="expSteps" class="exp-container"></div>
       <div id="subDetail"></div>
     </div>
   </div>
 </div>
-<footer class="lab-footer">Álgebra Lineal con Abordaje Tecnológico · Laboratorio 3.1 · Determinantes por Cofactores</footer>
+<footer class="lab-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 3.1 · Calculadora de Determinantes por Cofactores<br>
+  Capítulo 3 · Determinantes
+</footer>
 
 <script>
+/* ============================================================
+   ARITMÉTICA EXACTA DE FRACCIONES
+   Toda entrada se convierte a {n,d} con d>0 y se opera sin
+   punto flotante, de modo que el resultado impreso es exacto.
+   ============================================================ */
+/* Los numeradores y denominadores son BigInt: el determinante de una matriz
+   5x5 de fracciones supera con facilidad los 2^53 de un Number, y con enteros
+   ordinarios el resultado dejaria de ser exacto justo en los casos grandes. */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fSgn(a){return a.n>0n?1:(a.n<0n?-1:0);}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Entre paréntesis cuando el valor es negativo, para que 8·(−3) no se lea 8·−3 */
+function fD(f){return fStr(f).replace('-','\u2212');}
+function fParen(f){return f.n<0?'('+fD(f)+')':fD(f);}
+
+function parseFrac(s){
+  s=(s||'').toString().trim().replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
+  return null;
+}
+
+/* ============================================================
+   DETERMINANTE Y SUBMATRIZ
+   ============================================================ */
+function subMatrix(M,row,col){return M.filter((_,i)=>i!==row).map(r=>r.filter((_,j)=>j!==col));}
+
+function det(M){
+  const n=M.length;
+  if(n===1)return M[0][0];
+  if(n===2)return fSub(fMul(M[0][0],M[1][1]),fMul(M[0][1],M[1][0]));
+  let s=fr(0n);
+  for(let j=0;j<n;j++){
+    if(fIsZ(M[0][j]))continue;
+    const t=fMul(M[0][j],det(subMatrix(M,0,j)));
+    s=(j%2===0)?fAdd(s,t):fSub(s,t);
+  }
+  return s;
+}
+
+/* ============================================================
+   ESTADO E INTERFAZ
+   ============================================================ */
 let N=3, activeTermIdx=-1;
 
-// ---- FRACTION SUPPORT ----
-function parseFrac(str){if(str==null)return 0;str=String(str).trim().replace(/\s/g,'').replace(/−/g,'-');if(str===''||str==='-')return 0;const m=str.match(/^(-?\d+)\/(-?\d+)$/);if(m){const n=parseInt(m[1],10),d=parseInt(m[2],10);if(d===0)return NaN;return n/d;}const v=parseFloat(str);return isNaN(v)?NaN:v;}
-function _gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
-function fmtNum(val){if(val==null||isNaN(val))return'0';if(Number.isInteger(val))return String(val);for(let d=2;d<=12;d++){const n=val*d;if(Math.abs(n-Math.round(n))<1e-9){const num=Math.round(n),g=_gcd(Math.abs(num),d),rn=num/g,rd=d/g;if(rd===1)return String(rn);return`${rn}/${rd}`;}}return val.toFixed(3).replace(/0+$/,'').replace(/\.$/,'');}
-function fmtInput(val){if(val==null||isNaN(val))return'0';if(Number.isInteger(val))return String(val);for(let d=2;d<=12;d++){const n=val*d;if(Math.abs(n-Math.round(n))<1e-9){const num=Math.round(n),g=_gcd(Math.abs(num),d),rn=num/g,rd=d/g;if(rd===1)return String(rn);return`${rn}/${rd}`;}}return String(parseFloat(val.toFixed(4)));}
-function validateInput(el){const v=parseFrac(el.value);el.classList.toggle('invalid',isNaN(v)&&el.value.trim()!==''&&el.value.trim()!=='-');}
-
 const PRESETS=[
-  {name:'Libro: [8,0,-3;4,7,0;0,5,2]',n:3,d:[[8,0,-3],[4,7,0],[0,5,2]]},
-  {name:'Libro: [3,0,5;2,1,4;7,9,11]',n:3,d:[[3,0,5],[2,1,4],[7,9,11]]},
-  {name:'Libro 4×4: [2,1,5,7;0,8,9,3;0,4,0,5;7,10,-2,-3]',n:4,d:[[2,1,5,7],[0,8,9,3],[0,4,0,5],[7,10,-2,-3]]},
+  {name:'3×3 con dos ceros',n:3,d:[[8,0,-3],[4,7,0],[0,5,2]]},
+  {name:'3×3 sin ceros',n:3,d:[[3,1,5],[2,4,-1],[7,9,6]]},
+  {name:'4×4 con fila casi nula',n:4,d:[[2,1,5,7],[0,8,9,3],[0,4,0,5],[7,10,-2,-3]]},
   {name:'Identidad 3×3',n:3,d:[[1,0,0],[0,1,0],[0,0,1]]},
-  {name:'Triangular sup.',n:3,d:[[2,3,1],[0,4,-1],[0,0,5]]},
-  {name:'det=0 (singular)',n:3,d:[[1,2,3],[4,5,6],[7,8,9]]},
-  {name:'2×2: [3,7;1,4]',n:2,d:[[3,7],[1,4]]},
-  {name:'5×5 ejemplo',n:5,d:[[1,0,2,0,1],[3,1,0,1,0],[0,2,1,0,3],[1,0,0,1,2],[0,1,3,2,0]]},
+  {name:'Triangular superior',n:3,d:[[2,3,1],[0,4,-1],[0,0,5]]},
+  {name:'Filas proporcionales (det = 0)',n:3,d:[[1,2,3],[4,5,6],[7,8,9]]},
+  {name:'2×2 básico',n:2,d:[[3,7],[1,4]]},
+  {name:'3×3 con fracciones',n:3,d:[['1/2','2/3',-1],['3/4',1,'1/6'],[2,'-5/3','1/2']]},
+  {name:'5×5 disperso',n:5,d:[[1,0,2,0,1],[3,1,0,1,0],[0,2,1,0,3],[1,0,0,1,2],[0,1,3,2,0]]},
 ];
 
 window.addEventListener('DOMContentLoaded',()=>{buildPresets();rebuild();loadPreset(0);});
 
-function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
+function buildPresets(){
+  const g=document.getElementById('presets');
+  PRESETS.forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.className='preset-pill';b.type='button';b.textContent=p.name;
+    b.onclick=()=>loadPreset(i);
+    g.appendChild(b);
+  });
+}
 
-function loadPreset(i){const p=PRESETS[i];document.getElementById('selN').value=p.n;N=p.n;rebuild();for(let r=0;r<p.n;r++)for(let c=0;c<p.n;c++){const el=document.getElementById(`m_${r}_${c}`);if(el){el.value=fmtInput(p.d[r][c]);el.classList.remove('invalid');}}document.querySelectorAll('.preset-pill').forEach((b,j)=>b.classList.toggle('active',j===i));compute();}
+function loadPreset(i){
+  const p=PRESETS[i];
+  document.getElementById('selN').value=p.n;N=p.n;rebuild();
+  for(let r=0;r<p.n;r++)for(let c=0;c<p.n;c++){
+    const el=document.getElementById(`m_${r}_${c}`);
+    if(el){el.value=String(p.d[r][c]);el.classList.remove('invalid');}
+  }
+  document.querySelectorAll('.preset-pill').forEach((b,j)=>b.classList.toggle('active',j===i));
+  compute();
+}
 
 function rebuild(){
-  N=parseInt(document.getElementById('selN').value);
-  // Rebuild expand selector
+  N=parseInt(document.getElementById('selN').value,10);
   const sel=document.getElementById('selExpand');sel.innerHTML='';
   for(let i=0;i<N;i++){const o=document.createElement('option');o.value='r'+i;o.textContent=`Fila ${i+1}`;sel.appendChild(o);}
   for(let j=0;j<N;j++){const o=document.createElement('option');o.value='c'+j;o.textContent=`Columna ${j+1}`;sel.appendChild(o);}
-  // Rebuild matrix
   const w=document.getElementById('matWrap');
   let html=`<div class="mat-wrap"><div class="mat-bk left"></div><div class="mat-grid" style="grid-template-columns:repeat(${N},1fr);">`;
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++)html+=`<input type="text" id="m_${i}_${j}" value="0" onfocus="this.select()" oninput="validateInput(this)">`;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)
+    html+=`<input type="text" id="m_${i}_${j}" value="0" aria-label="Entrada fila ${i+1}, columna ${j+1}" onfocus="this.select()" oninput="validateInput(this)">`;
   html+=`</div><div class="mat-bk right"></div></div>`;
   w.innerHTML=html;
   document.getElementById('resultPanel').style.display='none';
+  document.getElementById('inputWarn').innerHTML='';
 }
 
-function clearMat(){for(let i=0;i<N;i++)for(let j=0;j<N;j++){const el=document.getElementById(`m_${i}_${j}`);el.value=0;el.classList.remove('invalid');}document.getElementById('resultPanel').style.display='none';}
+function validateInput(el){
+  const v=parseFrac(el.value);
+  el.classList.toggle('invalid',v===null&&el.value.trim()!==''&&el.value.trim()!=='-');
+}
 
-function readMat(){const M=[];for(let i=0;i<N;i++){const r=[];for(let j=0;j<N;j++){const v=parseFrac(document.getElementById(`m_${i}_${j}`).value);r.push(isNaN(v)?0:v);}M.push(r);}return M;}
-
-function r2(x){return fmtNum(x);}
-
-// ---- DETERMINANT (recursive with steps) ----
-function det(M){
-  const n=M.length;
-  if(n===1)return M[0][0];
-  if(n===2)return M[0][0]*M[1][1]-M[0][1]*M[1][0];
-  let sum=0;
-  for(let j=0;j<n;j++){
-    const sign=((j%2===0)?1:-1);
-    const sub=subMatrix(M,0,j);
-    sum+=sign*M[0][j]*det(sub);
+function clearMat(){
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const el=document.getElementById(`m_${i}_${j}`);el.value='0';el.classList.remove('invalid');
   }
-  return sum;
+  document.querySelectorAll('.preset-pill').forEach(b=>b.classList.remove('active'));
+  document.getElementById('resultPanel').style.display='none';
+  document.getElementById('inputWarn').innerHTML='';
 }
 
-function subMatrix(M,row,col){
-  return M.filter((_,i)=>i!==row).map(r=>r.filter((_,j)=>j!==col));
+/* Devuelve la matriz de fracciones, o null si alguna entrada no es válida */
+function readMat(){
+  const M=[];let malas=[];
+  for(let i=0;i<N;i++){
+    const r=[];
+    for(let j=0;j<N;j++){
+      const el=document.getElementById(`m_${i}_${j}`);
+      const v=parseFrac(el.value);
+      if(v===null){malas.push(`(${i+1},${j+1})`);el.classList.add('invalid');}
+      r.push(v||fr(0n));
+    }
+    M.push(r);
+  }
+  if(malas.length){
+    document.getElementById('inputWarn').innerHTML=
+      `<div class="warn">Hay entradas que no son números válidos en las posiciones ${malas.join(', ')}. Corríjalas para calcular el determinante.</div>`;
+    return null;
+  }
+  document.getElementById('inputWarn').innerHTML='';
+  return M;
 }
 
-// ---- COMPUTE ----
+/* ============================================================
+   CÁLCULO Y PRESENTACIÓN
+   ============================================================ */
 function compute(){
   const M=readMat();
+  if(!M){document.getElementById('resultPanel').style.display='none';return;}
   const sel=document.getElementById('selExpand').value;
   const byRow=sel[0]==='r';
-  const idx=parseInt(sel.substring(1));
+  const idx=parseInt(sel.substring(1),10);
   const result=det(M);
 
   document.getElementById('resultPanel').style.display='';
-  document.getElementById('detResult').textContent=`det(A) = ${r2(result)}`;
-
-  // Sign pattern
+  document.getElementById('detResult').textContent=`det(A) = ${fD(result)}`;
   showSignPattern();
 
-  // Expansion
   const terms=[];
-  if(byRow){
-    for(let j=0;j<N;j++){
-      const sign=((idx+j)%2===0)?1:-1;
-      const entry=M[idx][j];
-      const sub=subMatrix(M,idx,j);
-      const subDet=det(sub);
-      terms.push({sign,entry,subDet,product:sign*entry*subDet,row:idx,col:j,sub,signChar:(sign===1?'+':'-')});
-    }
-  } else {
-    for(let i=0;i<N;i++){
-      const sign=((i+idx)%2===0)?1:-1;
-      const entry=M[i][idx];
-      const sub=subMatrix(M,i,idx);
-      const subDet=det(sub);
-      terms.push({sign,entry,subDet,product:sign*entry*subDet,row:i,col:idx,sub,signChar:(sign===1?'+':'-')});
-    }
+  for(let k=0;k<N;k++){
+    const row=byRow?idx:k, col=byRow?k:idx;
+    const signo=((row+col)%2===0)?1:-1;                 // (−1)^{i+j}
+    const entry=M[row][col];                            // a_ij
+    const sub=subMatrix(M,row,col);
+    const subDet=det(sub);                              // det(A_ij)
+    const coef=signo===1?entry:fNeg(entry);             // coeficiente con signo ya incorporado
+    const product=fMul(coef,subDet);
+    terms.push({signo,entry,sub,subDet,coef,product,row,col});
   }
 
-  showExpansion(terms,byRow,idx);
+  showExpansion(terms,byRow,idx,result);
   activeTermIdx=-1;
   clearHighlights();
 }
 
 function showSignPattern(){
-  let html=`<div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.3rem;">Patrón de signos (−1)<sup>i+j</sup>:</div>`;
+  let html=`<div class="hint">Patrón de signos (−1)<sup>i+j</sup>:</div>`;
   html+=`<div class="sign-grid" style="grid-template-columns:repeat(${N},1fr);">`;
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
-    const s=((i+j)%2===0)?'+':'-';
+    const s=((i+j)%2===0)?'+':'−';
     html+=`<span class="sc ${s==='+'?'plus':'minus'}">${s}</span>`;
   }
   html+=`</div>`;
   document.getElementById('signPattern').innerHTML=html;
 }
 
-function showExpansion(terms,byRow,idx){
-  const label=byRow?`fila ${idx+1}`:`columna ${idx+1}`;
-  let html=`<div style="font-size:0.75rem;color:var(--text-muted);margin:0.5rem 0 0.3rem;">Desarrollo por <strong>${label}</strong>:</div>`;
-  html+=`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.1rem;">`;
-  html+=`<span style="font-weight:700;color:var(--navy);margin-right:0.3rem;">det(A) =</span>`;
-  terms.forEach((t,k)=>{
-    const signStr=k===0?(t.sign===1?'':'-'):(t.sign===1?' + ':' - ');
-    const absEntry=Math.abs(t.entry);
-    const entryStr=r2(absEntry);
-    // For 2x2 sub, show value directly
-    const detStr=N<=2?'':` · det(A${sub2(t.row+1)}${sub2(t.col+1)})`;
-    const valStr=N<=2?` = ${r2(t.product)}`:``;
-    html+=`<span class="exp-term" data-idx="${k}" onmouseenter="highlightTerm(${k},${t.row},${t.col})" onmouseleave="clearHighlights()" onclick="showSubDetail(${k})">`;
-    html+=`<span class="exp-sign ${t.sign===1?'plus':'minus'}">${signStr}</span>`;
-    if(k===0&&t.sign===-1) html+=`<span class="exp-coef">${entryStr}</span>`;
-    else html+=`<span class="exp-coef">${entryStr}</span>`;
-    html+=`<span class="exp-det">${detStr}</span>`;
-    html+=`</span>`;
-  });
-  html+=`</div>`;
+/* Une el signo del término con el resto de la línea.
+   El signo mostrado es siempre el del coeficiente completo (−1)^{i+j}·a_ij,
+   de modo que la expresión que se lee en pantalla vale exactamente det(A). */
+function junta(partes){
+  return partes.map((p,k)=>{
+    const neg=p.neg;
+    const sg=k===0?(neg?'−':''):(neg?' − ':' + ');
+    return `<span class="exp-sign ${neg?'minus':'plus'}">${sg}</span>${p.cuerpo}`;
+  }).join('');
+}
 
-  // Numerical evaluation
-  html+=`<div style="margin-top:0.5rem;font-size:0.76rem;">`;
-  html+=`<span style="color:var(--text-muted);">= </span>`;
-  const numParts=terms.map((t,k)=>{
-    const signStr=k===0?(t.sign===1?'':'-'):(t.sign===1?' + ':' - ');
-    const absE=Math.abs(t.entry);
-    if(Math.abs(t.entry)<0.001) return `${signStr}0`;
-    if(N<=2) return `${signStr}${r2(Math.abs(t.product))}`;
-    return `${signStr}${r2(absE)}·(${r2(t.subDet)})`;
-  });
-  html+=numParts.join('');
-  html+=`</div>`;
+function showExpansion(terms,byRow,idx,result){
+  const label=byRow?`la fila ${idx+1}`:`la columna ${idx+1}`;
+  let html=`<div class="hint">Desarrollo por <strong>${label}</strong>. Pulse un término para ver su cofactor en detalle.</div>`;
 
-  // Products
-  if(N>2){
-    html+=`<div style="font-size:0.76rem;color:var(--text-muted);">= `;
-    html+=terms.map((t,k)=>{
-      const signStr=k===0?(t.product>=0?'':'-'):(t.product>=0?' + ':' - ');
-      return `${signStr}${r2(Math.abs(t.product))}`;
-    }).join('');
-    html+=`</div>`;
-  }
+  // Línea 1: simbólica
+  const l1=terms.map((t,k)=>({
+    neg:fSgn(t.coef)<0,
+    cuerpo:`<button type="button" class="exp-term" data-idx="${k}" onmouseenter="highlightTerm(${t.row},${t.col})" onmouseleave="clearHighlights()" onfocus="highlightTerm(${t.row},${t.col})" onblur="clearHighlights()" onclick="showSubDetail(${k})">`+
+           `<span class="exp-coef">${fD(fAbs(t.coef))}</span>`+
+           `<span class="exp-det"> · det(A${sub2(t.row+1)}${sub2(t.col+1)})</span>`+
+           `</button>`
+  }));
+  html+=`<div class="exp-line"><span class="exp-lead">det(A) =</span>${junta(l1)}</div>`;
 
-  html+=`<div style="font-size:0.85rem;font-weight:700;color:var(--navy);margin-top:0.3rem;">= ${r2(terms.reduce((s,t)=>s+t.product,0))}</div>`;
+  // Línea 2: sustituyendo el valor de cada determinante menor
+  const l2=terms.map(t=>({neg:fSgn(t.coef)<0,cuerpo:`${fD(fAbs(t.coef))} · ${fParen(t.subDet)}`}));
+  html+=`<div class="exp-line exp-sub"><span class="exp-lead">=</span>${junta(l2)}</div>`;
+
+  // Línea 3: productos parciales
+  const l3=terms.map(t=>({neg:fSgn(t.product)<0,cuerpo:`${fD(fAbs(t.product))}`}));
+  html+=`<div class="exp-line exp-sub"><span class="exp-lead">=</span>${junta(l3)}</div>`;
+
+  // Línea 4: total
+  html+=`<div class="exp-line exp-sub" style="font-size:0.95rem;font-weight:700;color:var(--navy);"><span class="exp-lead">=</span> ${fD(result)}</div>`;
 
   document.getElementById('expSteps').innerHTML=html;
   document.getElementById('subDetail').innerHTML='';
 }
 
-function sub2(n){const s='₀₁₂₃₄₅₆₇₈₉';return(''+n).split('').map(c=>s[parseInt(c)]||c).join('');}
+function sub2(n){const s='₀₁₂₃₄₅₆₇₈₉';return(''+n).split('').map(c=>s[parseInt(c,10)]||c).join('');}
 
-// ---- SUBMATRIX DETAIL ----
 function showSubDetail(k){
   activeTermIdx=k;
   document.querySelectorAll('.exp-term').forEach((el,i)=>el.classList.toggle('active',i===k));
-  // Get term data by recalculating
-  const M=readMat();
+  const M=readMat();if(!M)return;
   const sel=document.getElementById('selExpand').value;
-  const byRow=sel[0]==='r';const idx=parseInt(sel.substring(1));
-  let row,col;
-  if(byRow){row=idx;col=k;}else{row=k;col=idx;}
-  const sign=((row+col)%2===0)?1:-1;
+  const byRow=sel[0]==='r';const idx=parseInt(sel.substring(1),10);
+  const row=byRow?idx:k, col=byRow?k:idx;
+  const signo=((row+col)%2===0)?1:-1;
   const entry=M[row][col];
   const sub=subMatrix(M,row,col);
   const subDet=det(sub);
+  const coef=signo===1?entry:fNeg(entry);
+  const product=fMul(coef,subDet);
+  const ij=`${sub2(row+1)}${sub2(col+1)}`;
 
   let html=`<div class="sub-detail">`;
-  html+=`<div class="sd-title">Cofactor C${sub2(row+1)}${sub2(col+1)} — eliminar fila ${row+1} y columna ${col+1}</div>`;
+  html+=`<div class="sd-title">Cofactor c${ij}: se elimina la fila ${row+1} y la columna ${col+1}</div>`;
   html+=`<div style="font-family:var(--font-mono);font-size:0.76rem;line-height:1.8;">`;
-  html+=`<div>(−1)<sup>${row+1}+${col+1}</sup> = (−1)<sup>${row+col+2}</sup> = <span class="exp-sign ${sign===1?'plus':'minus'}" style="font-size:0.85rem;">${sign===1?'+1':'-1'}</span></div>`;
-  html+=`<div>a${sub2(row+1)}${sub2(col+1)} = <strong>${r2(entry)}</strong></div>`;
-  html+=`<div style="margin:0.3rem 0;">A${sub2(row+1)}${sub2(col+1)} = ${renderMiniMatrix(sub)}</div>`;
-  // If sub is 2x2, show explicit
+  html+=`<div>(−1)<sup>${row+1}+${col+1}</sup> = <span class="exp-sign ${signo===1?'plus':'minus'}">${signo===1?'+1':'−1'}</span></div>`;
+  html+=`<div>a${ij} = <strong>${fD(entry)}</strong></div>`;
+  html+=`<div style="margin:0.3rem 0;">A${ij} = ${renderMiniMatrix(sub)}</div>`;
   if(sub.length===2){
-    html+=`<div>det(A${sub2(row+1)}${sub2(col+1)}) = (${r2(sub[0][0])})(${r2(sub[1][1])}) - (${r2(sub[0][1])})(${r2(sub[1][0])}) = ${r2(sub[0][0]*sub[1][1])} - ${r2(sub[0][1]*sub[1][0])} = <strong>${r2(subDet)}</strong></div>`;
-  } else if(sub.length===3){
-    html+=`<div>det(A${sub2(row+1)}${sub2(col+1)}) = <strong>${r2(subDet)}</strong> <span style="color:var(--text-muted);font-size:0.7rem;">(expandido recursivamente)</span></div>`;
+    html+=`<div>det(A${ij}) = ${fParen(sub[0][0])}·${fParen(sub[1][1])} − ${fParen(sub[0][1])}·${fParen(sub[1][0])} = ${fD(fMul(sub[0][0],sub[1][1]))} − ${fD(fMul(sub[0][1],sub[1][0]))} = <strong>${fD(subDet)}</strong></div>`;
   } else {
-    html+=`<div>det(A${sub2(row+1)}${sub2(col+1)}) = <strong>${r2(subDet)}</strong></div>`;
+    html+=`<div>det(A${ij}) = <strong>${fD(subDet)}</strong> <span style="color:var(--text-muted);font-size:0.7rem;">(desarrollado de nuevo por cofactores)</span></div>`;
   }
-  html+=`<div style="margin-top:0.2rem;border-top:1px dashed var(--border);padding-top:0.2rem;">Contribución: ${sign===1?'+':'-'}${r2(Math.abs(entry))} × ${r2(Math.abs(subDet))} = <strong style="color:var(--navy);">${r2(sign*entry*subDet)}</strong></div>`;
+  html+=`<div>c${ij} = (−1)<sup>${row+1}+${col+1}</sup>·det(A${ij}) = <strong>${fD(signo===1?subDet:fNeg(subDet))}</strong></div>`;
+  html+=`<div style="margin-top:0.2rem;border-top:1px dashed var(--border);padding-top:0.2rem;">Aporte al determinante: a${ij}·c${ij} = ${fParen(entry)}·${fParen(signo===1?subDet:fNeg(subDet))} = <strong style="color:var(--navy);">${fD(product)}</strong></div>`;
   html+=`</div></div>`;
   document.getElementById('subDetail').innerHTML=html;
-
-  highlightTerm(k,row,col);
+  highlightTerm(row,col);
 }
 
 function renderMiniMatrix(M){
   const n=M.length;
   let html=`<div class="mini-mat" style="grid-template-columns:repeat(${n},1fr);display:inline-grid;">`;
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++) html+=`<span class="mc">${r2(M[i][j])}</span>`;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++) html+=`<span class="mc">${fD(M[i][j])}</span>`;
   html+=`</div>`;
   return html;
 }
 
-// ---- HIGHLIGHTING ----
-function highlightTerm(k,row,col){
+function highlightTerm(row,col){
   clearHighlights();
-  // Highlight the entry and dim the eliminated row/col
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
     const el=document.getElementById(`m_${i}_${j}`);
     if(!el)continue;
@@ -333,10 +404,9 @@ function highlightTerm(k,row,col){
 }
 
 function clearHighlights(){
-  document.querySelectorAll('.hl-entry,.hl-dead').forEach(el=>{el.classList.remove('hl-entry','hl-dead');});
+  document.querySelectorAll('.hl-entry,.hl-dead').forEach(el=>el.classList.remove('hl-entry','hl-dead'));
   if(activeTermIdx<0) document.querySelectorAll('.exp-term').forEach(el=>el.classList.remove('active'));
 }
-
 </script>
 </body>
 </html>
