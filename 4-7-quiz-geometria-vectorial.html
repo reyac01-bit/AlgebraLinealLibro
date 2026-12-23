@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material 4.7 — Quiz de Geometría Vectorial | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
+<style>
+  /* ============================================================
+     DESIGN SYSTEM — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+     Sin CDN, sin Google Fonts, sin recursos externos: funciona con doble clic.
+     ============================================================ */
+  :root{--brick:#B22222;--brick-light:#D4443E;--navy:#000080;--navy-light:#1a1aad;--forest:#1B701B;--forest-light:#228B22;--gmitblue:#5A8AA8;--gmitblue-light:#7BA9C4;--gmitblue-pale:rgba(90,138,168,0.12);
+    --bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;
+    --highlight:#FF8C00;--highlight-edge:#8F5000;
+    --ok:#1B6B1B;--err:#A11B1B;
+    --shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.10);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);
+    --font-display:Georgia,'Times New Roman','Liberation Serif',serif;
+    --font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;
+    --font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+  /* ---------- CABECERA ---------- */
+  .material-header{background:linear-gradient(135deg,var(--navy) 0%,#3F6E8C 100%);color:#fff;padding:1.1rem 1.5rem;position:relative;overflow:hidden;}
+  .material-header-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:1rem;}
+  .material-icon{width:46px;height:46px;background:rgba(255,255,255,0.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);}
+  .material-header h1{font-family:var(--font-display);font-size:clamp(1rem,2.3vw,1.45rem);font-weight:700;line-height:1.25;}
+  .material-subtitle{font-size:0.8rem;margin-top:0.15rem;}
+  .material-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.65rem;font-weight:700;padding:0.2em 0.6em;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:0.5rem;vertical-align:middle;}
+  /* ---------- ESTRUCTURA ---------- */
+  .material-container{max-width:900px;margin:0 auto;padding:1.2rem 1rem 2rem;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1rem;}
+  .panel-head{padding:0.75rem 1rem;font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.5rem;background:var(--surface-alt);}
+  .panel-body{padding:0.9rem 1rem;}
+  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.7rem 0.9rem;font-size:0.82rem;line-height:1.6;color:var(--text-secondary);margin-bottom:0.8rem;}
+  .context-box strong{color:var(--navy);}
+  /* ---------- BARRA DE AVANCE ---------- */
+  .score-bar{display:flex;align-items:center;gap:0.9rem;padding:0.55rem 1rem;border-bottom:1px solid var(--border);background:var(--surface-alt);font-size:0.8rem;flex-wrap:wrap;}
+  .score-item{display:flex;align-items:center;gap:0.3rem;font-family:var(--font-mono);}
+  .score-item .slab{font-weight:700;}
+  .score-item.ok .slab{color:var(--ok);}.score-item.err .slab{color:var(--err);}
+  .progress-bar{flex:1;min-width:90px;height:7px;background:rgba(0,0,0,0.08);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--forest);border-radius:4px;transition:width 0.4s ease;}
+  /* ---------- PREGUNTA ---------- */
+  .q-counter{font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);}
+  .q-topic{display:inline-block;padding:0.2em 0.65em;border-radius:999px;font-size:0.72rem;font-weight:700;letter-spacing:0.02em;margin:0.25rem 0 0.1rem;background:var(--surface-alt);border:1px solid var(--border);color:var(--navy);}
+  .q-text{font-size:0.98rem;font-weight:600;margin:0.45rem 0 0.7rem;line-height:1.55;}
+  .q-text .vec{font-family:var(--font-mono);font-weight:600;white-space:nowrap;}
+  .options{display:flex;flex-direction:column;gap:0.45rem;margin:0.5rem 0;}
+  .opt-btn{display:flex;align-items:flex-start;gap:0.6rem;padding:0.6rem 0.85rem;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;transition:var(--transition);font-family:var(--font-body);font-size:0.88rem;text-align:left;line-height:1.45;color:var(--text);}
+  .opt-btn .opt-txt{font-family:var(--font-mono);}
+  .opt-btn.texto .opt-txt{font-family:var(--font-body);}
+  .opt-btn:hover:not(.disabled){border-color:var(--gmitblue);background:var(--gmitblue-pale);}
+  .opt-btn .opt-key{width:25px;height:25px;border-radius:50%;background:var(--surface-alt);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.74rem;font-weight:700;flex-shrink:0;}
+  .opt-btn.correct{border-color:var(--ok);background:rgba(27,107,27,0.07);}
+  .opt-btn.correct .opt-key{background:var(--ok);color:#fff;border-color:var(--ok);}
+  .opt-btn.wrong{border-color:var(--err);background:rgba(161,27,27,0.06);}
+  .opt-btn.wrong .opt-key{background:var(--err);color:#fff;border-color:var(--err);}
+  .opt-btn.disabled{cursor:default;}
+  .feedback{border-radius:var(--radius-sm);padding:0.6rem 0.8rem;font-size:0.85rem;line-height:1.65;margin:0.6rem 0;}
+  .feedback:empty{display:none;}
+  .feedback.correct{background:rgba(27,107,27,0.08);border:1px solid rgba(27,107,27,0.25);color:var(--ok);}
+  .feedback.wrong{background:rgba(161,27,27,0.06);border:1px solid rgba(161,27,27,0.2);color:var(--err);}
+  .feedback .exp{color:var(--text);display:block;margin-top:0.2rem;}
+  .feedback .exp .val{font-family:var(--font-mono);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.5rem 0.95rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.85rem;font-weight:600;cursor:pointer;transition:var(--transition);}
+  .btn-primary{background:var(--navy);color:#fff;}.btn-primary:hover{background:var(--navy-light);}
+  .btn-accent{background:var(--forest);color:#fff;}.btn-accent:hover{background:var(--forest-light);}
+  .btn-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;}
+  .teclas{font-size:0.72rem;color:var(--text-muted);margin-top:0.7rem;border-top:1px dashed var(--border);padding-top:0.5rem;}
+  /* ---------- RESULTADO FINAL ---------- */
+  .final-box{text-align:center;padding:1.4rem 0.8rem;}
+  .final-score{font-family:var(--font-display);font-size:2.1rem;font-weight:700;color:var(--navy);margin:0.3rem 0;}
+  .final-msg{font-size:0.98rem;color:var(--text-secondary);margin-bottom:0.8rem;}
+  .final-det{font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.9rem;}
+  .repaso{text-align:left;max-width:520px;margin:0 auto 1rem;font-size:0.85rem;color:var(--text-secondary);background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;}
+  .repaso ul{margin:0.3rem 0 0 1.1rem;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  /* ---------- PIE ---------- */
+  .material-footer{max-width:900px;margin:0 auto;padding:1rem 1rem 2rem;text-align:center;font-size:0.75rem;color:var(--text-muted);line-height:1.6;}
+  @media(max-width:600px){.material-header{padding:0.9rem 1rem;}.material-container{padding:0.9rem 0.7rem;}.panel-body{padding:0.75rem;}.q-text{font-size:0.92rem;}.opt-btn{font-size:0.82rem;padding:0.55rem 0.6rem;}}
+</style>
+</head>
+<body>
+<header class="material-header">
+  <div class="material-header-inner">
+    <div class="material-icon" aria-hidden="true">📐</div>
+    <div>
+      <h1><span class="material-badge">Cap 4</span>Quiz de Geometría Vectorial</h1>
+      <div class="material-subtitle">Material interactivo 4.7 · Geometría vectorial</div>
+    </div>
+  </div>
+</header>
+
+<main class="material-container">
+  <div class="panel">
+    <div class="panel-head"><span aria-hidden="true">📝</span> Autoevaluación</div>
+    <div class="score-bar">
+      <span class="score-item"><span style="color:var(--text-secondary);">Pregunta</span> <span class="slab" id="qNum">1</span>/<span id="qTotal">14</span></span>
+      <div class="progress-bar" role="progressbar" aria-label="Avance del cuestionario" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><div class="progress-fill" id="progFill"></div></div>
+      <span class="score-item ok">Aciertos <span class="slab" id="scoreOk">0</span></span>
+      <span class="score-item err">Fallos <span class="slab" id="scoreWrong">0</span></span>
+    </div>
+    <div class="panel-body">
+      <div class="context-box" id="intro">
+        <strong>Cómo funciona.</strong> Se presentan <span id="introTotal">14</span> preguntas de opción múltiple tomadas al azar
+        de un banco que cubre los temas del capítulo. Cada pregunta indica el tema al que pertenece y sus valores
+        cambian en cada intento, de modo que conviene rehacer el cálculo y no recordar la respuesta. Al responder
+        se marca la opción correcta y se muestra el procedimiento.
+      </div>
+      <div id="qBody" tabindex="-1"></div>
+      <div class="feedback" id="fb" role="status" aria-live="polite"></div>
+      <div class="btn-row" id="btnRow" hidden><button class="btn btn-primary" id="btnNext">Siguiente</button></div>
+      <p class="teclas">Teclado: las teclas <strong>A</strong> a <strong>D</strong> o <strong>1</strong> a <strong>4</strong> responden;
+      con <strong>Tab</strong> y las <strong>flechas</strong> se recorren las opciones y con <strong>Intro</strong> o <strong>espacio</strong> se elige la que tiene el foco;
+      una vez respondida, <strong>Intro</strong> avanza a la siguiente pregunta.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="material-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 4.7 · Quiz de Geometría Vectorial<br>
+  Capítulo 4 · Geometría vectorial
+</footer>
+<script>
+/* ============================================================
+   BLOQUE COMPARTIDO — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+   Capítulo 4 · Geometría vectorial
+   Se pega íntegro dentro del <script> de cada material (sin dependencias).
+   Secciones:
+     1. Aritmética racional exacta (BigInt)      fr, fAdd, fSub, fMul, fDiv, fNeg, fAbs, fIsZ, fSgn, fEq, fCmp, fStr, fD, fParen, fNum, parseFrac
+     2. Radicales exactos                          sqrtExact, sqrtStr, fracSqrtStr
+     3. Vectores de fracciones                     vAdd, vSub, vScale, vDot, vNorm2, vCross, vIsZero, vEq, vParallel, vStr
+     4. Validación de entradas                     validateInput, readVecInputs
+     5. Motor de lienzo 3D (proyección ortográfica) Canvas3D
+   ============================================================ */
+
+/* ---------- 1. Aritmética racional exacta ---------- */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(d===0n)throw new Error('denominador cero');if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fDiv(a,b){if(b.n===0n)throw new Error('división por cero');return fMul(a,{n:b.d,d:b.n});}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fSgn(a){return a.n>0n?1:(a.n<0n?-1:0);}
+function fEq(a,b){return a.n===b.n&&a.d===b.d;}
+function fCmp(a,b){const l=a.n*b.d,r=b.n*a.d;return l<r?-1:(l>r?1:0);}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Con signo menos tipográfico; entre paréntesis cuando es negativo, para que 8·(−3) no se lea 8·−3 */
+function fD(f){return fStr(f).replace('-','−');}
+function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
+function fNum(f){return Number(f.n)/Number(f.d);}
+/* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+/* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
+function parseFrac(s){
+  s=(s==null?'':s).toString().trim().replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
+  return null;
+}
+
+/* ---------- 2. Radicales exactos ---------- */
+/* Raíz cuadrada entera exacta (BigInt) y descomposición n = a²·b con b libre de cuadrados */
+function bsqrt(n){if(n<0n)throw new Error('raíz de negativo');if(n<2n)return n;/* Newton en BigInt: sin pasar por Number, válido para enteros enormes */let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const y=(x+n/x)>>1n;if(y>=x)break;x=y;}while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x;}
+function sqrtExact(n){ /* n BigInt ≥ 0 → {a,b} con √n = a√b */
+  n=BigInt(n);let a=1n,b=n;
+  /* primero, ¿es cuadrado perfecto? (exacto y rápido para cualquier tamaño) */
+  const r0=bsqrt(b);if(r0*r0===b)return{a:r0,b:1n};
+  /* división de prueba acotada: b queda libre de cuadrados salvo factores primos > 10^5;
+     el resultado a√b sigue siendo exacto, solo puede quedar sin simplificar del todo */
+  for(let p=2n;p*p<=b&&p<=100000n;p++){while(b%(p*p)===0n){b/=p*p;a*=p;}}
+  const r1=bsqrt(b);if(r1*r1===b){a*=r1;b=1n;}
+  return{a,b};
+}
+/* Cadena exacta de √f para f fracción ≥ 0: p. ej. √(8/9) → "2√2/3"; devuelve también si es racional */
+function fracSqrtStr(f){
+  if(f.n<0n)throw new Error('raíz de negativo');
+  if(f.n===0n)return{str:'0',exact:true,rational:true};
+  /* √(n/d) = √(n·d)/d */
+  const nd=f.n*f.d;const {a,b}=sqrtExact(nd);
+  const num=fr(a,f.d); /* a/d */
+  if(b===1n)return{str:fD(num),exact:true,rational:true};
+  /* forma a√b/d */
+  const coef=(num.n===1n)?'':(''+num.n);
+  const str=coef+'√'+b+(num.d===1n?'':'/'+num.d);
+  return{str,exact:true,rational:false};
+}
+/* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+
+/* ---------- 3. Vectores de fracciones ---------- */
+function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
+function vSub(u,v){return u.map((x,i)=>fSub(x,v[i]));}
+function vScale(k,u){return u.map(x=>fMul(k,x));}
+function vDot(u,v){return u.reduce((s,x,i)=>fAdd(s,fMul(x,v[i])),fr(0));}
+function vNorm2(u){return vDot(u,u);}
+function vNormNum(u){return Math.sqrt(fNum(vNorm2(u)));}
+function vCross(u,v){return[fSub(fMul(u[1],v[2]),fMul(u[2],v[1])),fSub(fMul(u[2],v[0]),fMul(u[0],v[2])),fSub(fMul(u[0],v[1]),fMul(u[1],v[0]))];}
+function vIsZero(u){return u.every(fIsZ);}
+function vEq(u,v){return u.every((x,i)=>fEq(x,v[i]));}
+/* Paralelos según el capítulo: u = t v o v = t u. Con el vector cero siempre es cierto. */
+function vParallel(u,v){
+  if(vIsZero(u)||vIsZero(v))return true;
+  if(u.length===3){return vIsZero(vCross(u,v));}
+  if(u.length===2){return fIsZ(fSub(fMul(u[0],v[1]),fMul(u[1],v[0])));}
+  /* general: todos los menores 2x2 nulos */
+  for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++)if(!fIsZ(fSub(fMul(u[i],v[j]),fMul(u[j],v[i]))))return false;
+  return true;
+}
+function vStr(u){return'('+u.map(fD).join(', ')+')';}
+function vNum(u){return u.map(fNum);}
+/* Ángulo en grados (solo si ambos no nulos); devuelve null en otro caso */
+function vAngleDeg(u,v){if(vIsZero(u)||vIsZero(v))return null;const d=vDot(u,v);if(fIsZ(d))return 90;if(vParallel(u,v))return fSgn(d)>0?0:180;const c=Math.max(-1,Math.min(1,fNum(d)/(vNormNum(u)*vNormNum(v))));return Math.acos(c)*180/Math.PI;}
+
+/* ---------- 4. Validación de entradas ---------- */
+/* Marca el campo como inválido si el texto no es un número admitido (vacío y "-" se consideran «en edición») */
+function validateInput(el){const v=parseFrac(el.value);const t=el.value.trim();el.classList.toggle('invalid',v===null&&t!==''&&t!=='-');return v;}
+/* Lee n campos por id; devuelve {vec, ok, faltan:[ids]} — no se calcula nada si ok es false */
+function readVecInputs(ids){const vec=[],faltan=[];ids.forEach(id=>{const el=document.getElementById(id);const v=parseFrac(el.value);if(v===null){faltan.push(id);el.classList.add('invalid');}else{el.classList.remove('invalid');vec.push(v);}});return{vec,ok:faltan.length===0,faltan};}
+
+/* ---------- 5. Motor de lienzo 3D (proyección ortográfica, sin librerías) ---------- */
+/* Uso:
+     const c3 = new Canvas3D(canvasEl, {range: 6});
+     c3.onDraw = (g) => { g.axes(); g.grid(); g.arrow([0,0,0],[3,2,1],'#B22222','u'); g.point([1,2,3],'#000080','P'); g.plane(Q,u,w,'rgba(...)'); g.polyline(pts, color, dash); };
+     c3.draw();  // el arrastre con ratón/teclado (flechas) rota; rueda o +/- hace zoom; el propio motor vuelve a llamar onDraw.
+   Convención: z hacia arriba en pantalla; la cámara gira alrededor del origen (ángulos theta azimutal, phi de elevación).
+*/
+class Canvas3D{
+  constructor(canvas,opts){
+    this.cv=canvas;this.ctx=canvas.getContext('2d');
+    opts=opts||{};
+    this.theta=(opts.theta!==undefined)?opts.theta:-0.6;  /* azimut (rad) */
+    this.phi=(opts.phi!==undefined)?opts.phi:0.45;        /* elevación (rad) */
+    this.range=opts.range||6;                             /* semiancho visible en unidades */
+    this.axisLen=opts.axisLen||this.range;
+    this.gridStep=opts.gridStep||1;
+    this.onDraw=null;
+    this.font=opts.font||"'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";
+    this._drag=null;
+    const el=canvas;
+    el.style.touchAction='none';
+    el.addEventListener('pointerdown',e=>{this._drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',e=>{if(!this._drag)return;const dx=e.clientX-this._drag.x,dy=e.clientY-this._drag.y;this.theta-=dx*0.008;this.phi=Math.max(-1.5,Math.min(1.5,this.phi+dy*0.008));this._drag={x:e.clientX,y:e.clientY};this.draw();});
+    el.addEventListener('pointerup',()=>{this._drag=null;});
+    el.addEventListener('pointercancel',()=>{this._drag=null;});
+    el.addEventListener('wheel',e=>{e.preventDefault();this.range=Math.max(1,Math.min(60,this.range*(e.deltaY>0?1.1:0.9)));this.draw();},{passive:false});
+    /* teclado: flechas rotan, + y − acercan/alejan, 0 reinicia */
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+    if(!el.hasAttribute('role'))el.setAttribute('role','img');
+    el.addEventListener('keydown',e=>{
+      const k=e.key;let h=true;
+      if(k==='ArrowLeft')this.theta+=0.1;else if(k==='ArrowRight')this.theta-=0.1;
+      else if(k==='ArrowUp')this.phi=Math.min(1.5,this.phi+0.1);else if(k==='ArrowDown')this.phi=Math.max(-1.5,this.phi-0.1);
+      else if(k==='+'||k==='=')this.range=Math.max(1,this.range*0.9);else if(k==='-'||k==='_')this.range=Math.min(60,this.range*1.1);
+      else if(k==='0'){this.theta=-0.6;this.phi=0.45;}
+      else h=false;
+      if(h){e.preventDefault();this.draw();}
+    });
+    this._ro=null;
+    if(typeof ResizeObserver!=='undefined'){this._ro=new ResizeObserver(()=>this.draw());this._ro.observe(el);}
+  }
+  /* proyección: rotación por theta alrededor de z, luego elevación phi; ortográfica */
+  proj(p){
+    const [x,y,z]=p;const ct=Math.cos(this.theta),st=Math.sin(this.theta),cp=Math.cos(this.phi),sp=Math.sin(this.phi);
+    const x1=x*ct-y*st, y1=x*st+y*ct;           /* giro alrededor de z */
+    const X=x1;                                   /* horizontal de pantalla */
+    const Y=z*cp - y1*sp;                         /* vertical de pantalla (z arriba) */
+    const depth=y1*cp + z*sp;                     /* hacia el observador (mayor = más cerca) */
+    return{X,Y,depth};
+  }
+  toScreen(p){const q=this.proj(p);const W=this.W,H=this.H;const s=Math.min(W,H)/(2*this.range);return[W/2+q.X*s,H/2-q.Y*s,q.depth];}
+  _prep(){
+    const cv=this.cv;const rect=cv.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+    const W=Math.max(50,Math.round(rect.width)),H=Math.max(50,Math.round(rect.height));
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+    this.W=W;this.H=H;this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx.clearRect(0,0,W,H);
+  }
+  draw(){this._prep();if(this.onDraw)this.onDraw(this);}
+  /* --- primitivas --- */
+  line(p,q,color,width,dash){const c=this.ctx;const [x1,y1]=this.toScreen(p),[x2,y2]=this.toScreen(q);c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+  polyline(pts,color,width,dash,close){const c=this.ctx;c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});if(close)c.closePath();c.stroke();c.restore();}
+  polygon(pts,fill,stroke){const c=this.ctx;c.save();c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}c.restore();}
+  text(p,label,color,dx,dy,font){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color||'#1E1E1E';c.font=font||('bold 13px '+this.font);c.textAlign='center';c.textBaseline='middle';c.fillText(label,x+(dx||0),y+(dy||0));c.restore();}
+  point(p,color,label,r){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color;c.beginPath();c.arc(x,y,r||4.5,0,2*Math.PI);c.fill();c.restore();if(label)this.text(p,label,color,12,-10);}
+  arrow(from,to,color,label,width,dash){
+    const c=this.ctx;const [x1,y1]=this.toScreen(from),[x2,y2]=this.toScreen(to);
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<0.5){this.point(from,color,label,3);return;}
+    const ang=Math.atan2(dy,dx),head=Math.min(12,len*0.35);
+    c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=width||2.5;c.lineCap='round';if(dash)c.setLineDash(dash);
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-head*Math.cos(ang),y2-head*Math.sin(ang));c.stroke();
+    c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.4),y2-head*Math.sin(ang-0.4));c.lineTo(x2-head*Math.cos(ang+0.4),y2-head*Math.sin(ang+0.4));c.closePath();c.fill();c.restore();
+    if(label)this.text(to,label,color,14*Math.cos(ang-0.6)+0,14*Math.sin(ang-0.6)-4);
+  }
+  axes(len){len=len||this.axisLen||this.range;const col='#8a8a8a';
+    this.line([-len,0,0],[len,0,0],col,1);this.line([0,-len,0],[0,len,0],col,1);this.line([0,0,-len],[0,0,len],col,1);
+    this.arrow([0,0,0],[len,0,0],col,'',1.2);this.arrow([0,0,0],[0,len,0],col,'',1.2);this.arrow([0,0,0],[0,0,len],col,'',1.2);
+    const f='italic 13px '+this.font;this.text([len,0,0],'x','#555',10,8,f);this.text([0,len,0],'y','#555',10,8,f);this.text([0,0,len],'z','#555',10,-8,f);
+    /* marcas unitarias */
+    /* marcas cada «paso» unidades, nunca más de ~12 por semieje (evita miles de primitivas con rangos grandes) */
+    const st=this.niceStep(len);const c=this.ctx;c.save();c.fillStyle='#9a9a9a';for(let i=-Math.floor(len/st)*st;i<=len;i+=st){if(i===0)continue;[[i,0,0],[0,i,0],[0,0,i]].forEach(p=>{const[x,y]=this.toScreen(p);c.beginPath();c.arc(x,y,1.5,0,2*Math.PI);c.fill();});}c.restore();
+  }
+  /* paso «bonito» (1, 2, 5, 10, …) tal que haya como máximo unas 12 divisiones por semieje */
+  niceStep(len){if(!(len>12))return 1;const raw=len/12,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,5,10]){if(m*p>=raw)return m*p;}return 10*p;}
+  grid(n,step){n=n||Math.floor(this.axisLen||this.range);step=step||this.niceStep(n);const col='rgba(0,0,0,0.07)';const m=Math.floor(n/step)*step;for(let i=-m;i<=m+1e-9;i+=step){this.line([i,-m,0],[i,m,0],col,1);this.line([-m,i,0],[m,i,0],col,1);}}
+  /* paralelogramo determinado por u y v desde el origen o desde base */
+  parallelogram(u,v,fill,stroke,base){base=base||[0,0,0];const a=base,b=[base[0]+u[0],base[1]+u[1],base[2]+u[2]],d=[base[0]+v[0],base[1]+v[1],base[2]+v[2]],c=[b[0]+v[0],b[1]+v[1],b[2]+v[2]];this.polygon([a,b,c,d],fill,stroke);}
+  /* paralelepípedo u, v, w: seis caras ordenadas por profundidad */
+  parallelepiped(u,v,w,fill,stroke){
+    const P=(a,b,c)=>[a*u[0]+b*v[0]+c*w[0],a*u[1]+b*v[1]+c*w[1],a*u[2]+b*v[2]+c*w[2]];
+    const faces=[[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]];
+    faces.map(f=>({f,d:f.reduce((s,p)=>s+this.proj(p).depth,0)/4})).sort((a,b)=>a.d-b.d).forEach(o=>this.polygon(o.f,fill,stroke));
+  }
+  /* trozo de plano X = Q + s u + r w, con s, r en [-k, k] */
+  plane(Q,u,w,fill,stroke,k){k=k||2;const P=(s,r)=>[Q[0]+s*u[0]+r*w[0],Q[1]+s*u[1]+r*w[1],Q[2]+s*u[2]+r*w[2]];this.polygon([P(-k,-k),P(k,-k),P(k,k),P(-k,k)],fill,stroke);}
+  /* recta X = P + t v, t en [-k, k] */
+  lineParam(P,v,color,width,k){k=k||6;const A=[P[0]-k*v[0],P[1]-k*v[1],P[2]-k*v[2]],B=[P[0]+k*v[0],P[1]+k*v[1],P[2]+k*v[2]];this.line(A,B,color,width||2);}
+}
+
+/* ============================================================
+   MATERIAL 4.7 · Quiz de Geometría Vectorial
+   Todo valor matemático se obtiene con la aritmética racional exacta del
+   bloque compartido; el azar interviene solo al elegir los datos de cada
+   pregunta y al barajar las opciones.
+   ============================================================ */
+
+const TOTAL = 14;
+
+/* ---------- azar (sustituible en las pruebas por un generador reproducible) ---------- */
+let _azar = Math.random;
+function rnd(){ return _azar(); }
+function ri(a,b){ return a + Math.floor(rnd()*(b-a+1)); }
+function riNZ(a,b){ let x; do{ x = ri(a,b); }while(x===0); return x; }
+function pick(a){ return a[ri(0,a.length-1)]; }
+function barajar(a){ const r=a.slice(); for(let i=r.length-1;i>0;i--){ const j=ri(0,i); [r[i],r[j]]=[r[j],r[i]]; } return r; }
+
+/* ---------- vectores de enteros como fracciones ---------- */
+function V(){ return Array.prototype.slice.call(arguments).map(x=>fr(x)); }
+function vRandInt(n,a,b){ const r=[]; for(let i=0;i<n;i++) r.push(fr(ri(a,b))); return r; }
+function vRandNoNulo(n,a,b){ let v; do{ v = vRandInt(n,a,b); }while(vIsZero(v)); return v; }
+function fRandNoEntera(){ return fr(riNZ(-5,5), pick([2,3,4])); }
+
+/* ---------- cadenas ---------- */
+/* Suma de fracciones con signos legibles: "−3 + 0 − 8" */
+function sumaStr(ts){ let s=''; ts.forEach((t,i)=>{ if(i===0) s=fD(t); else if(fSgn(t)<0) s+=' − '+fD(fAbs(t)); else s+=' + '+fD(t); }); return s; }
+/* Producto de dos factores, siempre entre paréntesis: "(−1)(2)" */
+function prodStr(a,b){ return '('+fD(a)+')('+fD(b)+')'; }
+/* Coeficiente de una incógnita: "(−3)k" */
+function coefStr(a,x){ return '('+fD(a)+')'+x; }
+/* Cuadrado con paréntesis en la base negativa: "(−1)²", "3²" */
+function cuadStr(a){ return (fSgn(a)<0 ? '('+fD(a)+')' : fD(a))+'²'; }
+/* Ecuación lineal ax + by (+ cz) = d */
+function ecLinStr(co,vars,d){
+  let s='';
+  co.forEach((c,i)=>{
+    if(fIsZ(c)) return;
+    const neg = fSgn(c)<0, ab = fAbs(c);
+    const coef = fEq(ab,fr(1)) ? '' : fD(ab);
+    s += (s==='' ? (neg?'−':'') : (neg?' − ':' + ')) + coef + vars[i];
+  });
+  if(s==='') s='0';
+  return s+' = '+fD(d);
+}
+/* Término afín "x₀ + v₁t" de una ecuación paramétrica */
+function afinStr(p,c){
+  if(fIsZ(c)) return fD(p);
+  const neg = fSgn(c)<0, ab = fAbs(c);
+  const ct = (fEq(ab,fr(1)) ? '' : fD(ab))+'t';
+  if(fIsZ(p)) return (neg?'−':'')+ct;
+  return fD(p)+(neg?' − ':' + ')+ct;
+}
+function paramStr(P,v){ const vars=['x','y','z']; return P.map((p,i)=>vars[i]+' = '+afinStr(p,v[i])).join(',  '); }
+/* Binomio "x − 1", "y + 4", "z" */
+function binStr(vr,p){ if(fIsZ(p)) return vr; return fSgn(p)>0 ? vr+' − '+fD(p) : vr+' + '+fD(fAbs(p)); }
+function simStr(P,v){ const vars=['x','y','z']; return P.map((p,i)=>'('+binStr(vars[i],p)+')/'+fParen(v[i])).join(' = '); }
+function recVecStr(P,v){ return 'X = '+vStr(P)+' + t'+vStr(v); }
+function conjStr(u,v){ return '{'+vStr(u)+', '+vStr(v)+'}'; }
+
+/* Cociente n/√m, como en el capítulo, simplificado cuando m es un cuadrado
+   perfecto. Devuelve también «key», la forma canónica coef·√rad del valor
+   exacto, para comparar opciones por valor y no por su escritura. */
+function radQ(n,m){
+  m = BigInt(m);
+  const {a,b} = sqrtExact(m);                 /* √m = a√b, con b libre de cuadrados */
+  const coef = fMul(n, fr(a, m));             /* n/√m = (na/m)·√b */
+  /* n/√m = √(n²/m): se muestra simplificado, en la forma a√b/d, como las demás raíces del material */
+  const exacto = fracSqrtStr(fDiv(fMul(n,n), fr(m)));
+  return {
+    str: (n.n<0n?'−':'')+exacto.str,
+    key: 'r:'+fStr(coef)+':'+b,
+    num: fNum(n)/Math.sqrt(Number(m))
+  };
+}
+
+/* ---------- identidades geométricas exactas ---------- */
+function enRecta(X,P,v){ return vParallel(vSub(X,P), v); }
+/* Divide un vector de enteros entre el m.c.d. de sus componentes */
+function reducir(N){
+  let g = 0n;
+  N.forEach(x=>{ g = gcd(g, x.n); });
+  if(g===0n||g===1n) return N;
+  return N.map(x=>fr(x.n/g, x.d));
+}
+/* Vector director canónico: primitivo y con la primera componente no nula positiva */
+function dirCanon(v){
+  const w = reducir(v);
+  const i = w.findIndex(x=>!fIsZ(x));
+  return (i>=0 && fSgn(w[i])<0) ? w.map(fNeg) : w;
+}
+/* Clave de una recta X = P + tv: dirección canónica y pie de la perpendicular
+   desde el origen. Dos ecuaciones de la misma recta comparten esta clave. */
+function claveRecta(P,v){
+  const w = dirCanon(v);
+  const t = fDiv(vDot(P,w), vDot(w,w));
+  const F = vSub(P, vScale(t,w));
+  return 'l:'+w.map(fStr).join(',')+'|'+F.map(fStr).join(',');
+}
+/* Clave de una ecuación normal: la tupla (a, b[, c], d) salvo múltiplos no nulos */
+function claveEc(t){
+  const R = reducir(t);
+  const i = R.findIndex(x=>!fIsZ(x));
+  const S = (i>=0 && fSgn(R[i])<0) ? R.map(fNeg) : R;
+  return 'e:'+S.map(fStr).join(',');
+}
+function detFrac(u,v){ return fSub(fMul(u[0],v[1]), fMul(u[1],v[0])); }
+
+/* ---------- constructor común de opciones ----------
+   Garantiza cuatro opciones distintas —distintas por valor, no solo por
+   escritura—, con la correcta presente y con el orden barajado.
+   Cada candidato es una cadena o un objeto {str, key}. */
+function opciones(correcta, candidatos, extra){
+  const N = x => (x==null) ? null : (typeof x === 'string' ? {str:x, key:x} : x);
+  const c0 = N(correcta);
+  const vistas = new Set([c0.key]);
+  const res = [c0.str];
+  for(const c of candidatos){
+    if(res.length===4) break;
+    const o = N(c);
+    if(!o || vistas.has(o.key)) continue;
+    vistas.add(o.key); res.push(o.str);
+  }
+  let guarda = 0;
+  while(res.length<4 && extra && guarda++<400){
+    const o = N(extra());
+    if(!o || vistas.has(o.key)) continue;
+    vistas.add(o.key); res.push(o.str);
+  }
+  if(res.length<4) return null;
+  const ord = barajar(res);
+  return {options: ord, correct: ord.indexOf(c0.str)};
+}
+/* Construye el ítem; devuelve null si no se lograron cuatro opciones distintas */
+function item(topic, text, correcta, candidatos, extra, explanation, opts){
+  const o = opciones(correcta, candidatos, extra);
+  if(!o) return null;
+  return {topic, text, options:o.options, correct:o.correct, explanation, texto: !!(opts && opts.texto)};
+}
+/* Reintenta la generación hasta obtener un ítem válido */
+function G(nombre, intento){
+  const f = function(){
+    for(let i=0;i<800;i++){ const q = intento(); if(q){ q.gen = nombre; return q; } }
+    throw new Error('generador agotado: '+nombre);
+  };
+  f.genNombre = nombre;
+  return f;
+}
+
+/* ============================================================
+   TEMAS
+   ============================================================ */
+const TEMAS = {
+  dot:   'Producto punto',
+  norm:  'Norma y vectores unitarios',
+  angle: 'Ángulo entre vectores',
+  orth:  'Ortogonalidad',
+  proj:  'Proyección ortogonal',
+  cross: 'Producto cruz',
+  area:  'Área y volumen',
+  dep:   'Dependencia lineal',
+  recta: 'Rectas en ℝ² y ℝ³',
+  plano: 'Planos en ℝ³'
+};
+const TEMA_DE = {
+  qProductoPunto:'dot', qProductoPuntoFrac:'dot', qProductoPuntoCero:'dot', qCauchySchwarz:'dot',
+  qNorma:'norm', qVectorUnitario:'norm', qMultiploEscalar:'norm',
+  qAnguloRecto:'angle', qAnguloParalelos:'angle', qAnguloDefinicion:'angle',
+  qOrtogonalCual:'orth', qOrtogonalIncognita:'orth',
+  qProyeccion:'proj', qProyeccionFormula:'proj', qProyeccionOrtogonal:'proj',
+  qProductoCruz:'cross', qCruzPerpendicular:'cross', qCruzAntisimetria:'cross',
+  qAreaParalelogramo:'area', qVolumen:'area', qVolumenFormula:'area',
+  qDependenciaCual:'dep', qDependenciaIncognita:'dep', qDependenciaDeterminante:'dep',
+  qRectaDosPuntos:'recta', qRectaParametricas:'recta', qRectaSimetricas:'recta',
+  qRectaVectorDirector:'recta', qPuntoEnRecta:'recta', qRectaNormalR2:'recta',
+  qPlanoPuntoNormal:'plano', qPlanoTresPuntos:'plano', qDistanciaPuntoPlano:'plano',
+  qPosicionRectaPlano:'plano', qPlanoParalelo:'plano', qPlanoPerpendicularRecta:'plano'
+};
+
+/* ============================================================
+   BANCO — vectores en ℝⁿ
+   ============================================================ */
+
+/* --- Producto punto --- */
+const qProductoPunto = G('qProductoPunto', function(){
+  const u = vRandNoNulo(3,-4,4), v = vRandNoNulo(3,-4,4);
+  const d = vDot(u,v);
+  const prods = u.map((x,i)=>fMul(x,v[i]));
+  const mal = [
+    fAdd(d, fr(riNZ(-5,5))),
+    fSub(fMul(u[0],v[0]), fAdd(fMul(u[1],v[1]), fMul(u[2],v[2]))),   /* error de signo */
+    vDot(u,u)
+  ];
+  return item('dot',
+    'Calcule <span class="vec">u · v</span> si <span class="vec">u = '+vStr(u)+'</span> y <span class="vec">v = '+vStr(v)+'</span>.',
+    fD(d), mal.map(fD), ()=>fD(fAdd(d, fr(riNZ(-9,9)))),
+    'u · v = '+u.map((x,i)=>prodStr(x,v[i])).join(' + ')+' = '+sumaStr(prods)+' = '+fD(d)+'.');
+});
+
+const qProductoPuntoFrac = G('qProductoPuntoFrac', function(){
+  const u = [fRandNoEntera(), fr(riNZ(-4,4))];
+  const v = [fr(riNZ(-4,4)), fRandNoEntera()];
+  const d = vDot(u,v);
+  const prods = [fMul(u[0],v[0]), fMul(u[1],v[1])];
+  const mal = [fAdd(d, fr(1)), fSub(prods[0], prods[1]), fNeg(d)];
+  return item('dot',
+    'Calcule <span class="vec">u · v</span> si <span class="vec">u = '+vStr(u)+'</span> y <span class="vec">v = '+vStr(v)+'</span>.',
+    fD(d), mal.map(fD), ()=>fD(fAdd(d, fr(riNZ(-6,6), pick([1,2,3])))),
+    'u · v = '+prodStr(u[0],v[0])+' + '+prodStr(u[1],v[1])+' = '+sumaStr(prods)+' = '+fD(d)+'.');
+});
+
+const qProductoPuntoCero = G('qProductoPuntoCero', function(){
+  return item('dot',
+    'Sean <span class="vec">u</span> y <span class="vec">v</span> vectores no nulos de ℝⁿ tales que <span class="vec">u · v = 0</span>. ¿Qué se concluye?',
+    'u y v son ortogonales',
+    ['u = v', 'u y v son paralelos', 'u = 0 o v = 0'], null,
+    'Dos vectores no nulos son ortogonales exactamente cuando su producto punto es cero; esa es la definición de ortogonalidad.',
+    {texto:true});
+});
+
+const qCauchySchwarz = G('qCauchySchwarz', function(){
+  return item('dot',
+    '¿Cuál de las siguientes desigualdades se cumple para todo par de vectores <span class="vec">u, v</span> de ℝⁿ?',
+    '|u · v| ≤ ‖u‖ ‖v‖',
+    ['u · v ≤ ‖u‖ + ‖v‖', '‖u + v‖ = ‖u‖ + ‖v‖', '‖u‖ ‖v‖ ≤ |u · v|'], null,
+    'Es la desigualdad de Cauchy–Schwarz: |u · v| ≤ ‖u‖ ‖v‖. La igualdad se alcanza exactamente cuando u y v son paralelos.',
+    {texto:true});
+});
+
+/* --- Norma y vectores unitarios --- */
+const qNorma = G('qNorma', function(){
+  const u = vRandNoNulo(3,-4,4);
+  const n2 = vNorm2(u);
+  const cand = [1,2,3,4].map(k=>fracSqrtStr(fAdd(n2,fr(k))).str);
+  cand.push(fD(n2));                                   /* confundir ‖u‖ con ‖u‖² */
+  cand.push(fracSqrtStr(fMul(n2,fr(2))).str);
+  return item('norm',
+    '¿Cuál es <span class="vec">‖u‖</span> si <span class="vec">u = '+vStr(u)+'</span>?',
+    fracSqrtStr(n2).str, barajar(cand), ()=>fracSqrtStr(fAdd(n2, fr(ri(5,20)))).str,
+    '‖u‖ = √('+u.map(cuadStr).join(' + ')+') = √('+u.map(x=>fD(fMul(x,x))).join(' + ')+') = '+normStr(n2)+'.');
+});
+
+const qVectorUnitario = G('qVectorUnitario', function(){
+  const ternas = [[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17],[15,8,17],[7,24,25],[24,7,25],[20,21,29],[6,8,10],[9,12,15]];
+  const t = pick(ternas);
+  const u = [fr(t[0]*pick([1,-1])), fr(t[1]*pick([1,-1]))];
+  const n = fr(t[2]), n2 = fMul(n,n);
+  const uni = [fDiv(u[0],n), fDiv(u[1],n)];
+  const mal = [
+    vStr([uni[1], uni[0]]),                                  /* componentes intercambiadas */
+    vStr(u),                                                 /* el propio u */
+    vStr([fDiv(u[0],n2), fDiv(u[1],n2)]),                    /* dividir entre ‖u‖² */
+    vStr([fNeg(uni[0]), fNeg(uni[1])])
+  ];
+  return item('norm',
+    'Si <span class="vec">u = '+vStr(u)+'</span>, ¿cuál es el vector unitario <span class="vec">û</span> en la dirección de <span class="vec">u</span>?',
+    vStr(uni), mal, null,
+    '‖u‖ = √('+u.map(cuadStr).join(' + ')+') = √'+fD(n2)+' = '+fD(n)+
+    ', de modo que û = (1/'+fD(n)+')u = '+vStr(uni)+'. En efecto, ‖û‖ = 1.');
+});
+
+const qMultiploEscalar = G('qMultiploEscalar', function(){
+  const k = fr(riNZ(-5,5), pick([2,3,4]));
+  const v = vRandNoNulo(3,-6,6);
+  const kv = vScale(k,v);
+  const mal = [
+    vStr(v),
+    vStr(vScale(fNeg(k), v)),
+    vStr(vScale(fDiv(fr(1),k), v)),
+    vStr([fAdd(kv[0],fr(1)), kv[1], fSub(kv[2],fr(1))])
+  ];
+  return item('norm',
+    'Si <span class="vec">v = '+vStr(v)+'</span> y <span class="vec">k = '+fD(k)+'</span>, ¿cuánto vale <span class="vec">kv</span>?',
+    vStr(kv), mal, ()=>vStr([fAdd(kv[0],fr(riNZ(-3,3))), kv[1], kv[2]]),
+    'kv = '+fD(k)+vStr(v)+' = ('+v.map(x=>prodStr(k,x)).join(', ')+') = '+vStr(kv)+'.');
+});
+
+/* --- Ángulo entre vectores --- */
+const qAnguloRecto = G('qAnguloRecto', function(){
+  const a = ri(-4,4), b = ri(-4,4);
+  if(a===0 && b===0) return null;                    /* el ángulo exige vectores no nulos */
+  const u = V(a,b), v = V(-b,a);
+  return item('angle',
+    '¿Cuál es el ángulo entre <span class="vec">u = '+vStr(u)+'</span> y <span class="vec">v = '+vStr(v)+'</span>?',
+    '90°', ['0°','45°','180°'], null,
+    'u · v = '+prodStr(u[0],v[0])+' + '+prodStr(u[1],v[1])+' = 0. Ambos vectores son no nulos, de modo que son ortogonales y θ = 90°.');
+});
+
+const qAnguloParalelos = G('qAnguloParalelos', function(){
+  const u = vRandNoNulo(2,-4,4);
+  const k = pick([fr(-3), fr(-2), fr(-1), fr(-1,2), fr(1,2), fr(2), fr(3)]);
+  const v = vScale(k,u);
+  const pos = fSgn(k)>0;
+  return item('angle',
+    '¿Cuál es el ángulo entre <span class="vec">u = '+vStr(u)+'</span> y <span class="vec">v = '+vStr(v)+'</span>?',
+    pos ? '0°' : '180°', ['0°','45°','90°','180°'], null,
+    'v = '+coefStr(k,'u')+', de modo que u y v son paralelos'+
+    (pos ? ' y del mismo sentido, pues k > 0: θ = 0°.' : ' de sentidos opuestos, pues k < 0: θ = 180°.'));
+});
+
+const qAnguloDefinicion = G('qAnguloDefinicion', function(){
+  return item('angle',
+    'Según la definición de ángulo entre vectores, ¿cuál de las siguientes afirmaciones es correcta?',
+    'El ángulo θ se define solo para vectores no nulos y cumple θ ∈ [0, π]',
+    ['El ángulo θ está definido para todo par de vectores de ℝⁿ',
+     'El ángulo θ se define solo para vectores no nulos y cumple θ ∈ [0, 2π]',
+     'El ángulo entre el vector cero y un vector no nulo es 90°'], null,
+    'El ángulo es el único θ ∈ [0, π] con cos θ = (u · v)/(‖u‖‖v‖), expresión que exige u ≠ 0 y v ≠ 0. El ángulo entre el vector cero y otro vector no se define.',
+    {texto:true});
+});
+
+/* --- Ortogonalidad --- */
+const qOrtogonalCual = G('qOrtogonalCual', function(){
+  const u = vRandNoNulo(3,-4,4);
+  const construcciones = [[u[1], fNeg(u[0]), fr(0)], [fr(0), u[2], fNeg(u[1])], [fNeg(u[2]), fr(0), u[0]]];
+  const buenas = construcciones.filter(w=>!vIsZero(w));
+  if(!buenas.length) return null;
+  const w = pick(buenas);
+  const noOrt = ()=>{ const z = vRandNoNulo(3,-4,4); return fIsZ(vDot(u,z)) ? null : vStr(z); };
+  return item('orth',
+    '¿Cuál de los siguientes vectores es ortogonal a <span class="vec">u = '+vStr(u)+'</span>?',
+    vStr(w), [], noOrt,
+    'u · '+vStr(w)+' = '+u.map((x,i)=>prodStr(x,w[i])).join(' + ')+' = 0, de modo que ese vector es ortogonal a u. En los demás casos el producto punto no es cero.');
+});
+
+const qOrtogonalIncognita = G('qOrtogonalIncognita', function(){
+  const u = vRandNoNulo(3,-4,4);
+  if(fIsZ(u[1])) return null;
+  const p = fr(riNZ(-4,4)), r = fr(riNZ(-4,4));
+  const s = fAdd(fMul(u[0],p), fMul(u[2],r));
+  const k = fDiv(fNeg(s), u[1]);
+  const mal = [fNeg(k), fAdd(k,fr(1)), fSub(k,fr(2))];
+  return item('orth',
+    'Determine <span class="vec">k</span> para que <span class="vec">u = '+vStr(u)+'</span> y <span class="vec">v = ('+fD(p)+', k, '+fD(r)+')</span> sean ortogonales.',
+    fD(k), mal.map(fD), ()=>fD(fAdd(k, fr(riNZ(-6,6)))),
+    'u · v = '+prodStr(u[0],p)+' + '+coefStr(u[1],'k')+' + '+prodStr(u[2],r)+' = '+fD(s)+' + '+coefStr(u[1],'k')+
+    '. Igualando a cero se obtiene k = '+fD(k)+'.');
+});
+
+/* --- Proyección ortogonal --- */
+const qProyeccion = G('qProyeccion', function(){
+  const u = vRandNoNulo(3,-4,4), v = vRandNoNulo(3,-4,4);
+  const d = vDot(u,v), n2 = vNorm2(v);
+  const t = fDiv(d,n2);
+  const proy = vScale(t,v);
+  const mal = [
+    vStr(u), vStr(v),
+    vStr(vScale(d,v)),                /* olvidar dividir entre ‖v‖² */
+    vStr(vScale(t,u)),                /* proyectar sobre el vector equivocado */
+    vStr(vScale(fNeg(t),v))
+  ];
+  return item('proj',
+    'Calcule <span class="vec">Proy<sub>v</sub> u</span> si <span class="vec">u = '+vStr(u)+'</span> y <span class="vec">v = '+vStr(v)+'</span>.',
+    vStr(proy), mal, ()=>vStr(vScale(fAdd(t,fr(riNZ(-3,3))), v)),
+    'Proy_v u = ((u · v)/‖v‖²)v = ('+fD(d)+'/'+fD(n2)+')'+vStr(v)+' = '+coefStr(t,vStr(v))+' = '+vStr(proy)+'.');
+});
+
+const qProyeccionFormula = G('qProyeccionFormula', function(){
+  return item('proj',
+    'Para <span class="vec">v ≠ 0</span>, la proyección ortogonal de <span class="vec">u</span> sobre <span class="vec">v</span> es:',
+    'Proy_v u = ((u · v)/‖v‖²)v',
+    ['Proy_v u = (u · v)v', 'Proy_v u = ((u · v)/‖u‖²)v', 'Proy_v u = ((u · v)/‖v‖²)u'], null,
+    'El escalar (u · v)/‖v‖² multiplica al vector v, de modo que la proyección es siempre un múltiplo de v. La fórmula exige v ≠ 0.',
+    {texto:true});
+});
+
+const qProyeccionOrtogonal = G('qProyeccionOrtogonal', function(){
+  return item('proj',
+    'Si <span class="vec">u</span> y <span class="vec">v</span> son no nulos y <span class="vec">u · v = 0</span>, ¿cuánto vale <span class="vec">Proy<sub>v</sub> u</span>?',
+    'el vector cero',
+    ['u', 'v', '‖u‖v'], null,
+    'Proy_v u = ((u · v)/‖v‖²)v y u · v = 0, de modo que el escalar es 0 y la proyección es el vector cero.',
+    {texto:true});
+});
+
+/* --- Producto cruz --- */
+const qProductoCruz = G('qProductoCruz', function(){
+  const u = vRandNoNulo(3,-3,3), v = vRandNoNulo(3,-3,3);
+  const c = vCross(u,v);
+  if(vIsZero(c)) return null;                       /* u y v no deben ser paralelos */
+  const mal = [
+    vStr(vCross(v,u)),
+    vStr([c[0], fNeg(c[1]), c[2]]),                 /* olvidar el signo de la segunda componente */
+    vStr([fMul(u[0],v[0]), fMul(u[1],v[1]), fMul(u[2],v[2])])
+  ];
+  return item('cross',
+    'Calcule <span class="vec">u × v</span> si <span class="vec">u = '+vStr(u)+'</span> y <span class="vec">v = '+vStr(v)+'</span>.',
+    vStr(c), mal, ()=>vStr([fAdd(c[0],fr(riNZ(-3,3))), c[1], c[2]]),
+    'u × v = (u₂v₃ − u₃v₂, u₃v₁ − u₁v₃, u₁v₂ − u₂v₁) = ('+
+    prodStr(u[1],v[2])+' − '+prodStr(u[2],v[1])+', '+
+    prodStr(u[2],v[0])+' − '+prodStr(u[0],v[2])+', '+
+    prodStr(u[0],v[1])+' − '+prodStr(u[1],v[0])+') = '+vStr(c)+'.');
+});
+
+const qCruzPerpendicular = G('qCruzPerpendicular', function(){
+  return item('cross',
+    'Si <span class="vec">w = u × v</span>, ¿cuál de las siguientes afirmaciones es siempre verdadera?',
+    'w · u = 0 y w · v = 0',
+    ['w · u = 1 y w · v = 1', '‖w‖ = ‖u‖‖v‖', 'u × v = v × u'], null,
+    'El producto cruz u × v es ortogonal tanto a u como a v, de modo que (u × v) · u = 0 y (u × v) · v = 0.',
+    {texto:true});
+});
+
+const qCruzAntisimetria = G('qCruzAntisimetria', function(){
+  const u = vRandNoNulo(3,-3,3), v = vRandNoNulo(3,-3,3);
+  const uv = vCross(u,v);
+  if(vIsZero(uv)) return null;                      /* con u × v = 0 las opciones coincidirían */
+  const vu = vCross(v,u);
+  const mal = [vStr(uv), vStr(vScale(fr(2),uv)), vStr([vu[0], uv[1], vu[2]])];
+  return item('cross',
+    'Si <span class="vec">u × v = '+vStr(uv)+'</span>, ¿cuánto vale <span class="vec">v × u</span>?',
+    vStr(vu), mal, ()=>vStr([fAdd(vu[0],fr(riNZ(-4,4))), vu[1], vu[2]]),
+    'El producto cruz es antisimétrico: v × u = −(u × v) = '+vStr(vu)+'.');
+});
+
+/* --- Área y volumen --- */
+const qAreaParalelogramo = G('qAreaParalelogramo', function(){
+  const u = vRandNoNulo(3,-3,3), v = vRandNoNulo(3,-3,3);
+  const c = vCross(u,v);
+  if(vIsZero(c)) return null;                       /* el paralelogramo exige u × v ≠ 0 */
+  const n2 = vNorm2(c);
+  const cand = [fD(n2), fracSqrtStr(vNorm2(u)).str, fD(fAbs(vDot(u,v)))];
+  [1,2,3].forEach(k=>cand.push(fracSqrtStr(fAdd(n2,fr(k))).str));
+  return item('area',
+    '¿Cuál es el área del paralelogramo determinado por <span class="vec">u = '+vStr(u)+'</span> y <span class="vec">v = '+vStr(v)+'</span>?',
+    fracSqrtStr(n2).str, cand, ()=>fracSqrtStr(fAdd(n2, fr(ri(4,25)))).str,
+    'u × v = '+vStr(c)+', de modo que el área es ‖u × v‖ = √('+c.map(cuadStr).join(' + ')+') = '+normStr(n2)+'.');
+});
+
+const qVolumen = G('qVolumen', function(){
+  const u = vRandNoNulo(3,-3,3), v = vRandNoNulo(3,-3,3), w = vRandNoNulo(3,-3,3);
+  const c = vCross(u,v);
+  if(vIsZero(c)) return null;
+  const p = vDot(c,w);
+  if(fIsZ(p)) return null;                          /* paralelepípedo no degenerado */
+  const vol = fAbs(p);
+  const mal = [fD(p), fD(fAdd(vol,fr(ri(1,4)))), fD(fMul(vol,fr(2)))];
+  return item('area',
+    '¿Cuál es el volumen del paralelepípedo determinado por <span class="vec">u = '+vStr(u)+'</span>, <span class="vec">v = '+vStr(v)+'</span> y <span class="vec">w = '+vStr(w)+'</span>?',
+    fD(vol), mal, ()=>fD(fAdd(vol, fr(ri(1,12)))),
+    'u × v = '+vStr(c)+' y (u × v) · w = '+c.map((x,i)=>prodStr(x,w[i])).join(' + ')+' = '+fD(p)+
+    ', de modo que el volumen es |'+fD(p)+'| = '+fD(vol)+'.');
+});
+
+const qVolumenFormula = G('qVolumenFormula', function(){
+  return item('area',
+    'El volumen del paralelepípedo determinado por <span class="vec">u</span>, <span class="vec">v</span> y <span class="vec">w</span> en ℝ³ es:',
+    '|(u × v) · w|',
+    ['(u × v) · w', '‖u × v‖‖w‖', '|u · v|‖w‖'], null,
+    'El volumen es el área de la base, ‖u × v‖, por la altura, y ese producto resulta ser |(u × v) · w|. El valor absoluto es necesario porque (u × v) · w puede ser negativo.',
+    {texto:true});
+});
+
+/* --- Dependencia e independencia lineal --- */
+const qDependenciaCual = G('qDependenciaCual', function(){
+  const u = vRandNoNulo(2,-4,4);
+  const k = pick([fr(-3), fr(-2), fr(2), fr(3), fr(1,2), fr(-1,2), fr(3,2)]);
+  const indep = ()=>{
+    const a = vRandNoNulo(2,-4,4), b = vRandNoNulo(2,-4,4);
+    return fIsZ(detFrac(a,b)) ? null : conjStr(a,b);
+  };
+  return item('dep',
+    '¿Cuál de los siguientes conjuntos de vectores de ℝ² es linealmente dependiente (l.d.)?',
+    conjStr(u, vScale(k,u)), [], indep,
+    'En el conjunto correcto un vector es múltiplo escalar del otro: '+vStr(vScale(k,u))+' = '+coefStr(k,vStr(u))+
+    ', de modo que el conjunto es l.d. En los demás conjuntos det[u | v] ≠ 0 y son l.i.');
+});
+
+const qDependenciaIncognita = G('qDependenciaIncognita', function(){
+  const u = vRandNoNulo(2,-4,4);
+  if(fIsZ(u[0])) return null;
+  const c = fr(riNZ(-4,4));
+  const k = fDiv(fMul(u[1],c), u[0]);                 /* det[u | v] = u₁k − u₂c = 0 */
+  const mal = [fNeg(k), fAdd(k,fr(1)), fMul(k,fr(2))];
+  return item('dep',
+    'Determine <span class="vec">k</span> para que el conjunto <span class="vec">{'+vStr(u)+', ('+fD(c)+', k)}</span> sea linealmente dependiente (l.d.).',
+    fD(k), mal.map(fD), ()=>fD(fAdd(k, fr(riNZ(-5,5)))),
+    'El conjunto es l.d. exactamente cuando det[u | v] = '+coefStr(u[0],'k')+' − '+prodStr(u[1],c)+' = 0, es decir, k = '+fD(k)+'.');
+});
+
+const qDependenciaDeterminante = G('qDependenciaDeterminante', function(){
+  const u = vRandNoNulo(2,-4,4), v = vRandNoNulo(2,-4,4);
+  const d = detFrac(u,v);
+  if(fIsZ(d)) return null;
+  const mal = [
+    'det[u | v] = '+fD(fNeg(d))+' ≠ 0: el conjunto es l.i.',
+    'det[u | v] = '+fD(d)+' ≠ 0: el conjunto es l.d.',
+    'det[u | v] = 0: el conjunto es l.d.'
+  ];
+  return item('dep',
+    'Para <span class="vec">u = '+vStr(u)+'</span> y <span class="vec">v = '+vStr(v)+'</span>, ¿cuánto vale <span class="vec">det[u | v]</span> y qué se concluye sobre <span class="vec">{u, v}</span>?',
+    'det[u | v] = '+fD(d)+' ≠ 0: el conjunto es l.i.', mal, null,
+    'det[u | v] = '+prodStr(u[0],v[1])+' − '+prodStr(u[1],v[0])+' = '+fD(d)+
+    '. Como el determinante no es cero, ningún vector es múltiplo del otro y el conjunto es l.i.',
+    {texto:true});
+});
+
+/* ============================================================
+   BANCO — rectas y planos
+   ============================================================ */
+
+/* --- Rectas --- */
+const opcRecta = (P,v,f)=>({str: f(P,v), key: claveRecta(P,v)});
+
+const qRectaDosPuntos = G('qRectaDosPuntos', function(){
+  const P = vRandInt(3,-4,4), Q = vRandInt(3,-4,4);
+  const v = vSub(Q,P);
+  if(vIsZero(v)) return null;
+  const cands = [
+    {P:P, v:vAdd(P,Q)}, {P:vAdd(P,Q), v:v}, {P:Q, v:P},
+    {P:P, v:[v[0], v[2], v[1]]}, {P:P, v:[fNeg(v[0]), v[1], v[2]]}
+  ].filter(c=>!vIsZero(c.v)).map(c=>opcRecta(c.P, c.v, recVecStr));
+  const extra = ()=>{ const A = vRandInt(3,-4,4), w = vRandNoNulo(3,-3,3); return opcRecta(A,w,recVecStr); };
+  return item('recta',
+    'Halle la ecuación vectorial de la recta <span class="vec">l</span> que pasa por <span class="vec">P = '+vStr(P)+'</span> y <span class="vec">Q = '+vStr(Q)+'</span>.',
+    opcRecta(P,v,recVecStr), barajar(cands), extra,
+    'Un vector director es v = Q − P = ('+Q.map((x,i)=>fD(x)+' − '+fParen(P[i])).join(', ')+') = '+vStr(v)+
+    '. Con el punto P, la ecuación vectorial es '+recVecStr(P,v)+', t ∈ ℝ.');
+});
+
+const qRectaParametricas = G('qRectaParametricas', function(){
+  const P = vRandInt(3,-4,4), v = vRandNoNulo(3,-4,4);
+  const cands = [
+    {P:v, v:P}, {P:P, v:[v[1], v[0], v[2]]},
+    {P:[fAdd(P[0],fr(1)), P[1], P[2]], v:v}, {P:P, v:[v[0], fNeg(v[1]), v[2]]}
+  ].filter(c=>!vIsZero(c.v)).map(c=>opcRecta(c.P, c.v, paramStr));
+  const extra = ()=>{ const A = vRandInt(3,-4,4), w = vRandNoNulo(3,-4,4); return opcRecta(A,w,paramStr); };
+  return item('recta',
+    '¿Cuáles son las ecuaciones paramétricas de la recta <span class="vec">l: '+recVecStr(P,v)+'</span>, <span class="vec">t ∈ ℝ</span>?',
+    opcRecta(P,v,paramStr), barajar(cands), extra,
+    'Igualando coordenada a coordenada en X = P + tv, con P = '+vStr(P)+' y v = '+vStr(v)+', se obtiene '+paramStr(P,v)+', con t ∈ ℝ.');
+});
+
+const qRectaSimetricas = G('qRectaSimetricas', function(){
+  const P = vRandInt(3,-4,4);
+  const v = [fr(riNZ(-4,4)), fr(riNZ(-4,4)), fr(riNZ(-4,4))];   /* componentes no nulas */
+  const cands = [
+    {P:P, v:[v[1], v[0], v[2]]},
+    {P:P.map(fNeg), v:v},
+    {P:v, v:P},
+    {P:P, v:[v[0], fNeg(v[1]), v[2]]}
+  ].filter(c=>c.v.every(x=>!fIsZ(x))).map(c=>opcRecta(c.P, c.v, simStr));
+  const extra = ()=>{
+    const A = vRandInt(3,-4,4), w = [fr(riNZ(-4,4)), fr(riNZ(-4,4)), fr(riNZ(-4,4))];
+    return opcRecta(A,w,simStr);
+  };
+  return item('recta',
+    '¿Cuáles son las ecuaciones simétricas de la recta que pasa por <span class="vec">P = '+vStr(P)+'</span> con vector director <span class="vec">v = '+vStr(v)+'</span>?',
+    opcRecta(P,v,simStr), barajar(cands), extra,
+    'Las ecuaciones paramétricas son '+paramStr(P,v)+'. Como ninguna componente de v es cero, se despeja t en cada una y se igualan las tres expresiones: '+simStr(P,v)+'.');
+});
+
+const qRectaVectorDirector = G('qRectaVectorDirector', function(){
+  const P = vRandInt(3,-4,4);
+  const v = [fr(riNZ(-5,5)), fr(riNZ(-5,5)), fr(riNZ(-5,5))];
+  const cand = (vIsZero(P) || vParallel(v,P)) ? [] : [vStr(P)];
+  const noParalelo = ()=>{ const w = vRandNoNulo(3,-5,5); return vParallel(v,w) ? null : vStr(w); };
+  return item('recta',
+    'La recta <span class="vec">l</span> tiene ecuaciones simétricas <span class="vec">'+simStr(P,v)+'</span>. ¿Cuál de los siguientes vectores es un vector director de <span class="vec">l</span>?',
+    vStr(v), cand, noParalelo,
+    'En las ecuaciones simétricas los denominadores son las componentes del vector director: v = '+vStr(v)+
+    '. El punto '+vStr(P)+' que aparece en los numeradores pertenece a la recta, pero no es un vector director.');
+});
+
+const qPuntoEnRecta = G('qPuntoEnRecta', function(){
+  const P = vRandInt(3,-4,4), v = vRandNoNulo(3,-3,3);
+  const t = pick([fr(-2), fr(-1), fr(2), fr(3), fr(1,2)]);
+  const X = vAdd(P, vScale(t,v));
+  const fuera = ()=>{ const Y = vRandInt(3,-8,8); return enRecta(Y,P,v) ? null : vStr(Y); };
+  return item('recta',
+    '¿Cuál de los siguientes puntos pertenece a la recta <span class="vec">l: '+recVecStr(P,v)+'</span>, <span class="vec">t ∈ ℝ</span>?',
+    vStr(X), [], fuera,
+    'Para t = '+fD(t)+' se obtiene X = P + '+coefStr(t,'v')+' = '+vStr(X)+
+    '. Para los demás puntos, los valores de t que exige cada coordenada no coinciden.');
+});
+
+const qRectaNormalR2 = G('qRectaNormalR2', function(){
+  const P = vRandInt(2,-4,4);
+  const v = vRandNoNulo(2,-4,4);
+  const N = reducir([fNeg(v[1]), v[0]]);
+  const c = vDot(P,N);
+  const ec = (M,e)=>({str: ecLinStr(M, ['x','y'], e), key: claveEc([M[0],M[1],e])});
+  const cands = [
+    {N:v, c:vDot(P,v)},                                  /* usar el director como normal */
+    {N:N, c:fAdd(c,fr(riNZ(1,3)))},
+    {N:[N[1], N[0]], c:c},
+    {N:N, c:fNeg(c)}
+  ].filter(x=>!vIsZero(x.N)).map(x=>ec(x.N, x.c));
+  const extra = ()=>ec(vRandNoNulo(2,-4,4), fr(ri(-8,8)));
+  return item('recta',
+    'Halle la ecuación normal en ℝ² de la recta <span class="vec">l: '+recVecStr(P,v)+'</span>, <span class="vec">t ∈ ℝ</span>.',
+    ec(N,c), barajar(cands), extra,
+    'Un vector normal es N = '+vStr(N)+', pues N · v = '+prodStr(N[0],v[0])+' + '+prodStr(N[1],v[1])+' = 0. '+
+    'Con c = P · N = '+prodStr(P[0],N[0])+' + '+prodStr(P[1],N[1])+' = '+fD(c)+', la ecuación normal es '+ecLinStr(N,['x','y'],c)+'.');
+});
+
+/* --- Planos --- */
+const ecPlano = (M,e)=>({str: ecLinStr(M, ['x','y','z'], e), key: claveEc([M[0],M[1],M[2],e])});
+
+const qPlanoPuntoNormal = G('qPlanoPuntoNormal', function(){
+  const P = vRandInt(3,-4,4), N = vRandNoNulo(3,-4,4);
+  const d = vDot(P,N);
+  const cands = [
+    {N:N, c:fNeg(d)}, {N:N, c:fAdd(d,fr(riNZ(1,4)))},
+    {N:[N[1], N[2], N[0]], c:d}, {N:P, c:d}
+  ].filter(x=>!vIsZero(x.N)).map(x=>ecPlano(x.N, x.c));
+  const extra = ()=>ecPlano(vRandNoNulo(3,-4,4), fr(ri(-10,10)));
+  return item('plano',
+    'Halle la ecuación normal del plano <span class="vec">α</span> que pasa por <span class="vec">P = '+vStr(P)+'</span> y tiene vector normal <span class="vec">N = '+vStr(N)+'</span>.',
+    ecPlano(N,d), barajar(cands), extra,
+    'La ecuación normal es X · N = P · N, con d = P · N = '+P.map((x,i)=>prodStr(x,N[i])).join(' + ')+' = '+fD(d)+
+    ', es decir, '+ecLinStr(N,['x','y','z'],d)+'.');
+});
+
+const qPlanoTresPuntos = G('qPlanoTresPuntos', function(){
+  const P = vRandInt(3,-3,3), Q = vRandInt(3,-3,3), R = vRandInt(3,-3,3);
+  const u = vSub(Q,P), w = vSub(R,P);
+  if(vIsZero(u) || vIsZero(w)) return null;
+  const Nc = vCross(u,w);
+  if(vIsZero(Nc)) return null;                            /* los tres puntos no deben ser colineales */
+  const N = reducir(Nc);
+  const d = vDot(P,N);
+  const cands = [
+    {N:N, c:fAdd(d,fr(riNZ(1,4)))},
+    {N:reducir(vCross(w,u)), c:d},
+    {N:u, c:vDot(P,u)},
+    {N:[N[1], N[0], N[2]], c:d}
+  ].filter(x=>!vIsZero(x.N)).map(x=>ecPlano(x.N, x.c));
+  const extra = ()=>ecPlano(vRandNoNulo(3,-5,5), fr(ri(-10,10)));
+  return item('plano',
+    'Halle la ecuación normal del plano que pasa por <span class="vec">P = '+vStr(P)+'</span>, <span class="vec">Q = '+vStr(Q)+'</span> y <span class="vec">R = '+vStr(R)+'</span>.',
+    ecPlano(N,d), barajar(cands), extra,
+    'Dos vectores directores son u = Q − P = '+vStr(u)+' y v = R − P = '+vStr(w)+'. Un vector normal es N = u × v = '+vStr(Nc)+
+    (vEq(Nc,N) ? '' : ', que puede simplificarse a '+vStr(N))+
+    '. Con d = P · N = '+fD(d)+', la ecuación normal es '+ecLinStr(N,['x','y','z'],d)+'.');
+});
+
+const qDistanciaPuntoPlano = G('qDistanciaPuntoPlano', function(){
+  const N = vRandNoNulo(3,-4,4);
+  const d = fr(ri(-8,8));
+  const Q = vRandInt(3,-5,5);
+  const s = fSub(vDot(Q,N), d);
+  if(fIsZ(s)) return null;                                /* el punto no debe estar en el plano */
+  const num = fAbs(s), m = vNorm2(N);
+  const correcta = radQ(num, m.n);
+  const cands = [
+    radQ(fAbs(vDot(Q,N)), m.n),                           /* olvidar restar d */
+    radQ(num, fAdd(m,fr(ri(1,6))).n),
+    radQ(fDiv(num, m), 1n),                               /* dividir entre ‖N‖² */
+    radQ(fAdd(num,fr(ri(1,4))), m.n)
+  ];
+  return item('plano',
+    'Calcule la distancia del punto <span class="vec">Q = '+vStr(Q)+'</span> al plano <span class="vec">α: '+ecLinStr(N,['x','y','z'],d)+'</span>.',
+    correcta, cands, ()=>radQ(fAdd(num, fr(ri(1,9))), m.n),
+    'd(Q, α) = |'+N.map((x,i)=>prodStr(x,Q[i])).join(' + ')+' − '+fParen(d)+'|/√('+N.map(cuadStr).join(' + ')+') = '+
+    '|'+fD(s)+'|/√'+fD(m)+' = '+correcta.str+' ≈ '+correcta.num.toFixed(3)+'.');
+});
+
+const qPosicionRectaPlano = G('qPosicionRectaPlano', function(){
+  const N = vRandNoNulo(3,-4,4);
+  const caso = ri(1,3);
+  let v, P, d;
+  if(caso===1){                                            /* N · v ≠ 0: corte en un punto */
+    v = vRandNoNulo(3,-3,3);
+    if(fIsZ(vDot(N,v)) || vParallel(N,v)) return null;      /* v ∦ N para que «perpendicular» sea falsa */
+    P = vRandInt(3,-4,4); d = fr(ri(-8,8));
+  }else{                                                   /* N · v = 0: recta paralela al plano */
+    const construcciones = [[N[1], fNeg(N[0]), fr(0)], [fr(0), N[2], fNeg(N[1])], [fNeg(N[2]), fr(0), N[0]]];
+    const buenas = construcciones.filter(w=>!vIsZero(w));
+    if(!buenas.length) return null;
+    v = pick(buenas);
+    P = vRandInt(3,-4,4);
+    d = (caso===2) ? vDot(P,N) : fAdd(vDot(P,N), fr(riNZ(1,4)));
+  }
+  const Nv = vDot(N,v), PN = vDot(P,N);
+  const correcta = caso===1 ? 'Se cortan en un único punto'
+                 : caso===2 ? 'La recta está contenida en el plano'
+                            : 'La recta es paralela al plano y no tiene puntos en común con él';
+  const todas = ['Se cortan en un único punto',
+                 'La recta está contenida en el plano',
+                 'La recta es paralela al plano y no tiene puntos en común con él',
+                 'La recta es perpendicular al plano'];
+  let exp;
+  if(caso===1){
+    const t = fDiv(fSub(d,PN), Nv);
+    exp = 'N = '+vStr(N)+' y v = '+vStr(v)+', de modo que N · v = '+sumaStr(N.map((x,i)=>fMul(x,v[i])))+' = '+fD(Nv)+' ≠ 0: '+
+          'la ecuación (N · v)t = d − P · N tiene la solución única t = '+fD(t)+', y la recta corta al plano en el punto '+
+          vStr(vAdd(P, vScale(t,v)))+'. Además v no es paralelo a N, de modo que la recta tampoco es perpendicular al plano.';
+  }else{
+    exp = 'N = '+vStr(N)+' y v = '+vStr(v)+', de modo que N · v = '+fD(Nv)+' = 0 y la recta es paralela al plano. '+
+          'Como P · N = '+fD(PN)+' y d = '+fD(d)+
+          (caso===2 ? ', se cumple P · N = d: todo punto de la recta satisface la ecuación y la recta está contenida en el plano.'
+                    : ', se tiene P · N ≠ d y ningún punto de la recta pertenece al plano.');
+  }
+  return item('plano',
+    'Determine la posición relativa de la recta <span class="vec">l: '+recVecStr(P,v)+'</span>, <span class="vec">t ∈ ℝ</span>, y el plano <span class="vec">α: '+ecLinStr(N,['x','y','z'],d)+'</span>.',
+    correcta, todas.filter(s=>s!==correcta), null, exp, {texto:true});
+});
+
+const qPlanoParalelo = G('qPlanoParalelo', function(){
+  const N = vRandNoNulo(3,-4,4);
+  const d = fr(ri(-8,8));
+  const Q = vRandInt(3,-5,5);
+  const dq = vDot(Q,N);
+  if(fEq(dq,d)) return null;                                /* Q no debe estar en α */
+  const cands = [
+    {N:N, c:d}, {N:N, c:fNeg(dq)}, {N:Q, c:dq}, {N:[N[2], N[0], N[1]], c:dq}
+  ].filter(x=>!vIsZero(x.N)).map(x=>ecPlano(x.N, x.c));
+  const extra = ()=>ecPlano(vRandNoNulo(3,-4,4), fr(ri(-10,10)));
+  return item('plano',
+    'Halle la ecuación normal del plano que pasa por <span class="vec">Q = '+vStr(Q)+'</span> y es paralelo al plano <span class="vec">α: '+ecLinStr(N,['x','y','z'],d)+'</span>.',
+    ecPlano(N,dq), barajar(cands), extra,
+    'Dos planos paralelos comparten el vector normal, de modo que el plano buscado tiene normal N = '+vStr(N)+
+    '. Solo cambia el término independiente: d′ = Q · N = '+Q.map((x,i)=>prodStr(x,N[i])).join(' + ')+' = '+fD(dq)+
+    ', y la ecuación es '+ecLinStr(N,['x','y','z'],dq)+'.');
+});
+
+const qPlanoPerpendicularRecta = G('qPlanoPerpendicularRecta', function(){
+  const P = vRandInt(3,-4,4), v = vRandNoNulo(3,-4,4);
+  const A = vRandInt(3,-4,4);
+  const d = vDot(A,v);
+  const cands = [
+    {N:v, c:vDot(P,v)}, {N:P, c:vDot(A,P)}, {N:v, c:fNeg(d)}, {N:[v[1], v[0], v[2]], c:d}
+  ].filter(x=>!vIsZero(x.N)).map(x=>ecPlano(x.N, x.c));
+  const extra = ()=>ecPlano(vRandNoNulo(3,-4,4), fr(ri(-10,10)));
+  return item('plano',
+    'Halle la ecuación normal del plano que pasa por <span class="vec">A = '+vStr(A)+'</span> y es perpendicular a la recta <span class="vec">l: '+recVecStr(P,v)+'</span>, <span class="vec">t ∈ ℝ</span>.',
+    ecPlano(v,d), barajar(cands), extra,
+    'Si el plano es perpendicular a l, el vector director de la recta es un vector normal del plano: N = v = '+vStr(v)+
+    '. Con d = A · N = '+A.map((x,i)=>prodStr(x,v[i])).join(' + ')+' = '+fD(d)+', la ecuación normal es '+ecLinStr(v,['x','y','z'],d)+'.');
+});
+
+/* ============================================================
+   SELECCIÓN DE PREGUNTAS
+   ============================================================ */
+const BANCO = [
+  qProductoPunto, qProductoPuntoFrac, qProductoPuntoCero, qCauchySchwarz,
+  qNorma, qVectorUnitario, qMultiploEscalar,
+  qAnguloRecto, qAnguloParalelos, qAnguloDefinicion,
+  qOrtogonalCual, qOrtogonalIncognita,
+  qProyeccion, qProyeccionFormula, qProyeccionOrtogonal,
+  qProductoCruz, qCruzPerpendicular, qCruzAntisimetria,
+  qAreaParalelogramo, qVolumen, qVolumenFormula,
+  qDependenciaCual, qDependenciaIncognita, qDependenciaDeterminante,
+  qRectaDosPuntos, qRectaParametricas, qRectaSimetricas, qRectaVectorDirector, qPuntoEnRecta, qRectaNormalR2,
+  qPlanoPuntoNormal, qPlanoTresPuntos, qDistanciaPuntoPlano, qPosicionRectaPlano, qPlanoParalelo, qPlanoPerpendicularRecta
+];
+const POR_TEMA = {};
+BANCO.forEach(g=>{ const t = TEMA_DE[g.genNombre]; (POR_TEMA[t] = POR_TEMA[t] || []).push(g); });
+
+/* Al menos una pregunta de cada tema; el resto se completa al azar sin repetir generador */
+function seleccionar(){
+  const usados = new Set(), elegidos = [];
+  Object.keys(TEMAS).forEach(t=>{
+    const g = pick(POR_TEMA[t]);
+    usados.add(g); elegidos.push(g);
+  });
+  const resto = barajar(BANCO.filter(g=>!usados.has(g)));
+  while(elegidos.length < TOTAL && resto.length) elegidos.push(resto.pop());
+  return barajar(elegidos).slice(0, TOTAL);
+}
+
+/* ============================================================
+   INTERFAZ
+   ============================================================ */
+let preguntas = [], actual = 0, aciertos = 0, fallos = 0, respondida = false, fallados = [];
+const $ = id=>document.getElementById(id);
+
+function iniciar(){
+  preguntas = seleccionar().map(g=>g());
+  actual = 0; aciertos = 0; fallos = 0; fallados = [];
+  $('qTotal').textContent = TOTAL;
+  $('introTotal').textContent = TOTAL;
+  $('intro').hidden = false;
+  mostrar();
+}
+
+function marcador(){
+  $('qNum').textContent = Math.min(actual+1, TOTAL);
+  $('scoreOk').textContent = aciertos;
+  $('scoreWrong').textContent = fallos;
+  const pct = Math.round((actual/TOTAL)*100);
+  $('progFill').style.width = pct+'%';
+  $('prog').setAttribute('aria-valuenow', pct);
+}
+
+function mostrar(){
+  if(actual >= TOTAL){ final(); return; }
+  const q = preguntas[actual];
+  respondida = false;
+  marcador();
+  $('fb').className = 'feedback';
+  $('fb').textContent = '';
+  $('btnRow').hidden = true;
+  const claves = 'ABCD';
+  let html = '<p class="q-counter">Pregunta '+(actual+1)+' de '+TOTAL+'</p>';
+  html += '<p><span class="q-topic">Tema: '+TEMAS[q.topic]+'</span></p>';
+  html += '<h2 class="q-text">'+q.text+'</h2>';
+  html += '<div class="options" role="group" aria-label="Opciones de respuesta">';
+  q.options.forEach((o,i)=>{
+    html += '<button type="button" class="opt-btn'+(q.texto?' texto':'')+'" data-i="'+i+'">'+
+            '<span class="opt-key">'+claves[i]+'</span>'+
+            '<span class="opt-txt">'+o+'</span></button>';
+  });
+  html += '</div>';
+  $('qBody').innerHTML = html;
+  $('qBody').querySelectorAll('.opt-btn').forEach(b=>{
+    b.addEventListener('click', ()=>responder(+b.dataset.i));
+    b.addEventListener('keydown', navegarOpciones);
+  });
+  $('qBody').focus();
+}
+
+/* Flechas para recorrer las opciones sin salir del grupo */
+function navegarOpciones(e){
+  const botones = Array.from($('qBody').querySelectorAll('.opt-btn'));
+  const i = botones.indexOf(e.currentTarget);
+  let j = null;
+  if(e.key==='ArrowDown'||e.key==='ArrowRight') j = (i+1)%botones.length;
+  else if(e.key==='ArrowUp'||e.key==='ArrowLeft') j = (i-1+botones.length)%botones.length;
+  else if(e.key==='Home') j = 0;
+  else if(e.key==='End') j = botones.length-1;
+  if(j!==null){ e.preventDefault(); botones[j].focus(); }
+}
+
+function responder(idx){
+  if(respondida) return;
+  respondida = true;
+  const q = preguntas[actual];
+  const bien = idx === q.correct;
+  if(bien) aciertos++; else { fallos++; if(fallados.indexOf(q.topic)<0) fallados.push(q.topic); }
+  $('qBody').querySelectorAll('.opt-btn').forEach((b,i)=>{
+    b.classList.add('disabled');
+    b.disabled = true;
+    if(i === q.correct) b.classList.add('correct');
+    if(i === idx && !bien) b.classList.add('wrong');
+  });
+  const fb = $('fb');
+  fb.className = 'feedback '+(bien ? 'correct' : 'wrong');
+  fb.innerHTML = '<strong>'+(bien ? 'Respuesta correcta.' : 'Respuesta incorrecta; la opción correcta es la '+'ABCD'[q.correct]+'.')+'</strong>'+
+                 '<span class="exp">'+q.explanation+'</span>';
+  $('scoreOk').textContent = aciertos;
+  $('scoreWrong').textContent = fallos;
+  $('btnRow').hidden = false;
+  $('btnNext').textContent = (actual+1 < TOTAL) ? 'Siguiente pregunta' : 'Ver resultado';
+  $('btnNext').focus();
+}
+
+function siguiente(){ actual++; mostrar(); }
+
+function final(){
+  const pct = Math.round((aciertos/TOTAL)*100);
+  marcador();
+  $('progFill').style.width = '100%';
+  $('prog').setAttribute('aria-valuenow', 100);
+  $('intro').hidden = true;
+  $('fb').className = 'feedback';
+  $('fb').textContent = '';
+  $('btnRow').hidden = true;
+  const msg = pct>=90 ? 'Los temas del capítulo quedaron bien resueltos.'
+            : pct>=70 ? 'El desempeño es bueno; conviene afinar los temas fallados.'
+            : pct>=50 ? 'Conviene repasar los temas fallados antes de un nuevo intento.'
+                      : 'Conviene volver sobre las definiciones y los procedimientos del capítulo antes de repetir el cuestionario.';
+  const repaso = fallados.length
+    ? '<div class="repaso"><strong>Temas por repasar</strong><ul>'+fallados.map(t=>'<li>'+TEMAS[t]+'</li>').join('')+'</ul></div>'
+    : '<div class="repaso"><strong>Temas por repasar:</strong> ninguno; todas las respuestas fueron correctas.</div>';
+  $('qBody').innerHTML =
+    '<div class="final-box"><p style="font-size:0.85rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.08em;">Resultado final</p>'+
+    '<p class="final-score">'+aciertos+' / '+TOTAL+'</p>'+
+    '<p class="final-det">Aciertos: '+aciertos+' · Fallos: '+fallos+' · '+pct+' %</p>'+
+    '<p class="final-msg">'+msg+'</p>'+repaso+
+    '<button type="button" class="btn btn-accent" id="btnOtra">Intentar de nuevo</button></div>';
+  $('btnOtra').addEventListener('click', iniciar);
+  $('qBody').focus();
+}
+
+$('btnNext').addEventListener('click', siguiente);
+
+/* Teclado general: A–D o 1–4 responden; una vez respondida, Intro avanza */
+document.addEventListener('keydown', e=>{
+  if(e.target.tagName==='BUTTON' && (e.key===' '||e.key==='Enter')) return;   /* el botón con foco actúa por sí solo */
+  if(!respondida){
+    const n = preguntas[actual] ? preguntas[actual].options.length : 0;
+    let i = 'abcd'.indexOf(e.key.toLowerCase());
+    if(i<0 && e.key>='1' && e.key<='4') i = +e.key - 1;
+    if(i>=0 && i<n){ e.preventDefault(); responder(i); }
+  }else if(e.key==='Enter' && !$('btnRow').hidden){
+    e.preventDefault(); siguiente();
+  }
+});
+
+/* Punto de entrada para las pruebas automatizadas: permite fijar un generador
+   de azar reproducible y recorrer el banco completo. */
+window.Material47 = { fijarAzar(f){ _azar = f; }, generadores: BANCO, temas: TEMAS, temaDe: TEMA_DE, TOTAL, seleccionar, iniciar };
+
+iniciar();
+</script>
+</body>
+</html>

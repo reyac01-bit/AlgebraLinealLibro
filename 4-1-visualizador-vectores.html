@@ -3,1276 +3,799 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Visualizador de Vectores en R² y R³ — Álgebra Lineal</title>
-
-<!-- MathJax for formula rendering -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js" crossorigin="anonymous"></script>
-
-<!-- Three.js for 3D -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
+<title>Material 4.1 — Visualizador de Vectores en ℝ² y ℝ³ | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
   /* ============================================================
-     DESIGN SYSTEM — Álgebra Lineal con Abordaje Tecnológico
-     Paleta basada en el libro LaTeX:
-       --brick:      BrickRed   (capítulos)
-       --navy:       NavyBlue   (secciones)
-       --forest:     ForestGreen(subsecciones)
-       --gmitblue:   RGB(90,138,168) (cabeceras)
-       --bg:         fondo general
-       --surface:    fondo de tarjetas
+     DESIGN SYSTEM — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+     Sin CDN, sin Google Fonts, sin recursos externos: funciona con doble clic.
      ============================================================ */
-  :root {
-    --brick: #B22222;
-    --brick-light: #D4443E;
-    --navy: #000080;
-    --navy-light: #1a1aad;
-    --forest: #228B22;
-    --forest-light: #2eb82e;
-    --gmitblue: #5A8AA8;
-    --gmitblue-light: #7BA9C4;
-    --gmitblue-pale: rgba(90,138,168,0.12);
+  :root{--brick:#B22222;--brick-light:#D4443E;--navy:#000080;--navy-light:#1a1aad;--forest:#1B701B;--forest-light:#228B22;--gmitblue:#5A8AA8;--gmitblue-light:#7BA9C4;--gmitblue-pale:rgba(90,138,168,0.12);
+    --bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;
+    --highlight:#FF8C00;--highlight-edge:#8F5000;
+    --shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.10);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);
+    --font-display:Georgia,'Times New Roman','Liberation Serif',serif;
+    --font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;
+    --font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+  /* ---------- CABECERA ---------- */
+  .material-header{background:linear-gradient(135deg,var(--navy) 0%,#3F6E8C 100%);color:#fff;padding:1.1rem 1.5rem;position:relative;overflow:hidden;}
+  .material-header-inner{max-width:1340px;margin:0 auto;display:flex;align-items:center;gap:1rem;}
+  .material-icon{width:46px;height:46px;background:rgba(255,255,255,0.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);}
+  .material-header h1{font-family:var(--font-display);font-size:clamp(1rem,2.3vw,1.45rem);font-weight:700;line-height:1.25;}
+  .material-subtitle{font-size:0.8rem;margin-top:0.15rem;}
+  .material-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.65rem;font-weight:700;padding:0.2em 0.6em;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:0.5rem;vertical-align:middle;}
+  /* ---------- ESTRUCTURA Y PANELES ---------- */
+  .material-container{max-width:1340px;margin:0 auto;padding:1.2rem 1rem 2rem;display:grid;grid-template-columns:330px 1fr;gap:1.2rem;align-items:start;}
+  @media(max-width:900px){.material-container{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1rem;}
+  .panel-head{padding:0.75rem 1rem;font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.5rem;background:var(--surface-alt);}
+  .panel-body{padding:0.9rem 1rem;}
+  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.7rem 0.9rem;font-size:0.82rem;line-height:1.6;color:var(--text-secondary);margin-bottom:0.8rem;}
+  .context-box strong{color:var(--navy);}
+  .frac-hint{font-size:0.7rem;color:var(--text-muted);margin:0.4rem 0;padding:0.3rem 0.5rem;background:var(--surface-alt);border-radius:4px;border:1px dashed var(--border);line-height:1.5;}
+  .frac-hint code,.mono{font-family:var(--font-mono);}
+  /* ---------- CONTROLES ---------- */
+  .control-label{display:block;font-size:0.76rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;}
+  .vec-row{display:flex;align-items:center;gap:0.4rem;margin-bottom:0.45rem;flex-wrap:wrap;}
+  .vec-name{font-family:var(--font-mono);font-weight:700;min-width:1.4rem;}
+  .vec-row input{width:62px;padding:0.3rem 0.35rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;background:#fff;}
+  .vec-row input.invalid{border-color:var(--brick);box-shadow:0 0 0 3px rgba(178,34,34,0.12);background:rgba(178,34,34,0.04);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.5rem 0.9rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.82rem;font-weight:600;cursor:pointer;transition:var(--transition);}
+  .btn-primary{background:var(--forest);color:#fff;}.btn-primary:hover{background:var(--forest-light);}
+  .btn-secondary{background:var(--gmitblue-pale);color:var(--navy);border:1px solid rgba(90,138,168,0.35);}.btn-secondary:hover{background:rgba(90,138,168,0.22);}
+  .btn-accent{background:var(--brick);color:#fff;}.btn-accent:hover{background:var(--brick-light);}
+  .btn-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;}
+  .preset-btn{padding:0.3rem 0.6rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:0.75rem;cursor:pointer;color:var(--text);}
+  .preset-btn:hover,.preset-btn.active{border-color:var(--navy);background:var(--navy);color:#fff;}
+  .toggle{display:flex;background:var(--gmitblue-pale);border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);margin-bottom:0.8rem;}
+  .toggle button{flex:1;padding:0.5rem 0;border:none;background:transparent;font-family:var(--font-body);font-size:0.85rem;font-weight:600;color:var(--text-secondary);cursor:pointer;}
+  .toggle button.active{background:var(--navy);color:#fff;}
+  .check-row{display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;margin-top:0.5rem;cursor:pointer;}
+  .check-row input{accent-color:var(--navy);width:16px;height:16px;}
+  /* ---------- LIENZO ---------- */
+  .canvas-wrap{position:relative;width:100%;aspect-ratio:4/3;max-height:560px;background:#fff;border-radius:var(--radius);overflow:hidden;}
+  .canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;}
+  .canvas-help{font-size:0.7rem;color:var(--text-muted);padding:0.35rem 0.8rem;border-top:1px solid var(--border);background:var(--surface-alt);}
+  /* ---------- RESULTADOS ---------- */
+  .result-block{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;margin-bottom:0.6rem;font-size:0.85rem;line-height:1.7;}
+  .result-block .rb-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.2rem;}
+  .result-block .val{font-family:var(--font-mono);color:var(--navy);font-weight:600;}
+  .msg-ok{color:var(--forest);font-weight:600;}.msg-warn{color:var(--highlight-edge);font-weight:600;}.msg-err{color:var(--brick);font-weight:600;}
+  .msg-box{padding:0.5rem 0.8rem;border-radius:var(--radius-sm);font-size:0.82rem;margin-top:0.5rem;}
+  .msg-box.err{background:rgba(178,34,34,0.08);border:1px solid rgba(178,34,34,0.3);color:var(--brick);}
+  .msg-box.info{background:var(--gmitblue-pale);border:1px solid rgba(90,138,168,0.3);color:var(--navy);}
+  .steps{font-family:var(--font-mono);font-size:0.8rem;line-height:1.8;white-space:pre-wrap;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  /* ---------- PIE ---------- */
+  .material-footer{max-width:1340px;margin:0 auto;padding:1rem 1rem 2rem;text-align:center;font-size:0.75rem;color:var(--text-muted);line-height:1.6;}
+  @media(max-width:600px){.material-header{padding:0.9rem 1rem;}.material-container{padding:0.9rem 0.7rem;gap:0.9rem;}.panel-body{padding:0.75rem;}.vec-row input{width:54px;}}
 
-    --bg: #F4F1EC;
-    --surface: #FFFFFF;
-    --surface-alt: #F9F7F4;
-    --text: #1E1E1E;
-    --text-secondary: #555;
-    --text-muted: #888;
-    --border: #D6D0C6;
-    --shadow: 0 2px 16px rgba(0,0,0,0.07);
-    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
-    --radius: 10px;
-    --radius-sm: 6px;
-    --transition: 0.25s cubic-bezier(.4,0,.2,1);
-
-    --font-display: 'Playfair Display', Georgia, serif;
-    --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  }
-
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: var(--font-body);
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* ---------- HEADER ---------- */
-  .lab-header {
-    background: linear-gradient(135deg, var(--navy) 0%, var(--gmitblue) 100%);
-    color: #fff;
-    padding: 1.5rem 2rem;
-    position: relative;
-    overflow: hidden;
-  }
-  .lab-header::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 15% 50%, rgba(255,255,255,0.08) 0%, transparent 50%),
-      radial-gradient(circle at 85% 30%, rgba(255,255,255,0.06) 0%, transparent 40%);
-    pointer-events: none;
-  }
-  .lab-header-inner {
-    max-width: 1340px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 1.2rem;
-    position: relative;
-    z-index: 1;
-  }
-  .lab-icon {
-    width: 52px; height: 52px;
-    background: rgba(255,255,255,0.15);
-    border-radius: var(--radius);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.5rem;
-    flex-shrink: 0;
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255,255,255,0.15);
-  }
-  .lab-header h1 {
-    font-family: var(--font-display);
-    font-size: clamp(1.1rem, 2.5vw, 1.55rem);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-  }
-  .lab-header .lab-subtitle {
-    font-size: 0.82rem;
-    opacity: 0.8;
-    font-weight: 400;
-    margin-top: 0.15rem;
-  }
-  .lab-badge {
-    display: inline-block;
-    background: var(--brick);
-    color: #fff;
-    font-size: 0.68rem;
-    font-weight: 700;
-    padding: 0.2em 0.65em;
-    border-radius: 4px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-right: 0.5rem;
-    vertical-align: middle;
-  }
-
-  /* ---------- MAIN LAYOUT ---------- */
-  .lab-container {
-    max-width: 1340px;
-    margin: 0 auto;
-    padding: 1.5rem 1.2rem 3rem;
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 1.5rem;
-    align-items: start;
-  }
-  @media (max-width: 900px) {
-    .lab-container { grid-template-columns: 1fr; }
-  }
-
-  /* ---------- PANELS ---------- */
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-  }
-  .panel-head {
-    padding: 0.85rem 1.1rem;
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--navy);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--surface-alt);
-  }
-  .panel-body {
-    padding: 1rem 1.1rem;
-  }
-
-  /* ---------- FORM CONTROLS ---------- */
-  .control-group {
-    margin-bottom: 1rem;
-  }
-  .control-group:last-child { margin-bottom: 0; }
-  .control-label {
-    display: block;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.35rem;
-  }
-
-  /* Toggle 2D/3D */
-  .dim-toggle {
-    display: flex;
-    background: var(--gmitblue-pale);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    border: 1px solid var(--border);
-  }
-  .dim-toggle button {
-    flex: 1;
-    padding: 0.55rem 0;
-    border: none;
-    background: transparent;
-    font-family: var(--font-body);
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: var(--transition);
-    position: relative;
-  }
-  .dim-toggle button.active {
-    background: var(--navy);
-    color: #fff;
-    box-shadow: 0 2px 8px rgba(0,0,128,0.25);
-  }
-  .dim-toggle button:hover:not(.active) {
-    background: rgba(90,138,168,0.15);
-  }
-
-  /* Vector list */
-  .vec-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .vec-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.55rem 0.7rem;
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    transition: var(--transition);
-    animation: slideIn 0.3s ease;
-  }
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .vec-item:hover {
-    border-color: var(--gmitblue);
-    box-shadow: 0 2px 8px rgba(90,138,168,0.12);
-  }
-  .vec-color-dot {
-    width: 14px; height: 14px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    border: 2px solid rgba(0,0,0,0.1);
-  }
-  .vec-item-name {
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 500;
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .vec-item input[type="number"] {
-    width: 52px;
-    padding: 0.25rem 0.35rem;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    text-align: center;
-    transition: var(--transition);
-    background: #fff;
-  }
-  .vec-item input[type="number"]:focus {
-    outline: none;
-    border-color: var(--gmitblue);
-    box-shadow: 0 0 0 3px rgba(90,138,168,0.15);
-  }
-  .vec-item input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
-
-  .btn-remove {
-    width: 26px; height: 26px;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-    border-radius: 4px;
-    font-size: 1.05rem;
-    display: flex; align-items: center; justify-content: center;
-    transition: var(--transition);
-    flex-shrink: 0;
-  }
-  .btn-remove:hover {
-    background: rgba(178,34,34,0.1);
-    color: var(--brick);
-  }
-
-  /* Buttons */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    padding: 0.55rem 1rem;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-family: var(--font-body);
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: var(--transition);
-    white-space: nowrap;
-  }
-  .btn-primary {
-    background: var(--forest);
-    color: #fff;
-  }
-  .btn-primary:hover { background: var(--forest-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(34,139,34,0.3); }
-  .btn-secondary {
-    background: var(--gmitblue-pale);
-    color: var(--gmitblue);
-    border: 1px solid rgba(90,138,168,0.3);
-  }
-  .btn-secondary:hover { background: rgba(90,138,168,0.2); }
-  .btn-accent {
-    background: var(--brick);
-    color: #fff;
-  }
-  .btn-accent:hover { background: var(--brick-light); }
-
-  .btn-row {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  /* Operation selector */
-  .op-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.4rem;
-  }
-  .op-btn {
-    padding: 0.5rem 0.4rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    cursor: pointer;
-    transition: var(--transition);
-    text-align: center;
-    color: var(--text);
-  }
-  .op-btn:hover { border-color: var(--gmitblue); background: var(--gmitblue-pale); }
-  .op-btn.active { border-color: var(--navy); background: var(--navy); color: #fff; }
-
-  /* Info bar */
-  .info-bar {
-    padding: 0.7rem 1rem;
-    background: var(--surface-alt);
-    border-top: 1px solid var(--border);
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-    line-height: 1.7;
-    font-family: var(--font-mono);
-  }
-  .info-bar .info-line { display: flex; justify-content: space-between; align-items: center; }
-  .info-bar .info-val { color: var(--navy); font-weight: 600; }
-
-  /* Canvas area */
-  .canvas-wrap {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 4/3;
-    background: #fff;
-    border-radius: var(--radius);
-    overflow: hidden;
-    cursor: crosshair;
-  }
-  .canvas-wrap canvas, .canvas-wrap > div {
-    position: absolute;
-    inset: 0;
-    width: 100% !important;
-    height: 100% !important;
-  }
-
-  /* Tooltip */
-  .vec-tooltip {
-    position: absolute;
-    pointer-events: none;
-    background: rgba(30,30,30,0.92);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    padding: 0.4rem 0.65rem;
-    border-radius: 5px;
-    backdrop-filter: blur(6px);
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity 0.15s;
-    z-index: 10;
-  }
-  .vec-tooltip.visible { opacity: 1; }
-
-  /* Scalar slider */
-  .scalar-control {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-  }
-  .scalar-control input[type="range"] {
-    flex: 1;
-    accent-color: var(--navy);
-    height: 5px;
-  }
-  .scalar-val {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--navy);
-    min-width: 2.5rem;
-    text-align: right;
-  }
-
-  /* Footer */
-  .lab-footer {
-    max-width: 1340px;
-    margin: 0 auto;
-    padding: 1rem 1.2rem 2rem;
-    text-align: center;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-  }
-  .lab-footer a {
-    color: var(--gmitblue);
-    text-decoration: none;
-  }
-
-  /* Context box */
-  .context-box {
-    background: linear-gradient(135deg, var(--gmitblue-pale), rgba(90,138,168,0.04));
-    border-left: 3px solid var(--gmitblue);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    padding: 0.85rem 1rem;
-    font-size: 0.82rem;
-    line-height: 1.65;
-    color: var(--text-secondary);
-    margin-bottom: 1rem;
-  }
-  .context-box strong { color: var(--navy); }
-
-  /* Checkbox */
-  .check-row {
-    display: flex; align-items: center; gap: 0.5rem;
-    font-size: 0.82rem; margin-top: 0.6rem;
-    cursor: pointer; user-select: none;
-  }
-  .check-row input[type="checkbox"] { accent-color: var(--navy); width: 16px; height: 16px; }
-
-  /* Responsive */
-  @media (max-width: 600px) {
-    .lab-header { padding: 1rem; }
-    .lab-container { padding: 1rem 0.7rem; gap: 1rem; }
-    .panel-body { padding: 0.8rem; }
-    .vec-item input[type="number"] { width: 44px; }
-    .op-grid { grid-template-columns: 1fr; }
-  }
+  /* ---------- CSS propio del material 4.1 ---------- */
+  .vec-list{list-style:none;}
+  .vec-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+  .vec-row .btn-remove{margin-left:auto;width:26px;height:26px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--brick);font-size:0.8rem;line-height:1;cursor:pointer;}
+  .vec-row .btn-remove:hover{background:rgba(178,34,34,0.08);}
+  .op-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;}
+  @media(max-width:420px){.op-grid{grid-template-columns:1fr;}}
+  .op-btn{padding:0.45rem 0.5rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font-family:var(--font-body);font-size:0.82rem;font-weight:600;color:var(--text-secondary);cursor:pointer;}
+  .op-btn.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .scalar-row{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.35rem;}
+  .scalar-row input[type=range]{flex:1;min-width:130px;accent-color:var(--navy);}
+  .scalar-row input[type=text]{width:70px;padding:0.3rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;}
+  .scalar-row input[type=text].invalid{border-color:var(--brick);box-shadow:0 0 0 3px rgba(178,34,34,0.12);background:rgba(178,34,34,0.04);}
+  .info-line{display:flex;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;font-size:0.82rem;padding:0.22rem 0;border-bottom:1px dotted var(--border);}
+  .info-line:last-child{border-bottom:none;}
+  .info-line .val{font-family:var(--font-mono);color:var(--navy);font-weight:600;}
+  .info-line .nm{font-family:var(--font-mono);font-weight:700;}
+  .coord-read{margin-left:auto;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);}
+  .canvas-panel{display:flex;flex-direction:column;}
 </style>
 </head>
 <body>
-
-<!-- ============ HEADER ============ -->
-<header class="lab-header">
-  <div class="lab-header-inner">
-    <div class="lab-icon">📐</div>
+<header class="material-header">
+  <div class="material-header-inner">
+    <div class="material-icon" aria-hidden="true">📐</div>
     <div>
-      <h1>
-        <span class="lab-badge">Cap 4</span>
-        Visualizador de Vectores en \(\mathbb{R}^2\) y \(\mathbb{R}^3\)
-      </h1>
-      <div class="lab-subtitle">Laboratorio Interactivo · Geometría Vectorial</div>
+      <h1><span class="material-badge">Cap 4</span>Visualizador de Vectores en ℝ² y ℝ³</h1>
+      <div class="material-subtitle">Material interactivo 4.1 · Geometría vectorial</div>
     </div>
   </div>
 </header>
 
-<!-- ============ MAIN ============ -->
-<div class="lab-container">
-  <!-- ---- LEFT PANEL ---- -->
+<main class="material-container">
   <aside>
 
-    <!-- Dimension toggle -->
-    <div class="panel" style="margin-bottom: 1rem;">
-      <div class="panel-body" style="padding: 0.7rem 1rem;">
-        <div class="control-label">Dimensión del espacio</div>
-        <div class="dim-toggle">
-          <button id="btn2D" class="active" onclick="setDimension(2)">ℝ² — Plano</button>
-          <button id="btn3D" onclick="setDimension(3)">ℝ³ — Espacio</button>
+    <!-- Dimensión -->
+    <div class="panel">
+      <div class="panel-body">
+        <span class="control-label" id="dimLabel">Dimensión del espacio</span>
+        <div class="toggle" role="group" aria-labelledby="dimLabel">
+          <button id="btn2D" class="active" type="button">ℝ² — Plano</button>
+          <button id="btn3D" type="button">ℝ³ — Espacio</button>
         </div>
       </div>
     </div>
 
-    <!-- Vectors panel -->
-    <div class="panel" style="margin-bottom: 1rem;">
-      <div class="panel-head">🔢 Vectores</div>
+    <!-- Vectores -->
+    <div class="panel">
+      <div class="panel-head"><span aria-hidden="true">🔢</span> Vectores</div>
       <div class="panel-body">
         <div class="context-box">
-          Agrega vectores y modifica sus componentes. En modo <strong>ℝ²</strong> puedes
-          arrastrar las puntas directamente sobre el gráfico.
+          Agregue vectores y modifique sus componentes. En el modo <strong>ℝ²</strong> puede
+          arrastrar las puntas sobre el gráfico; el valor obtenido se ajusta a múltiplos de 1/2.
         </div>
+        <div class="frac-hint">Admite enteros, decimales (<code>0.5</code> o <code>0,5</code>) y fracciones (<code>-3/4</code>). Todos los cálculos son exactos.</div>
         <ul class="vec-list" id="vecList"></ul>
-        <div class="btn-row" style="margin-top: 0.8rem;">
-          <button class="btn btn-primary" onclick="addVector()">＋ Agregar vector</button>
-          <button class="btn btn-secondary" onclick="clearAll()">Limpiar</button>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" id="btnAdd">Agregar vector</button>
+          <button class="btn btn-secondary" type="button" id="btnClear">Limpiar</button>
         </div>
+        <div class="msg-box err" id="inputMsg" role="alert" aria-live="assertive" style="display:none;"></div>
       </div>
     </div>
 
-    <!-- Operations panel -->
-    <div class="panel" style="margin-bottom: 1rem;">
-      <div class="panel-head">⚙️ Operaciones</div>
+    <!-- Operaciones -->
+    <div class="panel">
+      <div class="panel-head"><span aria-hidden="true">⚙️</span> Operaciones</div>
       <div class="panel-body">
-        <div class="control-label">Mostrar resultado de</div>
-        <div class="op-grid" id="opGrid">
-          <button class="op-btn" data-op="none" onclick="setOp('none')">Ninguna</button>
-          <button class="op-btn" data-op="sum" onclick="setOp('sum')">u + v</button>
-          <button class="op-btn" data-op="sub" onclick="setOp('sub')">u − v</button>
-          <button class="op-btn" data-op="scalar" onclick="setOp('scalar')">k · u</button>
+        <span class="control-label" id="opLabel">Resultado que se muestra</span>
+        <p class="frac-hint" style="margin-top:0;">Las operaciones se efectúan con los dos primeros vectores de la lista.</p>
+        <div class="op-grid" id="opGrid" role="group" aria-labelledby="opLabel">
+          <button class="op-btn active" type="button" data-op="none">Ninguna</button>
+          <button class="op-btn" type="button" data-op="sum">u + v</button>
+          <button class="op-btn" type="button" data-op="sub">u − v</button>
+          <button class="op-btn" type="button" data-op="scalar">k · u</button>
         </div>
         <div id="scalarWrap" style="display:none;">
-          <div class="control-label" style="margin-top: 0.8rem;">Escalar k</div>
-          <div class="scalar-control">
-            <input type="range" id="scalarSlider" min="-3" max="3" step="0.1" value="2" oninput="updateScalar()">
-            <span class="scalar-val" id="scalarVal">2.0</span>
+          <label class="control-label" for="kText" style="margin-top:0.8rem;">Escalar k</label>
+          <div class="scalar-row">
+            <input type="range" id="kSlider" min="-3" max="3" step="0.5" value="2" aria-label="Escalar k, deslizador de −3 a 3 con paso 1/2">
+            <input type="text" id="kText" value="2" inputmode="text" aria-label="Escalar k, valor exacto">
           </div>
         </div>
-        <label class="check-row" id="parallelogramWrap" style="display:none;">
-          <input type="checkbox" id="chkParallelogram" onchange="render()"> Mostrar paralelogramo (regla del paralelogramo)
+        <label class="check-row" id="parWrap" style="display:none;">
+          <input type="checkbox" id="chkPar"> Mostrar el paralelogramo determinado por u y v
         </label>
         <label class="check-row">
-          <input type="checkbox" id="chkUnitVec" onchange="render()"> Mostrar vectores unitarios
-        </label>
-        <label class="check-row">
-          <input type="checkbox" id="chkNormLabel" checked onchange="render()"> Mostrar norma en el gráfico
+          <input type="checkbox" id="chkNorm" checked> Mostrar la norma sobre el gráfico
         </label>
       </div>
     </div>
 
-    <!-- Info panel -->
+    <!-- Información -->
     <div class="panel">
-      <div class="panel-head">📊 Información</div>
-      <div class="info-bar" id="infoBar">
-        <em style="color:var(--text-muted); font-family:var(--font-body); font-style:italic;">
-          Agrega al menos un vector para ver sus propiedades.
-        </em>
-      </div>
+      <div class="panel-head"><span aria-hidden="true">📊</span> Información</div>
+      <div class="panel-body" id="infoBar" aria-live="polite"></div>
     </div>
-
   </aside>
 
-  <!-- ---- CANVAS AREA ---- -->
-  <div class="panel" style="display: flex; flex-direction: column;">
-    <div class="panel-head">
-      📈 Visualización
-      <span style="margin-left:auto; font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);" id="coordDisplay"></span>
-    </div>
+  <!-- Visualización -->
+  <div class="panel canvas-panel">
+    <div class="panel-head"><span aria-hidden="true">📈</span> Visualización <span class="coord-read" id="coordRead"></span></div>
     <div class="canvas-wrap" id="canvasWrap">
-      <canvas id="canvas2D"></canvas>
-      <div id="container3D" style="display:none;"></div>
-      <div class="vec-tooltip" id="tooltip"></div>
+      <canvas id="canvas2D" tabindex="0" role="img" aria-label="Plano cartesiano con los vectores representados desde el origen."></canvas>
+      <canvas id="canvas3D" tabindex="0" role="img" aria-label="Espacio tridimensional con los vectores representados desde el origen." style="display:none;"></canvas>
     </div>
+    <p class="canvas-help" id="canvasHelp"></p>
   </div>
-</div>
+</main>
 
-<!-- ============ FOOTER ============ -->
-<footer class="lab-footer">
-  Álgebra Lineal con Abordaje Tecnológico · Laboratorio 4.1 · Visualizador de Vectores<br>
-  <span style="opacity:0.7;">Actividad interactiva complementaria al Capítulo 4: Geometría Vectorial</span>
+<footer class="material-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 4.1 · Visualizador de Vectores en ℝ² y ℝ³<br>
+  Capítulo 4 · Geometría vectorial
 </footer>
-
-<!-- ============================================================
-     JAVASCRIPT — Engine
-     ============================================================ -->
 <script>
-// ---- STATE ----
-const COLORS = [
-  '#B22222', // brick red
-  '#000080', // navy
-  '#228B22', // forest
-  '#D4A017', // gold
-  '#8B008B', // purple
-  '#008080', // teal
-  '#FF6347', // tomato
-  '#4682B4', // steel blue
-];
-const RESULT_COLOR = '#FF8C00';
-const NAMES = 'uvwabcpqrstxyz';
-let vectors = [];
-let dim = 2;
-let currentOp = 'none';
-let scalarK = 2;
-let dragging = null;
-let hoveredIdx = -1;
+/* ============================================================
+   BLOQUE COMPARTIDO — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+   Capítulo 4 · Geometría vectorial
+   Se pega íntegro dentro del <script> de cada material (sin dependencias).
+   Secciones:
+     1. Aritmética racional exacta (BigInt)      fr, fAdd, fSub, fMul, fDiv, fNeg, fAbs, fIsZ, fSgn, fEq, fCmp, fStr, fD, fParen, fNum, parseFrac
+     2. Radicales exactos                          sqrtExact, sqrtStr, fracSqrtStr
+     3. Vectores de fracciones                     vAdd, vSub, vScale, vDot, vNorm2, vCross, vIsZero, vEq, vParallel, vStr
+     4. Validación de entradas                     validateInput, readVecInputs
+     5. Motor de lienzo 3D (proyección ortográfica) Canvas3D
+   ============================================================ */
 
-// 2D state
-let canvas, ctx;
-let gridScale = 55; // px per unit
-let originX, originY;
-let canvasW, canvasH;
-
-// 3D state
-let scene3, camera3, renderer3;
-let arrowObjects3 = [];
-let mouse3 = { x: 0, y: 0 };
-let isDragging3 = false, prevMouse3 = { x: 0, y: 0 };
-let camTheta = Math.PI / 4, camPhi = Math.PI / 6, camR = 12;
-
-// ---- INIT ----
-window.addEventListener('DOMContentLoaded', () => {
-  canvas = document.getElementById('canvas2D');
-  ctx = canvas.getContext('2d');
-  initCanvasEvents();
-  resizeCanvas();
-  addVector();
-  addVector();
-  setOp('none');
-  render();
-});
-window.addEventListener('resize', () => { if (canvas) { resizeCanvas(); render(); } });
-
-function resizeCanvas() {
-  const wrap = document.getElementById('canvasWrap');
-  const rect = wrap.getBoundingClientRect();
-  canvasW = rect.width;
-  canvasH = rect.height;
-  canvas.width = canvasW * devicePixelRatio;
-  canvas.height = canvasH * devicePixelRatio;
-  canvas.style.width = canvasW + 'px';
-  canvas.style.height = canvasH + 'px';
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  originX = canvasW / 2;
-  originY = canvasH / 2;
-
-  if (dim === 3 && renderer3) {
-    renderer3.setSize(canvasW, canvasH);
-    camera3.aspect = canvasW / canvasH;
-    camera3.updateProjectionMatrix();
-  }
-}
-
-// ---- DIMENSION SWITCHING ----
-function setDimension(d) {
-  dim = d;
-  document.getElementById('btn2D').classList.toggle('active', d === 2);
-  document.getElementById('btn3D').classList.toggle('active', d === 3);
-  canvas.style.display = d === 2 ? 'block' : 'none';
-  document.getElementById('container3D').style.display = d === 3 ? 'block' : 'none';
-  // Adjust vectors
-  vectors.forEach(v => {
-    if (d === 3 && v.z === undefined) v.z = 0;
-  });
-  rebuildVecList();
-  if (d === 3) init3D();
-  render();
-}
-
-// ---- VECTOR MANAGEMENT ----
-function addVector() {
-  const idx = vectors.length;
-  if (idx >= 8) return;
-  const presets2D = [[3,2],[-2,3],[1,-2],[-1,-3],[4,1],[-3,-1],[2,4],[-1,2]];
-  const presets3D = [[3,2,1],[-2,3,1],[1,-2,2],[-1,-3,1]];
-  const pres = dim === 3 ? (presets3D[idx] || [1+idx, 1, 1]) : (presets2D[idx] || [1+idx, 1]);
-  const v = { x: pres[0], y: pres[1], color: COLORS[idx % COLORS.length], name: NAMES[idx] || `v${idx}` };
-  if (dim === 3) v.z = pres[2] !== undefined ? pres[2] : 0;
-  vectors.push(v);
-  rebuildVecList();
-  render();
-}
-
-function removeVector(i) {
-  vectors.splice(i, 1);
-  // Rename
-  vectors.forEach((v, j) => { v.color = COLORS[j % COLORS.length]; v.name = NAMES[j] || `v${j}`; });
-  rebuildVecList();
-  render();
-}
-
-function clearAll() {
-  vectors = [];
-  rebuildVecList();
-  render();
-}
-
-function rebuildVecList() {
-  const ul = document.getElementById('vecList');
-  ul.innerHTML = '';
-  vectors.forEach((v, i) => {
-    const li = document.createElement('li');
-    li.className = 'vec-item';
-    let html = `<span class="vec-color-dot" style="background:${v.color}"></span>`;
-    html += `<span class="vec-item-name" style="color:${v.color}">${v.name}</span>`;
-    html += `<input type="number" value="${v.x}" step="0.5" aria-label="x" onchange="updComp(${i},'x',this.value)" onfocus="this.select()">`;
-    html += `<input type="number" value="${v.y}" step="0.5" aria-label="y" onchange="updComp(${i},'y',this.value)" onfocus="this.select()">`;
-    if (dim === 3) html += `<input type="number" value="${v.z||0}" step="0.5" aria-label="z" onchange="updComp(${i},'z',this.value)" onfocus="this.select()">`;
-    html += `<button class="btn-remove" onclick="removeVector(${i})" title="Eliminar">✕</button>`;
-    li.innerHTML = html;
-    ul.appendChild(li);
-  });
-}
-
-function updComp(i, comp, val) {
-  vectors[i][comp] = parseFloat(val) || 0;
-  render();
-}
-
-// ---- OPERATIONS ----
-function setOp(op) {
-  currentOp = op;
-  document.querySelectorAll('.op-btn').forEach(b => b.classList.toggle('active', b.dataset.op === op));
-  document.getElementById('scalarWrap').style.display = op === 'scalar' ? 'block' : 'none';
-  const showPar = (op === 'sum' || op === 'sub');
-  document.getElementById('parallelogramWrap').style.display = showPar ? 'flex' : 'none';
-  render();
-}
-
-function updateScalar() {
-  scalarK = parseFloat(document.getElementById('scalarSlider').value);
-  document.getElementById('scalarVal').textContent = scalarK.toFixed(1);
-  render();
-}
-
-function getResultVector() {
-  if (vectors.length < 1) return null;
-  const u = vectors[0];
-  const v = vectors.length > 1 ? vectors[1] : null;
-  if (currentOp === 'sum' && v) return { x: u.x + v.x, y: u.y + v.y, z: (u.z||0) + (v.z||0) };
-  if (currentOp === 'sub' && v) return { x: u.x - v.x, y: u.y - v.y, z: (u.z||0) - (v.z||0) };
-  if (currentOp === 'scalar') return { x: scalarK * u.x, y: scalarK * u.y, z: scalarK * (u.z||0) };
+/* ---------- 1. Aritmética racional exacta ---------- */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(d===0n)throw new Error('denominador cero');if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fDiv(a,b){if(b.n===0n)throw new Error('división por cero');return fMul(a,{n:b.d,d:b.n});}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fSgn(a){return a.n>0n?1:(a.n<0n?-1:0);}
+function fEq(a,b){return a.n===b.n&&a.d===b.d;}
+function fCmp(a,b){const l=a.n*b.d,r=b.n*a.d;return l<r?-1:(l>r?1:0);}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Con signo menos tipográfico; entre paréntesis cuando es negativo, para que 8·(−3) no se lea 8·−3 */
+function fD(f){return fStr(f).replace('-','−');}
+function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
+function fNum(f){return Number(f.n)/Number(f.d);}
+/* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+/* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
+function parseFrac(s){
+  s=(s==null?'':s).toString().trim().replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
   return null;
 }
 
-// ---- INFO ----
-function updateInfo() {
-  const bar = document.getElementById('infoBar');
-  if (vectors.length === 0) {
-    bar.innerHTML = '<em style="color:var(--text-muted); font-family:var(--font-body); font-style:italic;">Agrega al menos un vector para ver sus propiedades.</em>';
+/* ---------- 2. Radicales exactos ---------- */
+/* Raíz cuadrada entera exacta (BigInt) y descomposición n = a²·b con b libre de cuadrados */
+function bsqrt(n){if(n<0n)throw new Error('raíz de negativo');if(n<2n)return n;/* Newton en BigInt: sin pasar por Number, válido para enteros enormes */let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const y=(x+n/x)>>1n;if(y>=x)break;x=y;}while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x;}
+function sqrtExact(n){ /* n BigInt ≥ 0 → {a,b} con √n = a√b */
+  n=BigInt(n);let a=1n,b=n;
+  /* primero, ¿es cuadrado perfecto? (exacto y rápido para cualquier tamaño) */
+  const r0=bsqrt(b);if(r0*r0===b)return{a:r0,b:1n};
+  /* división de prueba acotada: b queda libre de cuadrados salvo factores primos > 10^5;
+     el resultado a√b sigue siendo exacto, solo puede quedar sin simplificar del todo */
+  for(let p=2n;p*p<=b&&p<=100000n;p++){while(b%(p*p)===0n){b/=p*p;a*=p;}}
+  const r1=bsqrt(b);if(r1*r1===b){a*=r1;b=1n;}
+  return{a,b};
+}
+/* Cadena exacta de √f para f fracción ≥ 0: p. ej. √(8/9) → "2√2/3"; devuelve también si es racional */
+function fracSqrtStr(f){
+  if(f.n<0n)throw new Error('raíz de negativo');
+  if(f.n===0n)return{str:'0',exact:true,rational:true};
+  /* √(n/d) = √(n·d)/d */
+  const nd=f.n*f.d;const {a,b}=sqrtExact(nd);
+  const num=fr(a,f.d); /* a/d */
+  if(b===1n)return{str:fD(num),exact:true,rational:true};
+  /* forma a√b/d */
+  const coef=(num.n===1n)?'':(''+num.n);
+  const str=coef+'√'+b+(num.d===1n?'':'/'+num.d);
+  return{str,exact:true,rational:false};
+}
+/* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+
+/* ---------- 3. Vectores de fracciones ---------- */
+function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
+function vSub(u,v){return u.map((x,i)=>fSub(x,v[i]));}
+function vScale(k,u){return u.map(x=>fMul(k,x));}
+function vDot(u,v){return u.reduce((s,x,i)=>fAdd(s,fMul(x,v[i])),fr(0));}
+function vNorm2(u){return vDot(u,u);}
+function vNormNum(u){return Math.sqrt(fNum(vNorm2(u)));}
+function vCross(u,v){return[fSub(fMul(u[1],v[2]),fMul(u[2],v[1])),fSub(fMul(u[2],v[0]),fMul(u[0],v[2])),fSub(fMul(u[0],v[1]),fMul(u[1],v[0]))];}
+function vIsZero(u){return u.every(fIsZ);}
+function vEq(u,v){return u.every((x,i)=>fEq(x,v[i]));}
+/* Paralelos según el capítulo: u = t v o v = t u. Con el vector cero siempre es cierto. */
+function vParallel(u,v){
+  if(vIsZero(u)||vIsZero(v))return true;
+  if(u.length===3){return vIsZero(vCross(u,v));}
+  if(u.length===2){return fIsZ(fSub(fMul(u[0],v[1]),fMul(u[1],v[0])));}
+  /* general: todos los menores 2x2 nulos */
+  for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++)if(!fIsZ(fSub(fMul(u[i],v[j]),fMul(u[j],v[i]))))return false;
+  return true;
+}
+function vStr(u){return'('+u.map(fD).join(', ')+')';}
+function vNum(u){return u.map(fNum);}
+/* Ángulo en grados (solo si ambos no nulos); devuelve null en otro caso */
+function vAngleDeg(u,v){if(vIsZero(u)||vIsZero(v))return null;const d=vDot(u,v);if(fIsZ(d))return 90;if(vParallel(u,v))return fSgn(d)>0?0:180;const c=Math.max(-1,Math.min(1,fNum(d)/(vNormNum(u)*vNormNum(v))));return Math.acos(c)*180/Math.PI;}
+
+/* ---------- 4. Validación de entradas ---------- */
+/* Marca el campo como inválido si el texto no es un número admitido (vacío y "-" se consideran «en edición») */
+function validateInput(el){const v=parseFrac(el.value);const t=el.value.trim();el.classList.toggle('invalid',v===null&&t!==''&&t!=='-');return v;}
+/* Lee n campos por id; devuelve {vec, ok, faltan:[ids]} — no se calcula nada si ok es false */
+function readVecInputs(ids){const vec=[],faltan=[];ids.forEach(id=>{const el=document.getElementById(id);const v=parseFrac(el.value);if(v===null){faltan.push(id);el.classList.add('invalid');}else{el.classList.remove('invalid');vec.push(v);}});return{vec,ok:faltan.length===0,faltan};}
+
+/* ---------- 5. Motor de lienzo 3D (proyección ortográfica, sin librerías) ---------- */
+/* Uso:
+     const c3 = new Canvas3D(canvasEl, {range: 6});
+     c3.onDraw = (g) => { g.axes(); g.grid(); g.arrow([0,0,0],[3,2,1],'#B22222','u'); g.point([1,2,3],'#000080','P'); g.plane(Q,u,w,'rgba(...)'); g.polyline(pts, color, dash); };
+     c3.draw();  // el arrastre con ratón/teclado (flechas) rota; rueda o +/- hace zoom; el propio motor vuelve a llamar onDraw.
+   Convención: z hacia arriba en pantalla; la cámara gira alrededor del origen (ángulos theta azimutal, phi de elevación).
+*/
+class Canvas3D{
+  constructor(canvas,opts){
+    this.cv=canvas;this.ctx=canvas.getContext('2d');
+    opts=opts||{};
+    this.theta=(opts.theta!==undefined)?opts.theta:-0.6;  /* azimut (rad) */
+    this.phi=(opts.phi!==undefined)?opts.phi:0.45;        /* elevación (rad) */
+    this.range=opts.range||6;                             /* semiancho visible en unidades */
+    this.axisLen=opts.axisLen||this.range;
+    this.gridStep=opts.gridStep||1;
+    this.onDraw=null;
+    this.font=opts.font||"'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";
+    this._drag=null;
+    const el=canvas;
+    el.style.touchAction='none';
+    el.addEventListener('pointerdown',e=>{this._drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',e=>{if(!this._drag)return;const dx=e.clientX-this._drag.x,dy=e.clientY-this._drag.y;this.theta-=dx*0.008;this.phi=Math.max(-1.5,Math.min(1.5,this.phi+dy*0.008));this._drag={x:e.clientX,y:e.clientY};this.draw();});
+    el.addEventListener('pointerup',()=>{this._drag=null;});
+    el.addEventListener('pointercancel',()=>{this._drag=null;});
+    el.addEventListener('wheel',e=>{e.preventDefault();this.range=Math.max(1,Math.min(60,this.range*(e.deltaY>0?1.1:0.9)));this.draw();},{passive:false});
+    /* teclado: flechas rotan, + y − acercan/alejan, 0 reinicia */
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+    if(!el.hasAttribute('role'))el.setAttribute('role','img');
+    el.addEventListener('keydown',e=>{
+      const k=e.key;let h=true;
+      if(k==='ArrowLeft')this.theta+=0.1;else if(k==='ArrowRight')this.theta-=0.1;
+      else if(k==='ArrowUp')this.phi=Math.min(1.5,this.phi+0.1);else if(k==='ArrowDown')this.phi=Math.max(-1.5,this.phi-0.1);
+      else if(k==='+'||k==='=')this.range=Math.max(1,this.range*0.9);else if(k==='-'||k==='_')this.range=Math.min(60,this.range*1.1);
+      else if(k==='0'){this.theta=-0.6;this.phi=0.45;}
+      else h=false;
+      if(h){e.preventDefault();this.draw();}
+    });
+    this._ro=null;
+    if(typeof ResizeObserver!=='undefined'){this._ro=new ResizeObserver(()=>this.draw());this._ro.observe(el);}
+  }
+  /* proyección: rotación por theta alrededor de z, luego elevación phi; ortográfica */
+  proj(p){
+    const [x,y,z]=p;const ct=Math.cos(this.theta),st=Math.sin(this.theta),cp=Math.cos(this.phi),sp=Math.sin(this.phi);
+    const x1=x*ct-y*st, y1=x*st+y*ct;           /* giro alrededor de z */
+    const X=x1;                                   /* horizontal de pantalla */
+    const Y=z*cp - y1*sp;                         /* vertical de pantalla (z arriba) */
+    const depth=y1*cp + z*sp;                     /* hacia el observador (mayor = más cerca) */
+    return{X,Y,depth};
+  }
+  toScreen(p){const q=this.proj(p);const W=this.W,H=this.H;const s=Math.min(W,H)/(2*this.range);return[W/2+q.X*s,H/2-q.Y*s,q.depth];}
+  _prep(){
+    const cv=this.cv;const rect=cv.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+    const W=Math.max(50,Math.round(rect.width)),H=Math.max(50,Math.round(rect.height));
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+    this.W=W;this.H=H;this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx.clearRect(0,0,W,H);
+  }
+  draw(){this._prep();if(this.onDraw)this.onDraw(this);}
+  /* --- primitivas --- */
+  line(p,q,color,width,dash){const c=this.ctx;const [x1,y1]=this.toScreen(p),[x2,y2]=this.toScreen(q);c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+  polyline(pts,color,width,dash,close){const c=this.ctx;c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});if(close)c.closePath();c.stroke();c.restore();}
+  polygon(pts,fill,stroke){const c=this.ctx;c.save();c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}c.restore();}
+  text(p,label,color,dx,dy,font){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color||'#1E1E1E';c.font=font||('bold 13px '+this.font);c.textAlign='center';c.textBaseline='middle';c.fillText(label,x+(dx||0),y+(dy||0));c.restore();}
+  point(p,color,label,r){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color;c.beginPath();c.arc(x,y,r||4.5,0,2*Math.PI);c.fill();c.restore();if(label)this.text(p,label,color,12,-10);}
+  arrow(from,to,color,label,width,dash){
+    const c=this.ctx;const [x1,y1]=this.toScreen(from),[x2,y2]=this.toScreen(to);
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<0.5){this.point(from,color,label,3);return;}
+    const ang=Math.atan2(dy,dx),head=Math.min(12,len*0.35);
+    c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=width||2.5;c.lineCap='round';if(dash)c.setLineDash(dash);
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-head*Math.cos(ang),y2-head*Math.sin(ang));c.stroke();
+    c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.4),y2-head*Math.sin(ang-0.4));c.lineTo(x2-head*Math.cos(ang+0.4),y2-head*Math.sin(ang+0.4));c.closePath();c.fill();c.restore();
+    if(label)this.text(to,label,color,14*Math.cos(ang-0.6)+0,14*Math.sin(ang-0.6)-4);
+  }
+  axes(len){len=len||this.axisLen||this.range;const col='#8a8a8a';
+    this.line([-len,0,0],[len,0,0],col,1);this.line([0,-len,0],[0,len,0],col,1);this.line([0,0,-len],[0,0,len],col,1);
+    this.arrow([0,0,0],[len,0,0],col,'',1.2);this.arrow([0,0,0],[0,len,0],col,'',1.2);this.arrow([0,0,0],[0,0,len],col,'',1.2);
+    const f='italic 13px '+this.font;this.text([len,0,0],'x','#555',10,8,f);this.text([0,len,0],'y','#555',10,8,f);this.text([0,0,len],'z','#555',10,-8,f);
+    /* marcas unitarias */
+    /* marcas cada «paso» unidades, nunca más de ~12 por semieje (evita miles de primitivas con rangos grandes) */
+    const st=this.niceStep(len);const c=this.ctx;c.save();c.fillStyle='#9a9a9a';for(let i=-Math.floor(len/st)*st;i<=len;i+=st){if(i===0)continue;[[i,0,0],[0,i,0],[0,0,i]].forEach(p=>{const[x,y]=this.toScreen(p);c.beginPath();c.arc(x,y,1.5,0,2*Math.PI);c.fill();});}c.restore();
+  }
+  /* paso «bonito» (1, 2, 5, 10, …) tal que haya como máximo unas 12 divisiones por semieje */
+  niceStep(len){if(!(len>12))return 1;const raw=len/12,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,5,10]){if(m*p>=raw)return m*p;}return 10*p;}
+  grid(n,step){n=n||Math.floor(this.axisLen||this.range);step=step||this.niceStep(n);const col='rgba(0,0,0,0.07)';const m=Math.floor(n/step)*step;for(let i=-m;i<=m+1e-9;i+=step){this.line([i,-m,0],[i,m,0],col,1);this.line([-m,i,0],[m,i,0],col,1);}}
+  /* paralelogramo determinado por u y v desde el origen o desde base */
+  parallelogram(u,v,fill,stroke,base){base=base||[0,0,0];const a=base,b=[base[0]+u[0],base[1]+u[1],base[2]+u[2]],d=[base[0]+v[0],base[1]+v[1],base[2]+v[2]],c=[b[0]+v[0],b[1]+v[1],b[2]+v[2]];this.polygon([a,b,c,d],fill,stroke);}
+  /* paralelepípedo u, v, w: seis caras ordenadas por profundidad */
+  parallelepiped(u,v,w,fill,stroke){
+    const P=(a,b,c)=>[a*u[0]+b*v[0]+c*w[0],a*u[1]+b*v[1]+c*w[1],a*u[2]+b*v[2]+c*w[2]];
+    const faces=[[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]];
+    faces.map(f=>({f,d:f.reduce((s,p)=>s+this.proj(p).depth,0)/4})).sort((a,b)=>a.d-b.d).forEach(o=>this.polygon(o.f,fill,stroke));
+  }
+  /* trozo de plano X = Q + s u + r w, con s, r en [-k, k] */
+  plane(Q,u,w,fill,stroke,k){k=k||2;const P=(s,r)=>[Q[0]+s*u[0]+r*w[0],Q[1]+s*u[1]+r*w[1],Q[2]+s*u[2]+r*w[2]];this.polygon([P(-k,-k),P(k,-k),P(k,k),P(-k,k)],fill,stroke);}
+  /* recta X = P + t v, t en [-k, k] */
+  lineParam(P,v,color,width,k){k=k||6;const A=[P[0]-k*v[0],P[1]-k*v[1],P[2]-k*v[2]],B=[P[0]+k*v[0],P[1]+k*v[1],P[2]+k*v[2]];this.line(A,B,color,width||2);}
+}
+
+/* ============================================================
+   CÓDIGO PROPIO DEL MATERIAL 4.1
+   Componentes, norma, suma, resta y múltiplo escalar, en ℝ² y ℝ³.
+   Todas las componentes se guardan como fracciones exactas.
+   ============================================================ */
+
+const COLORS=['#B22222','#000080','#228B22','#8B6508','#8B008B','#006D6D','#A0522D','#33517A'];
+const NAMES=['u','v','w','a','b','c','p','q'];
+const RESULT_COLOR='#B36200';           /* naranja oscuro: contraste suficiente sobre blanco */
+const MAXV=8;
+/* Componentes iniciales de cada vector que se agrega (fijas, no aleatorias) */
+const PRESETS=[[3,2,1],[-2,3,1],[1,-2,2],[-1,-3,1],[4,1,-1],[-3,-1,2],[2,4,-2],[-1,2,3]];
+
+let vectores=[];        /* {c:[fx,fy,fz], color, name} */
+let dim=2;
+let op='none';
+let kEsc=fr(2);
+let arrastrando=null;   /* índice del vector cuya punta se arrastra */
+let seleccionado=0;     /* vector que gobiernan las flechas del teclado en ℝ² */
+let hover=-1;
+let cv2,ctx2,W=600,H=450,ox=300,oy=225,escala=55;
+let c3=null;            /* motor 3D, creado al entrar por primera vez en ℝ³ */
+
+/* ---------- construcción del estado ---------- */
+function nuevoVector(){
+  if(vectores.length>=MAXV)return;
+  const i=vectores.length,p=PRESETS[i];
+  vectores.push({c:[fr(p[0]),fr(p[1]),fr(p[2])],color:COLORS[i],name:NAMES[i]});
+  reconstruirLista();dibujar();
+}
+function quitarVector(i){
+  vectores.splice(i,1);
+  vectores.forEach((v,j)=>{v.color=COLORS[j];v.name=NAMES[j];});
+  if(seleccionado>=vectores.length)seleccionado=Math.max(0,vectores.length-1);
+  reconstruirLista();dibujar();
+}
+function limpiar(){vectores=[];seleccionado=0;reconstruirLista();dibujar();}
+
+/* Vector activo en la dimensión actual */
+function comp(v){return dim===3?v.c.slice(0,3):v.c.slice(0,2);}
+
+/* ---------- lista editable ---------- */
+function reconstruirLista(){
+  const ul=document.getElementById('vecList');
+  ul.innerHTML='';
+  vectores.forEach((v,i)=>{
+    const li=document.createElement('li');
+    li.className='vec-row';
+    const dot=document.createElement('span');dot.className='vec-dot';dot.style.background=v.color;dot.setAttribute('aria-hidden','true');
+    const nm=document.createElement('span');nm.className='vec-name';nm.style.color=v.color;nm.textContent=v.name;
+    li.appendChild(dot);li.appendChild(nm);
+    const nc=dim===3?3:2;
+    for(let j=0;j<nc;j++){
+      const inp=document.createElement('input');
+      inp.type='text';inp.value=fD(v.c[j]);inp.setAttribute('inputmode','text');
+      inp.setAttribute('aria-label','Componente '+'xyz'[j]+' del vector '+v.name);
+      inp.addEventListener('input',()=>{validateInput(inp);aplicarCampo(i,j,inp);});
+      inp.addEventListener('focus',()=>{seleccionado=i;inp.select();});
+      li.appendChild(inp);
+    }
+    const bt=document.createElement('button');
+    bt.className='btn-remove';bt.type='button';bt.textContent='✕';
+    bt.setAttribute('aria-label','Eliminar el vector '+v.name);
+    bt.addEventListener('click',()=>quitarVector(i));
+    li.appendChild(bt);
+    ul.appendChild(li);
+  });
+}
+/* Solo se acepta el valor si el texto es un número admitido; si no, se conserva el anterior */
+function aplicarCampo(i,j,inp){
+  const f=parseFrac(inp.value);
+  if(f!==null)vectores[i].c[j]=f;
+  dibujar();
+}
+/* ¿hay algún campo con contenido no admitido? */
+function camposInvalidos(){
+  return Array.from(document.querySelectorAll('#vecList input, #kText')).filter(el=>{
+    const t=el.value.trim();return parseFrac(el.value)===null&&t!=='';
+  });
+}
+
+/* ---------- operaciones ---------- */
+function resultado(){
+  if(vectores.length<1)return null;
+  const u=comp(vectores[0]);
+  const v=vectores.length>1?comp(vectores[1]):null;
+  if(op==='sum'&&v)return{vec:vAdd(u,v),lab:vectores[0].name+' + '+vectores[1].name};
+  if(op==='sub'&&v)return{vec:vSub(u,v),lab:vectores[0].name+' − '+vectores[1].name};
+  if(op==='scalar')return{vec:vScale(kEsc,u),lab:fParen(kEsc)+' · '+vectores[0].name};
+  return null;
+}
+function fijarOp(o){
+  op=o;
+  document.querySelectorAll('.op-btn').forEach(b=>b.classList.toggle('active',b.dataset.op===o));
+  document.getElementById('scalarWrap').style.display=(o==='scalar')?'block':'none';
+  document.getElementById('parWrap').style.display=(o==='sum'||o==='sub')?'flex':'none';
+  dibujar();
+}
+
+/* ---------- panel de información ---------- */
+function actualizarInfo(){
+  const bar=document.getElementById('infoBar');
+  const msg=document.getElementById('inputMsg');
+  const malos=camposInvalidos();
+  if(malos.length>0){
+    msg.style.display='block';
+    msg.textContent='Hay '+(malos.length===1?'un campo con un valor no admitido':'campos con valores no admitidos')+'. Escriba un entero, un decimal (0.5) o una fracción (−3/4); mientras tanto no se calcula.';
+  }else{
+    msg.style.display='none';
+  }
+  if(vectores.length===0){
+    bar.innerHTML='<p style="color:var(--text-muted);font-style:italic;font-size:0.85rem;">Agregue al menos un vector para ver sus componentes y su norma.</p>';
     return;
   }
-  let html = '';
-  vectors.forEach(v => {
-    const norm = dim === 3 ? Math.sqrt(v.x**2 + v.y**2 + (v.z||0)**2) : Math.sqrt(v.x**2 + v.y**2);
-    const comps = dim === 3 ? `(${v.x}, ${v.y}, ${v.z||0})` : `(${v.x}, ${v.y})`;
-    let unitStr = '';
-    if (norm > 0.001) {
-      if (dim === 3) {
-        unitStr = `(${(v.x/norm).toFixed(2)}, ${(v.y/norm).toFixed(2)}, ${((v.z||0)/norm).toFixed(2)})`;
-      } else {
-        unitStr = `(${(v.x/norm).toFixed(2)}, ${(v.y/norm).toFixed(2)})`;
+  let html='';
+  vectores.forEach(v=>{
+    const c=comp(v);
+    html+='<div class="info-line"><span><span class="nm" style="color:'+v.color+'">'+v.name+'</span> = <span class="val">'+vStr(c)+'</span></span>'+
+          '<span class="val">‖'+v.name+'‖ = '+normStr(vNorm2(c))+'</span></div>';
+  });
+  const r=(malos.length===0)?resultado():null;
+  if(r){
+    html+='<div class="info-line" style="margin-top:0.35rem;border-top:1px dashed var(--border);padding-top:0.35rem;">'+
+          '<span><span class="nm" style="color:'+RESULT_COLOR+'">'+r.lab+'</span> = <span class="val">'+vStr(r.vec)+'</span></span>'+
+          '<span class="val">‖'+r.lab+'‖ = '+normStr(vNorm2(r.vec))+'</span></div>';
+    if(vIsZero(r.vec))html+='<div class="info-line"><span class="msg-warn">El resultado es el vector cero; no se representa ninguna flecha.</span></div>';
+  }else if(malos.length===0&&op!=='none'&&op!=='scalar'&&vectores.length<2){
+    html+='<div class="info-line"><span class="msg-warn">Agregue un segundo vector para efectuar esta operación.</span></div>';
+  }
+  bar.innerHTML=html;
+  actualizarEtiquetaLienzo();
+}
+function actualizarEtiquetaLienzo(){
+  const txt=vectores.length===0?'Sin vectores representados.':
+    'Vectores representados desde el origen: '+vectores.map(v=>v.name+' = '+vStr(comp(v))).join('; ')+'.';
+  document.getElementById(dim===2?'canvas2D':'canvas3D').setAttribute('aria-label',
+    (dim===2?'Plano cartesiano. ':'Espacio tridimensional. ')+txt);
+}
+
+/* ============================================================
+   LIENZO ℝ²
+   ============================================================ */
+function redimensionar2D(){
+  const rect=document.getElementById('canvasWrap').getBoundingClientRect();
+  W=Math.max(50,rect.width);H=Math.max(50,rect.height);
+  const dpr=window.devicePixelRatio||1;
+  cv2.width=Math.round(W*dpr);cv2.height=Math.round(H*dpr);
+  ctx2.setTransform(dpr,0,0,dpr,0,0);
+  ox=W/2;oy=H/2;
+}
+function aPantalla(x,y){return[ox+x*escala,oy-y*escala];}
+function aMundo(sx,sy){return[(sx-ox)/escala,(oy-sy)/escala];}
+
+function dibujar2D(){
+  redimensionar2D();
+  ctx2.clearRect(0,0,W,H);
+  /* escala adaptativa: todos los vectores y el resultado deben caber */
+  const r=resultado();
+  let maxR=1;
+  vectores.forEach(v=>{const n=vNum(comp(v));maxR=Math.max(maxR,Math.abs(n[0]),Math.abs(n[1]));});
+  if(r){const n=vNum(r.vec);maxR=Math.max(maxR,Math.abs(n[0]),Math.abs(n[1]));}
+  if(op==='sub'&&vectores.length>1){const n=vNum(comp(vectores[1]));maxR=Math.max(maxR,Math.abs(n[0]),Math.abs(n[1]));}
+  escala=Math.max(6,Math.min(120,Math.min(W,H)/(2*maxR+3)));
+
+  rejilla2D();ejes2D();
+  const parVisible=document.getElementById('chkPar').checked&&(op==='sum'||op==='sub')&&vectores.length>=2;
+  if(parVisible)paralelogramo2D();
+  vectores.forEach((v,i)=>{const n=vNum(comp(v));flecha2D(0,0,n[0],n[1],v.color,2.5,v.name,i===hover||i===seleccionado);});
+  if(document.getElementById('chkNorm').checked)rotulosNorma2D();
+  if(r&&!vIsZero(r.vec)){const n=vNum(r.vec);flecha2D(0,0,n[0],n[1],RESULT_COLOR,2.5,r.lab,false,[6,4]);}
+}
+function rejilla2D(){
+  const mu=Math.ceil(W/escala/2)+1,mv=Math.ceil(H/escala/2)+1;
+  ctx2.save();ctx2.strokeStyle='rgba(0,0,0,0.07)';ctx2.lineWidth=1;
+  for(let i=-mu;i<=mu;i++){const x=ox+i*escala;ctx2.beginPath();ctx2.moveTo(x,0);ctx2.lineTo(x,H);ctx2.stroke();}
+  for(let j=-mv;j<=mv;j++){const y=oy+j*escala;ctx2.beginPath();ctx2.moveTo(0,y);ctx2.lineTo(W,y);ctx2.stroke();}
+  ctx2.restore();
+}
+function ejes2D(){
+  ctx2.save();
+  ctx2.strokeStyle='rgba(0,0,0,0.35)';ctx2.lineWidth=1.5;
+  ctx2.beginPath();ctx2.moveTo(0,oy);ctx2.lineTo(W,oy);ctx2.stroke();
+  ctx2.beginPath();ctx2.moveTo(ox,0);ctx2.lineTo(ox,H);ctx2.stroke();
+  ctx2.fillStyle='#6B6B6B';ctx2.font='500 11px '+getComputedStyle(document.body).getPropertyValue('--font-mono');
+  /* rótulos numéricos, saltando marcas cuando la escala es pequeña */
+  const paso=Math.max(1,Math.ceil(26/escala));
+  ctx2.textAlign='center';
+  const mu=Math.ceil(W/escala/2);
+  for(let i=-mu;i<=mu;i++){if(i===0||i%paso!==0)continue;ctx2.fillText(String(i),ox+i*escala,oy+15);}
+  ctx2.textAlign='right';
+  const mv=Math.ceil(H/escala/2);
+  for(let j=-mv;j<=mv;j++){if(j===0||j%paso!==0)continue;ctx2.fillText(String(j),ox-8,oy-j*escala+4);}
+  ctx2.fillText('0',ox-8,oy+15);
+  ctx2.fillStyle='#555';ctx2.font='italic 13px '+getComputedStyle(document.body).getPropertyValue('--font-body');
+  ctx2.textAlign='left';ctx2.fillText('x',W-16,oy-8);
+  ctx2.textAlign='center';ctx2.fillText('y',ox+12,16);
+  ctx2.restore();
+}
+function flecha2D(fx,fy,tx,ty,color,ancho,rot,resaltado,dash){
+  const [sx,sy]=aPantalla(fx,fy),[ex,ey]=aPantalla(tx,ty);
+  const dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy);
+  if(len<1)return;
+  const ang=Math.atan2(dy,dx),cab=Math.min(14,len*0.3);
+  ctx2.save();
+  ctx2.strokeStyle=color;ctx2.fillStyle=color;ctx2.lineWidth=resaltado?ancho+1.2:ancho;ctx2.lineCap='round';
+  if(dash)ctx2.setLineDash(dash);
+  ctx2.beginPath();ctx2.moveTo(sx,sy);ctx2.lineTo(ex-cab*Math.cos(ang),ey-cab*Math.sin(ang));ctx2.stroke();
+  ctx2.setLineDash([]);
+  ctx2.beginPath();ctx2.moveTo(ex,ey);
+  ctx2.lineTo(ex-cab*Math.cos(ang-0.35),ey-cab*Math.sin(ang-0.35));
+  ctx2.lineTo(ex-cab*Math.cos(ang+0.35),ey-cab*Math.sin(ang+0.35));
+  ctx2.closePath();ctx2.fill();
+  ctx2.beginPath();ctx2.arc(ex,ey,resaltado?5:4,0,2*Math.PI);ctx2.fill();
+  if(rot){
+    ctx2.font='700 14px '+getComputedStyle(document.body).getPropertyValue('--font-body');
+    ctx2.textAlign='center';ctx2.textBaseline='middle';
+    ctx2.fillText(rot,ex+16*Math.cos(ang-0.5),ey+16*Math.sin(ang-0.5));
+  }
+  ctx2.restore();
+}
+/* Rótulo de la norma en el punto medio, desplazado de la perpendicular y con fondo */
+function rotulosNorma2D(){
+  ctx2.save();
+  ctx2.font='600 11px '+getComputedStyle(document.body).getPropertyValue('--font-mono');
+  ctx2.textAlign='center';ctx2.textBaseline='middle';
+  vectores.forEach(v=>{
+    const c=comp(v),n=vNum(c),len=Math.hypot(n[0],n[1]);
+    if(len<1e-9)return;
+    const [sx,sy]=aPantalla(n[0]/2,n[1]/2);
+    const off=18,px=-n[1]/len,py=n[0]/len;
+    const r=fracSqrtStr(vNorm2(c));
+    const txt=r.rational?('‖'+v.name+'‖ = '+r.str):('‖'+v.name+'‖ ≈ '+Math.sqrt(fNum(vNorm2(c))).toFixed(2));
+    const x=sx+px*off,y=sy-py*off;
+    const w=ctx2.measureText(txt).width;
+    ctx2.fillStyle='rgba(255,255,255,0.85)';
+    ctx2.fillRect(x-w/2-3,y-8,w+6,16);
+    ctx2.fillStyle=v.color;
+    ctx2.fillText(txt,x,y);
+  });
+  ctx2.restore();
+}
+/* Vértices del paralelogramo, en el orden en que se recorren:
+   con la suma, el determinado por u y v; con la resta, el determinado por u y −v.
+   Devuelve {P: vértices, seg: diagonal de la punta de v a la punta de u} o null. */
+function verticesParalelogramo(){
+  if(vectores.length<2||(op!=='sum'&&op!=='sub'))return null;
+  const u=vNum(comp(vectores[0])),v0=vNum(comp(vectores[1]));
+  const v=(op==='sub')?v0.map(t=>-t):v0.slice();
+  const cero=u.map(()=>0);
+  const P=[cero,u,u.map((t,i)=>t+v[i]),v];
+  return{P,seg:(op==='sub')?[v0,u]:null};
+}
+/* Paralelogramo: con la suma, el de u y v; con la resta, el de u y −v, más la diagonal de v a u */
+function paralelogramo2D(){
+  const g=verticesParalelogramo();if(!g)return;
+  const P=g.P,v=P[3];
+  ctx2.save();
+  ctx2.fillStyle='rgba(90,138,168,0.10)';ctx2.strokeStyle='rgba(90,138,168,0.55)';
+  ctx2.lineWidth=1;ctx2.setLineDash([5,4]);
+  ctx2.beginPath();
+  P.forEach((p,i)=>{const [x,y]=aPantalla(p[0],p[1]);if(i===0)ctx2.moveTo(x,y);else ctx2.lineTo(x,y);});
+  ctx2.closePath();ctx2.fill();ctx2.stroke();
+  if(g.seg){
+    /* segmento de la punta de v a la punta de u: representa u − v trasladado */
+    const [ax,ay]=aPantalla(g.seg[0][0],g.seg[0][1]),[bx,by]=aPantalla(g.seg[1][0],g.seg[1][1]);
+    ctx2.strokeStyle='rgba(179,98,0,0.75)';ctx2.setLineDash([3,3]);
+    ctx2.beginPath();ctx2.moveTo(ax,ay);ctx2.lineTo(bx,by);ctx2.stroke();
+    /* se marca también −v con trazo tenue */
+    const [nx,ny]=aPantalla(v[0],v[1]);
+    ctx2.fillStyle='#555';ctx2.font='600 12px '+getComputedStyle(document.body).getPropertyValue('--font-body');
+    ctx2.textAlign='center';ctx2.fillText('−'+vectores[1].name,nx-12,ny+4);
+  }
+  ctx2.restore();
+}
+
+/* ---------- interacción con el lienzo ℝ² ---------- */
+function ajusteMedio(t){return fr(Math.round(t*2),2);}   /* ajuste a múltiplos de 1/2 */
+function puntaCercana(mx,my){
+  let idx=-1;
+  vectores.forEach((v,i)=>{
+    const n=vNum(comp(v)),[tx,ty]=aPantalla(n[0],n[1]);
+    if(Math.hypot(mx-tx,my-ty)<18)idx=i;
+  });
+  return idx;
+}
+function eventos2D(){
+  cv2.style.touchAction='none';
+  cv2.addEventListener('pointerdown',e=>{
+    const r=cv2.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+    const i=puntaCercana(mx,my);
+    if(i>=0){arrastrando=i;seleccionado=i;cv2.setPointerCapture(e.pointerId);cv2.focus();dibujar();}
+  });
+  cv2.addEventListener('pointermove',e=>{
+    const r=cv2.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+    const [wx,wy]=aMundo(mx,my);
+    document.getElementById('coordRead').textContent='('+wx.toFixed(1)+', '+wy.toFixed(1)+')';
+    if(arrastrando!==null){
+      vectores[arrastrando].c[0]=ajusteMedio(wx);
+      vectores[arrastrando].c[1]=ajusteMedio(wy);
+      reconstruirLista();dibujar();
+      return;
+    }
+    const h=puntaCercana(mx,my);
+    if(h!==hover){hover=h;dibujar();}
+  });
+  const soltar=()=>{arrastrando=null;};
+  cv2.addEventListener('pointerup',soltar);
+  cv2.addEventListener('pointercancel',soltar);
+  cv2.addEventListener('pointerleave',()=>{arrastrando=null;hover=-1;document.getElementById('coordRead').textContent='';dibujar();});
+  /* teclado: 1–8 seleccionan un vector; las flechas mueven su punta media unidad */
+  cv2.addEventListener('keydown',e=>{
+    if(vectores.length===0)return;
+    const k=e.key;
+    if(/^[1-8]$/.test(k)){const i=parseInt(k,10)-1;if(i<vectores.length){seleccionado=i;e.preventDefault();dibujar();}return;}
+    const med=fr(1,2);let h=true;
+    const v=vectores[seleccionado];if(!v)return;
+    if(k==='ArrowRight')v.c[0]=fAdd(v.c[0],med);
+    else if(k==='ArrowLeft')v.c[0]=fSub(v.c[0],med);
+    else if(k==='ArrowUp')v.c[1]=fAdd(v.c[1],med);
+    else if(k==='ArrowDown')v.c[1]=fSub(v.c[1],med);
+    else h=false;
+    if(h){e.preventDefault();reconstruirLista();dibujar();}
+  });
+}
+
+/* ============================================================
+   LIENZO ℝ³ (motor Canvas3D)
+   ============================================================ */
+function dibujar3D(){
+  const cv=document.getElementById('canvas3D');
+  if(!c3){
+    c3=new Canvas3D(cv,{range:6});
+    c3.onDraw=g=>{
+      g.grid();g.axes();
+      const r=resultado();
+      const par=document.getElementById('chkPar').checked?verticesParalelogramo():null;
+      if(par){
+        g.polygon(par.P,'rgba(90,138,168,0.14)','rgba(90,138,168,0.6)');
+        if(par.seg)g.line(par.seg[0],par.seg[1],'rgba(179,98,0,0.8)',1.5,[4,3]);
       }
+      vectores.forEach(v=>{const n=vNum(comp(v));if(!vIsZero(comp(v)))g.arrow([0,0,0],n,v.color,v.name);});
+      if(r&&!vIsZero(r.vec))g.arrow([0,0,0],vNum(r.vec),RESULT_COLOR,r.lab,2.5,[6,4]);
+    };
+  }
+  /* la escena se ajusta para que quepan todos los vectores */
+  let maxR=1;
+  vectores.forEach(v=>vNum(comp(v)).forEach(t=>{maxR=Math.max(maxR,Math.abs(t));}));
+  const r=resultado();
+  if(r)vNum(r.vec).forEach(t=>{maxR=Math.max(maxR,Math.abs(t));});
+  c3.range=Math.min(60,maxR+2);c3.axisLen=Math.min(60,maxR+1);
+  c3.draw();
+}
+
+/* ============================================================
+   CAMBIO DE DIMENSIÓN Y DIBUJO GENERAL
+   ============================================================ */
+function fijarDimension(d){
+  dim=d;
+  document.getElementById('btn2D').classList.toggle('active',d===2);
+  document.getElementById('btn3D').classList.toggle('active',d===3);
+  document.getElementById('canvas2D').style.display=(d===2)?'block':'none';
+  document.getElementById('canvas3D').style.display=(d===3)?'block':'none';
+  document.getElementById('canvasHelp').textContent=(d===2)
+    ?'Arrastre la punta de un vector para modificarlo; el valor se ajusta a múltiplos de 1/2. Con el lienzo enfocado, las teclas 1 a 8 seleccionan un vector y las flechas mueven su punta media unidad. También puede escribir las componentes en los campos de la izquierda.'
+    :'Arrastre para rotar la vista; las flechas del teclado rotan, las teclas + y − acercan y alejan, y la tecla 0 restablece la vista. Las componentes se escriben en los campos de la izquierda.';
+  reconstruirLista();dibujar();
+}
+function dibujar(){
+  actualizarInfo();
+  if(dim===2)dibujar2D();else dibujar3D();
+}
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+window.addEventListener('DOMContentLoaded',()=>{
+  cv2=document.getElementById('canvas2D');ctx2=cv2.getContext('2d');
+  eventos2D();
+  document.getElementById('btn2D').addEventListener('click',()=>fijarDimension(2));
+  document.getElementById('btn3D').addEventListener('click',()=>fijarDimension(3));
+  document.getElementById('btnAdd').addEventListener('click',nuevoVector);
+  document.getElementById('btnClear').addEventListener('click',limpiar);
+  document.querySelectorAll('.op-btn').forEach(b=>b.addEventListener('click',()=>fijarOp(b.dataset.op)));
+  document.getElementById('chkPar').addEventListener('change',dibujar);
+  document.getElementById('chkNorm').addEventListener('change',dibujar);
+  const sl=document.getElementById('kSlider'),tx=document.getElementById('kText');
+  sl.addEventListener('input',()=>{
+    kEsc=fr(Math.round(parseFloat(sl.value)*2),2);
+    tx.value=fD(kEsc);tx.classList.remove('invalid');dibujar();
+  });
+  tx.addEventListener('input',()=>{
+    const f=validateInput(tx);
+    if(f!==null){
+      kEsc=f;
+      const x=fNum(f);
+      /* el deslizador refleja el valor cuando cae dentro de su recorrido */
+      sl.value=String(Math.max(-3,Math.min(3,Math.round(x*2)/2)));
     }
-    html += `<div class="info-line">
-      <span style="color:${v.color}; font-weight:700;">${v.name}</span> = ${comps}
-      <span class="info-val">‖${v.name}‖ = ${norm.toFixed(3)}</span>
-    </div>`;
-    if (norm > 0.001) {
-      html += `<div class="info-line" style="font-size:0.72rem; opacity:0.7;">
-        <span>&nbsp;&nbsp;û = ${unitStr}</span><span></span>
-      </div>`;
-    }
+    dibujar();
   });
-  // Result
-  const res = getResultVector();
-  if (res) {
-    const rNorm = dim === 3 ? Math.sqrt(res.x**2 + res.y**2 + res.z**2) : Math.sqrt(res.x**2 + res.y**2);
-    const label = currentOp === 'sum' ? `${vectors[0].name} + ${vectors[1].name}` :
-                  currentOp === 'sub' ? `${vectors[0].name} − ${vectors[1].name}` :
-                  `${scalarK.toFixed(1)}·${vectors[0].name}`;
-    const comps = dim === 3 ? `(${res.x.toFixed(2)}, ${res.y.toFixed(2)}, ${res.z.toFixed(2)})` :
-                  `(${res.x.toFixed(2)}, ${res.y.toFixed(2)})`;
-    html += `<div class="info-line" style="margin-top:0.3rem; border-top:1px dashed var(--border); padding-top:0.3rem;">
-      <span style="color:${RESULT_COLOR}; font-weight:700;">${label}</span> = ${comps}
-      <span class="info-val">‖·‖ = ${rNorm.toFixed(3)}</span>
-    </div>`;
-  }
-  // Angle between first two
-  if (vectors.length >= 2) {
-    const u = vectors[0], v = vectors[1];
-    const dot = u.x*v.x + u.y*v.y + (u.z||0)*(v.z||0);
-    const nu = dim===3 ? Math.sqrt(u.x**2+u.y**2+(u.z||0)**2) : Math.sqrt(u.x**2+u.y**2);
-    const nv = dim===3 ? Math.sqrt(v.x**2+v.y**2+(v.z||0)**2) : Math.sqrt(v.x**2+v.y**2);
-    if (nu > 0 && nv > 0) {
-      const cosA = Math.max(-1, Math.min(1, dot/(nu*nv)));
-      const angle = Math.acos(cosA) * 180 / Math.PI;
-      html += `<div class="info-line" style="margin-top:0.3rem; border-top:1px dashed var(--border); padding-top:0.3rem;">
-        <span>⟨${u.name},${v.name}⟩ = ${dot.toFixed(3)}</span>
-        <span class="info-val">∠ = ${angle.toFixed(1)}°</span>
-      </div>`;
-    }
-  }
-  bar.innerHTML = html;
-}
-
-// ============================================================
-//  2D RENDERING
-// ============================================================
-function render() {
-  updateInfo();
-  if (dim === 2) render2D();
-  else render3D();
-}
-
-function render2D() {
-  ctx.clearRect(0, 0, canvasW, canvasH);
-
-  // Adaptive grid scale
-  const maxCoord = Math.max(1, ...vectors.map(v => Math.max(Math.abs(v.x), Math.abs(v.y))));
-  const res = getResultVector();
-  const maxR = res ? Math.max(maxCoord, Math.abs(res.x), Math.abs(res.y)) : maxCoord;
-  const target = Math.min(canvasW, canvasH) / (maxR * 2 + 3);
-  gridScale += (target - gridScale) * 0.3;
-  gridScale = Math.max(20, Math.min(120, gridScale));
-
-  drawGrid2D();
-  drawAxes2D();
-
-  // Parallelogram
-  const showPar = document.getElementById('chkParallelogram').checked && (currentOp === 'sum' || currentOp === 'sub') && vectors.length >= 2;
-  if (showPar) drawParallelogram2D();
-
-  // Draw angle arc between first two vectors
-  if (vectors.length >= 2) drawAngleArc2D(vectors[0], vectors[1]);
-
-  // Draw vectors
-  vectors.forEach((v, i) => drawArrow2D(0, 0, v.x, v.y, v.color, 2.5, v.name, i === hoveredIdx));
-
-  // Unit vectors
-  if (document.getElementById('chkUnitVec').checked) {
-    vectors.forEach(v => {
-      const n = Math.sqrt(v.x**2 + v.y**2);
-      if (n > 0.01) {
-        drawArrow2D(0, 0, v.x/n, v.y/n, v.color, 1.5, '', false, [3,3]);
-      }
-    });
-  }
-
-  // Norm labels alongside vectors
-  if (document.getElementById('chkNormLabel').checked) {
-    vectors.forEach(v => {
-      const n = Math.sqrt(v.x**2 + v.y**2);
-      if (n < 0.01) return;
-      const mx = v.x / 2, my = v.y / 2;
-      const [sx, sy] = toScreen(mx, my);
-      const perp = { x: -v.y / n, y: v.x / n };
-      const off = 16;
-      ctx.save();
-      ctx.fillStyle = v.color;
-      ctx.globalAlpha = 0.6;
-      ctx.font = `500 11px ${getComputedStyle(document.body).getPropertyValue('--font-mono')}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`‖${v.name}‖=${n.toFixed(2)}`, sx + perp.x * off, sy - perp.y * off);
-      ctx.restore();
-    });
-  }
-
-  // Result vector
-  if (res) {
-    const rLabel = currentOp === 'sum' ? `${vectors[0].name}+${vectors[1]?.name||''}` :
-                   currentOp === 'sub' ? `${vectors[0].name}−${vectors[1]?.name||''}` :
-                   `${scalarK.toFixed(1)}·${vectors[0].name}`;
-    drawArrow2D(0, 0, res.x, res.y, RESULT_COLOR, 2.5, rLabel, false, [6,4]);
-  }
-}
-
-function toScreen(x, y) {
-  return [originX + x * gridScale, originY - y * gridScale];
-}
-function toWorld(sx, sy) {
-  return [(sx - originX) / gridScale, (originY - sy) / gridScale];
-}
-
-function drawGrid2D() {
-  const maxU = Math.ceil(canvasW / gridScale / 2) + 1;
-  const maxV = Math.ceil(canvasH / gridScale / 2) + 1;
-  ctx.strokeStyle = 'rgba(0,0,0,0.06)';
-  ctx.lineWidth = 1;
-  for (let i = -maxU; i <= maxU; i++) {
-    const x = originX + i * gridScale;
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvasH); ctx.stroke();
-  }
-  for (let j = -maxV; j <= maxV; j++) {
-    const y = originY + j * gridScale;
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasW, y); ctx.stroke();
-  }
-}
-
-function drawAxes2D() {
-  ctx.lineWidth = 1.5;
-  // X axis
-  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
-  ctx.beginPath(); ctx.moveTo(0, originY); ctx.lineTo(canvasW, originY); ctx.stroke();
-  // Y axis
-  ctx.beginPath(); ctx.moveTo(originX, 0); ctx.lineTo(originX, canvasH); ctx.stroke();
-
-  // Labels
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.font = `500 ${11}px ${getComputedStyle(document.body).getPropertyValue('--font-mono')}`;
-  ctx.textAlign = 'center';
-  const maxU = Math.ceil(canvasW / gridScale / 2);
-  for (let i = -maxU; i <= maxU; i++) {
-    if (i === 0) continue;
-    const x = originX + i * gridScale;
-    ctx.fillText(i, x, originY + 15);
-  }
-  ctx.textAlign = 'right';
-  const maxV = Math.ceil(canvasH / gridScale / 2);
-  for (let j = -maxV; j <= maxV; j++) {
-    if (j === 0) continue;
-    const y = originY - j * gridScale;
-    ctx.fillText(j, originX - 8, y + 4);
-  }
-  // Origin
-  ctx.textAlign = 'right';
-  ctx.fillText('0', originX - 8, originY + 15);
-
-  // Axis names
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  ctx.font = `600 13px ${getComputedStyle(document.body).getPropertyValue('--font-body')}`;
-  ctx.textAlign = 'left';
-  ctx.fillText('x', canvasW - 18, originY - 8);
-  ctx.textAlign = 'center';
-  ctx.fillText('y', originX + 12, 16);
-}
-
-function drawArrow2D(fx, fy, tx, ty, color, width, label, highlight, dash) {
-  const [sx, sy] = toScreen(fx, fy);
-  const [ex, ey] = toScreen(tx, ty);
-  const dx = ex - sx, dy = ey - sy;
-  const len = Math.sqrt(dx*dx + dy*dy);
-  if (len < 1) return;
-
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = highlight ? width + 1.5 : width;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  if (dash) ctx.setLineDash(dash);
-  if (highlight) {
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 10;
-  }
-
-  // Shaft
-  const headLen = Math.min(14, len * 0.3);
-  const angle = Math.atan2(dy, dx);
-  const shaftEndX = ex - headLen * Math.cos(angle);
-  const shaftEndY = ey - headLen * Math.sin(angle);
-  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(shaftEndX, shaftEndY); ctx.stroke();
-
-  // Arrowhead
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  ctx.moveTo(ex, ey);
-  ctx.lineTo(ex - headLen * Math.cos(angle - 0.35), ey - headLen * Math.sin(angle - 0.35));
-  ctx.lineTo(ex - headLen * Math.cos(angle + 0.35), ey - headLen * Math.sin(angle + 0.35));
-  ctx.closePath();
-  ctx.fill();
-
-  // Dot at tip
-  ctx.beginPath();
-  ctx.arc(ex, ey, highlight ? 5 : 4, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Label
-  if (label) {
-    ctx.shadowBlur = 0;
-    ctx.font = `700 14px ${getComputedStyle(document.body).getPropertyValue('--font-body')}`;
-    const offset = 16;
-    const lx = ex + offset * Math.cos(angle - 0.5);
-    const ly = ey + offset * Math.sin(angle - 0.5);
-    ctx.fillStyle = color;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, lx, ly);
-  }
-  ctx.restore();
-}
-
-function drawAngleArc2D(u, v) {
-  const nu = Math.sqrt(u.x**2+u.y**2);
-  const nv = Math.sqrt(v.x**2+v.y**2);
-  if (nu < 0.01 || nv < 0.01) return;
-  const a1 = Math.atan2(u.y, u.x);
-  const a2 = Math.atan2(v.y, v.x);
-  const r = Math.min(35, gridScale * 0.6);
-  ctx.save();
-  ctx.strokeStyle = 'rgba(90,138,168,0.5)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  // Draw arc from a1 to a2 (short way)
-  let start = a1, end = a2;
-  // Always use the screen angles (note: screen y is inverted)
-  const sa1 = -a1, sa2 = -a2;
-  ctx.arc(originX, originY, r, sa1, sa2, sa1 > sa2);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawParallelogram2D() {
-  if (vectors.length < 2) return;
-  const u = vectors[0], v = vectors[1];
-  const [ox, oy] = toScreen(0, 0);
-  const [ux, uy] = toScreen(u.x, u.y);
-  const [vx, vy] = toScreen(v.x, v.y);
-  let sx, sy;
-  if (currentOp === 'sum') {
-    [sx, sy] = toScreen(u.x + v.x, u.y + v.y);
-  } else {
-    [sx, sy] = toScreen(u.x - v.x, u.y - v.y);
-  }
-  ctx.save();
-  ctx.fillStyle = 'rgba(90,138,168,0.08)';
-  ctx.strokeStyle = 'rgba(90,138,168,0.35)';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([5,4]);
-  ctx.beginPath();
-  ctx.moveTo(ox, oy);
-  ctx.lineTo(ux, uy);
-  ctx.lineTo(sx, sy);
-  ctx.lineTo(vx, vy);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-}
-
-// ---- 2D MOUSE INTERACTION ----
-function initCanvasEvents() {
-canvas.addEventListener('mousemove', e => {
-  const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
-  const [wx, wy] = toWorld(mx, my);
-
-  // Update coord display
-  document.getElementById('coordDisplay').textContent = `(${wx.toFixed(1)}, ${wy.toFixed(1)})`;
-
-  if (dragging !== null) {
-    // Snap to 0.5
-    vectors[dragging].x = Math.round(wx * 2) / 2;
-    vectors[dragging].y = Math.round(wy * 2) / 2;
-    rebuildVecList();
-    render();
-    return;
-  }
-
-  // Hover detection
-  let found = -1;
-  vectors.forEach((v, i) => {
-    const [tx, ty] = toScreen(v.x, v.y);
-    const d = Math.sqrt((mx-tx)**2 + (my-ty)**2);
-    if (d < 18) found = i;
-  });
-  hoveredIdx = found;
-  const tooltip = document.getElementById('tooltip');
-  if (found >= 0) {
-    const v = vectors[found];
-    const norm = Math.sqrt(v.x**2 + v.y**2);
-    tooltip.textContent = `${v.name} = (${v.x}, ${v.y})  ‖${v.name}‖ = ${norm.toFixed(2)}`;
-    tooltip.style.left = (mx + 15) + 'px';
-    tooltip.style.top = (my - 30) + 'px';
-    tooltip.classList.add('visible');
-  } else {
-    tooltip.classList.remove('visible');
-  }
-  render2D();
+  nuevoVector();nuevoVector();
+  fijarDimension(2);
+  window.addEventListener('resize',dibujar);
 });
-
-canvas.addEventListener('mousedown', e => {
-  if (dim !== 2) return;
-  const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
-  vectors.forEach((v, i) => {
-    const [tx, ty] = toScreen(v.x, v.y);
-    if (Math.sqrt((mx-tx)**2 + (my-ty)**2) < 18) dragging = i;
-  });
-});
-
-canvas.addEventListener('mouseup', () => { dragging = null; });
-canvas.addEventListener('mouseleave', () => {
-  dragging = null;
-  hoveredIdx = -1;
-  document.getElementById('tooltip').classList.remove('visible');
-});
-
-// Touch support
-canvas.addEventListener('touchstart', e => {
-  if (dim !== 2) return;
-  e.preventDefault();
-  const rect = canvas.getBoundingClientRect();
-  const touch = e.touches[0];
-  const mx = touch.clientX - rect.left;
-  const my = touch.clientY - rect.top;
-  vectors.forEach((v, i) => {
-    const [tx, ty] = toScreen(v.x, v.y);
-    if (Math.sqrt((mx-tx)**2 + (my-ty)**2) < 25) dragging = i;
-  });
-}, { passive: false });
-
-canvas.addEventListener('touchmove', e => {
-  if (dragging === null) return;
-  e.preventDefault();
-  const rect = canvas.getBoundingClientRect();
-  const touch = e.touches[0];
-  const mx = touch.clientX - rect.left;
-  const my = touch.clientY - rect.top;
-  const [wx, wy] = toWorld(mx, my);
-  vectors[dragging].x = Math.round(wx * 2) / 2;
-  vectors[dragging].y = Math.round(wy * 2) / 2;
-  rebuildVecList();
-  render();
-}, { passive: false });
-
-canvas.addEventListener('touchend', () => { dragging = null; });
-} // end initCanvasEvents
-
-// ============================================================
-//  3D RENDERING (Three.js)
-// ============================================================
-function init3D() {
-  const container = document.getElementById('container3D');
-  if (renderer3) {
-    container.innerHTML = '';
-  }
-  scene3 = new THREE.Scene();
-  scene3.background = new THREE.Color(0xffffff);
-
-  camera3 = new THREE.PerspectiveCamera(50, canvasW / canvasH, 0.1, 1000);
-  updateCamera3();
-
-  renderer3 = new THREE.WebGLRenderer({ antialias: true });
-  renderer3.setSize(canvasW, canvasH);
-  renderer3.setPixelRatio(window.devicePixelRatio);
-  container.appendChild(renderer3.domElement);
-
-  // Lights
-  const amb = new THREE.AmbientLight(0xffffff, 0.7);
-  scene3.add(amb);
-  const dir = new THREE.DirectionalLight(0xffffff, 0.5);
-  dir.position.set(5, 10, 7);
-  scene3.add(dir);
-
-  // Grid
-  const gridHelper = new THREE.GridHelper(20, 20, 0xcccccc, 0xe8e8e8);
-  gridHelper.rotation.x = Math.PI / 2;
-  gridHelper.position.z = 0;
-  scene3.add(gridHelper);
-
-  // Axes
-  const axLen = 8;
-  const axMat = (c) => new THREE.LineBasicMaterial({ color: c, linewidth: 2 });
-  const mkAxis = (to, color) => {
-    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), to]);
-    return new THREE.Line(g, axMat(color));
-  };
-  scene3.add(mkAxis(new THREE.Vector3(axLen,0,0), 0x888888)); // x
-  scene3.add(mkAxis(new THREE.Vector3(0,axLen,0), 0x888888)); // y
-  scene3.add(mkAxis(new THREE.Vector3(0,0,axLen), 0x888888)); // z
-
-  // Axis labels (sprites)
-  ['x','y','z'].forEach((label, i) => {
-    const canvas2 = document.createElement('canvas');
-    canvas2.width = 64; canvas2.height = 64;
-    const c = canvas2.getContext('2d');
-    c.fillStyle = '#555';
-    c.font = 'bold 48px sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(label, 32, 32);
-    const tex = new THREE.CanvasTexture(canvas2);
-    const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
-    const sprite = new THREE.Sprite(mat);
-    sprite.scale.set(0.7, 0.7, 1);
-    const pos = [new THREE.Vector3(axLen+0.5,0,0), new THREE.Vector3(0,axLen+0.5,0), new THREE.Vector3(0,0,axLen+0.5)];
-    sprite.position.copy(pos[i]);
-    scene3.add(sprite);
-  });
-
-  // Mouse rotate
-  const el = renderer3.domElement;
-  el.addEventListener('mousedown', e => { isDragging3 = true; prevMouse3 = {x: e.clientX, y: e.clientY}; });
-  el.addEventListener('mousemove', e => {
-    if (!isDragging3) return;
-    const dx = e.clientX - prevMouse3.x;
-    const dy = e.clientY - prevMouse3.y;
-    camTheta -= dx * 0.008;
-    camPhi = Math.max(-Math.PI/2 + 0.1, Math.min(Math.PI/2 - 0.1, camPhi + dy * 0.008));
-    prevMouse3 = {x: e.clientX, y: e.clientY};
-    updateCamera3();
-    renderer3.render(scene3, camera3);
-  });
-  el.addEventListener('mouseup', () => { isDragging3 = false; });
-  el.addEventListener('mouseleave', () => { isDragging3 = false; });
-  el.addEventListener('wheel', e => {
-    camR = Math.max(4, Math.min(30, camR + e.deltaY * 0.01));
-    updateCamera3();
-    renderer3.render(scene3, camera3);
-    e.preventDefault();
-  }, { passive: false });
-
-  // Touch rotate for 3D
-  let touch3Start = null;
-  el.addEventListener('touchstart', e => {
-    if (e.touches.length === 1) touch3Start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }, { passive: true });
-  el.addEventListener('touchmove', e => {
-    if (!touch3Start || e.touches.length !== 1) return;
-    const dx = e.touches[0].clientX - touch3Start.x;
-    const dy = e.touches[0].clientY - touch3Start.y;
-    camTheta -= dx * 0.008;
-    camPhi = Math.max(-Math.PI/2+0.1, Math.min(Math.PI/2-0.1, camPhi + dy * 0.008));
-    touch3Start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    updateCamera3();
-    renderer3.render(scene3, camera3);
-    e.preventDefault();
-  }, { passive: false });
-  el.addEventListener('touchend', () => { touch3Start = null; });
-
-  render3D();
-}
-
-function updateCamera3() {
-  if (!camera3) return;
-  camera3.position.set(
-    camR * Math.cos(camPhi) * Math.cos(camTheta),
-    camR * Math.cos(camPhi) * Math.sin(camTheta),
-    camR * Math.sin(camPhi)
-  );
-  camera3.up.set(0, 0, 1);
-  camera3.lookAt(0, 0, 0);
-}
-
-function render3D() {
-  if (!scene3) return;
-
-  // Remove old arrows
-  arrowObjects3.forEach(o => scene3.remove(o));
-  arrowObjects3 = [];
-
-  const makeArrow3 = (vx, vy, vz, colorHex) => {
-    const dir3 = new THREE.Vector3(vx, vy, vz);
-    const len = dir3.length();
-    if (len < 0.001) return;
-    dir3.normalize();
-    const color = new THREE.Color(colorHex);
-    const arrow = new THREE.ArrowHelper(dir3, new THREE.Vector3(0,0,0), len, color, 0.35, 0.2);
-    // Make shaft thicker
-    arrow.line.material.linewidth = 2;
-    scene3.add(arrow);
-    arrowObjects3.push(arrow);
-  };
-
-  vectors.forEach(v => {
-    makeArrow3(v.x, v.y, v.z || 0, v.color);
-  });
-
-  // Result
-  const res = getResultVector();
-  if (res) makeArrow3(res.x, res.y, res.z || 0, RESULT_COLOR);
-
-  renderer3.render(scene3, camera3);
-}
-
-// Fix negative sign in presets
-(function fixPresets() {
-  // Unicode minus to regular minus — presets use −
-})();
 </script>
-
 </body>
 </html>
