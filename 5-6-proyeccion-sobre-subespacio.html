@@ -175,7 +175,7 @@
           <input id="vx" type="text" inputmode="text" autocomplete="off" maxlength="24" aria-label="Primera componente de v">
           <input id="vy" type="text" inputmode="text" autocomplete="off" maxlength="24" aria-label="Segunda componente de v">
           <input id="vz" type="text" inputmode="text" autocomplete="off" maxlength="24" aria-label="Tercera componente de v"><span class="mono">)</span></div>
-        <div class="frac-hint">Admite enteros, decimales y fracciones: <code>3</code>, <code>-1.5</code>, <code>2,5</code>, <code>1/2</code>, <code>-3/4</code>. Toda la aritmética es exacta.</div>
+        <div class="frac-hint">Admite enteros, decimales y fracciones: <code>3</code>, <code>-1,5</code>, <code>2.5</code>, <code>1/2</code>, <code>-3/4</code>. Toda la aritmética es exacta.</div>
         <div id="avisoEntrada" aria-live="polite"></div>
       </div>
     </section>
@@ -278,7 +278,7 @@ function fD(f){return fStr(f).replace('-','−');}
 function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
 function fNum(f){return Number(f.n)/Number(f.d);}
 /* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
-function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−').replace('.',',');}
 /* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
 function parseFrac(s){
   s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
@@ -319,7 +319,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -459,7 +459,7 @@ class Canvas3D{
 /* ---------- Cadenas exactas con radicales ---------- */
 const SUPER={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
 /* Decimal aproximado de √f (f fracción ≥ 0), calculado con BigInt para que sea fiable con valores enormes o diminutos:
-   tres decimales en el rango habitual; fuera de él, mantisa de tres cifras y potencia de diez (7.07×10⁻¹²). */
+   tres decimales en el rango habitual; fuera de él, mantisa de tres cifras y potencia de diez (7,07×10⁻¹²). Coma decimal, como en el libro. */
 function aproxRaizStr(f){
   if(f.n===0n)return'0';
   const ln=f.n.toString().length,ld=f.d.toString().length;
@@ -468,12 +468,12 @@ function aproxRaizStr(f){
   const e=X.toString().length-k-1;                     /* exponente decimal de √f */
   if(e>=-4&&e<15){
     const T=(X*1000n+10n**BigInt(k)/2n)/10n**BigInt(k); /* √f redondeado a milésimas, por 1000 */
-    if(T>0n){let t=T.toString().padStart(4,'0');let s=t.slice(0,-3)+'.'+t.slice(-3);return s.replace(/\.?0+$/,'');}
+    if(T>0n){let t=T.toString().padStart(4,'0');let s=t.slice(0,-3)+'.'+t.slice(-3);return s.replace(/\.?0+$/,'').replace('.',',');}
   }
   const L=X.toString().length;let m=(X+5n*10n**BigInt(L-4))/10n**BigInt(L-3);let ex=e; /* tres cifras significativas */
   if(m>=1000n){m/=10n;ex++;}
   const t=m.toString();
-  return(t[0]+'.'+t.slice(1)).replace(/\.?0+$/,'')+'×10'+String(ex).split('').map(c=>SUPER[c]).join('');
+  return(t[0]+'.'+t.slice(1)).replace(/\.?0+$/,'').replace('.',',')+'×10'+String(ex).split('').map(c=>SUPER[c]).join('');
 }
 /* Norma √f en forma exacta y, si no es racional, «≈ decimal» */
 function normaStr(f){const r=fracSqrtStr(f);return r.rational?r.str:r.str+' ≈ '+aproxRaizStr(f);}

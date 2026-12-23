@@ -281,7 +281,7 @@ function fD(f){return fStr(f).replace('-','−');}
 function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
 function fNum(f){return Number(f.n)/Number(f.d);}
 /* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
-function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−').replace('.',',');}
 /* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
 function parseFrac(s){
   s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
@@ -322,7 +322,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -681,7 +681,7 @@ function fmtMarca(x){
   const a=Math.abs(x);if(a<100000)return String(Math.round(x)).replace('-','−');
   const e=Math.floor(Math.log10(a)+1e-9),m=Math.round(x/Math.pow(10,e)*100)/100;
   const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
-  return(String(m)+'·10'+String(e).split('').map(function(ch){return sup[+ch];}).join('')).replace('-','−');
+  return(String(m).replace('.',',')+'·10'+String(e).split('').map(function(ch){return sup[+ch];}).join('')).replace('-','−');
 }
 
 /* ============================================================
@@ -1035,7 +1035,7 @@ function eventosLienzo(){
   });
   cv.addEventListener('pointermove',function(e){
     const r=cv.getBoundingClientRect(),w=aMundo(e.clientX-r.left,e.clientY-r.top);
-    el('coordLee').textContent='('+w[0].toFixed(1).replace('-','−')+', '+w[1].toFixed(1).replace('-','−')+')';
+    el('coordLee').textContent='('+w[0].toFixed(1).replace('-','−').replace('.',',')+', '+w[1].toFixed(1).replace('-','−').replace('.',',')+')';
     if(!estado.arrastre)return;
     const a=Math.round(w[0]*2),b=Math.round(w[1]*2);if(!isFinite(a)||!isFinite(b))return;
     let p=[fr(a,2),fr(b,2)];

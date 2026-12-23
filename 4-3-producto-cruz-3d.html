@@ -128,7 +128,7 @@
           <strong class="material-ijk">k</strong> en la primera fila, y verifica de manera exacta
           las propiedades del producto cruz.
         </div>
-        <div class="frac-hint">Se admiten enteros, fracciones (<code>1/2</code>, <code>-3/4</code>) y decimales (<code>0.5</code>), que se convierten a fracción exacta.</div>
+        <div class="frac-hint">Se admiten enteros, fracciones (<code>1/2</code>, <code>-3/4</code>) y decimales (<code>0,5</code>), que se convierten a fracción exacta.</div>
 
         <div class="vec-row">
           <span class="material-dot" style="background:var(--col-u)" aria-hidden="true"></span>
@@ -250,10 +250,10 @@ function fD(f){return fStr(f).replace('-','−');}
 function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
 function fNum(f){return Number(f.n)/Number(f.d);}
 /* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
-function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−').replace('.',',');}
 /* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
 function parseFrac(s){
-  s=(s==null?'':s).toString().trim().replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
   if(s===''||s==='-')return null;
   let m=s.match(/^(-?\d+)\/(-?\d+)$/);
   if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
@@ -291,7 +291,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -479,7 +479,7 @@ function normTxt(f){
   const num=fr(a,f.d);
   if(b===1n)return fD(num);               /* racional exacto */
   const val=Math.sqrt(fNum(f));
-  const aprox=(val>=1e7||val<1e-4)?val.toExponential(4):val.toFixed(3).replace(/\.?0+$/,'');
+  const aprox=((val>=1e7||val<1e-4)?val.toExponential(4):val.toFixed(3).replace(/\.?0+$/,'')).replace('.',',');
   if(b>1000000000000n)return '≈ '+aprox;  /* radicando sin forma útil: solo aproximación */
   const coef=(num.n===1n)?'':(''+num.n);
   return coef+'√'+b+(num.d===1n?'':'/'+num.d)+' ≈ '+aprox;
@@ -563,7 +563,7 @@ function pintarMagnitudes(u,v,c){
     /* con dos cifras decimales un ángulo muy pequeño se confundiría con 0°: se usa más precisión */
     const t=ang.toFixed(2);
     const red=[0,90,180].indexOf(parseFloat(t))>=0?ang.toPrecision(4):t.replace(/\.?0+$/,'');
-    angTxt='≈ '+red+'°';
+    angTxt='≈ '+red.replace('.',',')+'°';
   }
 
   let h='';

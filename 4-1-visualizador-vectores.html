@@ -126,7 +126,7 @@
           Agregue vectores y modifique sus componentes. En el modo <strong>ℝ²</strong> puede
           arrastrar las puntas sobre el gráfico; el valor obtenido se ajusta a múltiplos de 1/2.
         </div>
-        <div class="frac-hint">Admite enteros, decimales (<code>0.5</code> o <code>0,5</code>) y fracciones (<code>-3/4</code>). Todos los cálculos son exactos.</div>
+        <div class="frac-hint">Admite enteros, decimales (<code>0,5</code> o <code>0.5</code>) y fracciones (<code>-3/4</code>). Todos los cálculos son exactos.</div>
         <ul class="vec-list" id="vecList"></ul>
         <div class="btn-row">
           <button class="btn btn-primary" type="button" id="btnAdd">Agregar vector</button>
@@ -220,10 +220,10 @@ function fD(f){return fStr(f).replace('-','−');}
 function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
 function fNum(f){return Number(f.n)/Number(f.d);}
 /* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
-function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−').replace('.',',');}
 /* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
 function parseFrac(s){
-  s=(s==null?'':s).toString().trim().replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
   if(s===''||s==='-')return null;
   let m=s.match(/^(-?\d+)\/(-?\d+)$/);
   if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
@@ -261,7 +261,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -498,7 +498,7 @@ function actualizarInfo(){
   const malos=camposInvalidos();
   if(malos.length>0){
     msg.style.display='block';
-    msg.textContent='Hay '+(malos.length===1?'un campo con un valor no admitido':'campos con valores no admitidos')+'. Escriba un entero, un decimal (0.5) o una fracción (−3/4); mientras tanto no se calcula.';
+    msg.textContent='Hay '+(malos.length===1?'un campo con un valor no admitido':'campos con valores no admitidos')+'. Escriba un entero, un decimal (0,5) o una fracción (−3/4); mientras tanto no se calcula.';
   }else{
     msg.style.display='none';
   }
@@ -623,7 +623,7 @@ function rotulosNorma2D(){
     const [sx,sy]=aPantalla(n[0]/2,n[1]/2);
     const off=18,px=-n[1]/len,py=n[0]/len;
     const r=fracSqrtStr(vNorm2(c));
-    const txt=r.rational?('‖'+v.name+'‖ = '+r.str):('‖'+v.name+'‖ ≈ '+Math.sqrt(fNum(vNorm2(c))).toFixed(2));
+    const txt=r.rational?('‖'+v.name+'‖ = '+r.str):('‖'+v.name+'‖ ≈ '+Math.sqrt(fNum(vNorm2(c))).toFixed(2).replace('.',','));
     const x=sx+px*off,y=sy-py*off;
     const w=ctx2.measureText(txt).width;
     ctx2.fillStyle='rgba(255,255,255,0.85)';
@@ -687,7 +687,7 @@ function eventos2D(){
   cv2.addEventListener('pointermove',e=>{
     const r=cv2.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
     const [wx,wy]=aMundo(mx,my);
-    document.getElementById('coordRead').textContent='('+wx.toFixed(1)+', '+wy.toFixed(1)+')';
+    document.getElementById('coordRead').textContent='('+wx.toFixed(1).replace('.',',')+', '+wy.toFixed(1).replace('.',',')+')';
     if(arrastrando!==null){
       vectores[arrastrando].c[0]=ajusteMedio(wx);
       vectores[arrastrando].c[1]=ajusteMedio(wy);

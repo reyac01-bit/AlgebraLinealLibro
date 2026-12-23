@@ -121,7 +121,7 @@
           <input type="text" id="vx" value="4" inputmode="text" aria-label="Primera componente de v">
           <input type="text" id="vy" value="1" inputmode="text" aria-label="Segunda componente de v">
         </div>
-        <div class="frac-hint">Admite enteros, decimales (<code>0.5</code> o <code>0,5</code>) y fracciones (<code>-3/4</code>). Todos los cálculos son exactos.</div>
+        <div class="frac-hint">Admite enteros, decimales (<code>0,5</code> o <code>0.5</code>) y fracciones (<code>-3/4</code>). Todos los cálculos son exactos.</div>
         <div class="msg-box err" id="inputMsg" style="display:none;" role="alert"></div>
 
         <span class="control-label" id="dirLabel" style="margin-top:0.8rem;">Proyección que se calcula</span>
@@ -214,10 +214,10 @@ function fD(f){return fStr(f).replace('-','−');}
 function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
 function fNum(f){return Number(f.n)/Number(f.d);}
 /* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
-function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−').replace('.',',');}
 /* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
 function parseFrac(s){
-  s=(s==null?'':s).toString().trim().replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
   if(s===''||s==='-')return null;
   let m=s.match(/^(-?\d+)\/(-?\d+)$/);
   if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
@@ -255,7 +255,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -421,7 +421,7 @@ function angTxt(a,b){
   const g=vAngleDeg(a,b);
   if(g===null)return'= no definido';
   if(g===0||g===90||g===180)return'= '+g+'°';
-  return'≈ '+g.toFixed(2)+'°';
+  return'≈ '+g.toFixed(2).replace('.',',')+'°';
 }
 /* Nombres y vectores según la dirección elegida */
 function actores(){
@@ -453,7 +453,7 @@ function leer(){
   const msg=document.getElementById('inputMsg');
   if(malos.length){
     msg.style.display='block';
-    msg.textContent='Revise los campos marcados: se admiten enteros, decimales y fracciones (por ejemplo 2, −0.5 o 3/4). Mientras haya un valor no admitido no se efectúa el cálculo.';
+    msg.textContent='Revise los campos marcados: se admiten enteros, decimales y fracciones (por ejemplo 2, −0,5 o 3/4). Mientras haya un valor no admitido no se efectúa el cálculo.';
     return false;
   }
   msg.style.display='none';
@@ -737,7 +737,7 @@ function eventosLienzo(){
   cv.addEventListener('pointermove',e=>{
     const r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
     const [wx,wy]=aMundo(mx,my);
-    document.getElementById('coordRead').textContent='('+wx.toFixed(1)+', '+wy.toFixed(1)+')';
+    document.getElementById('coordRead').textContent='('+wx.toFixed(1).replace('.',',')+', '+wy.toFixed(1).replace('.',',')+')';
     if(arrastrando){
       const nv=[ajusteMedio(wx),ajusteMedio(wy)];
       if(arrastrando==='u')U=nv;else V=nv;

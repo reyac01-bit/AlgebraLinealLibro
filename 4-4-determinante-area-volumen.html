@@ -131,7 +131,7 @@
             determinante indica el sentido del giro más corto que lleva la dirección de
             <strong>u</strong> a la de <strong>v</strong>.
           </div>
-          <div class="frac-hint">Se admiten enteros, fracciones (<code>1/2</code>, <code>-3/4</code>) y decimales (<code>0.5</code>), que se convierten a fracción exacta.</div>
+          <div class="frac-hint">Se admiten enteros, fracciones (<code>1/2</code>, <code>-3/4</code>) y decimales (<code>0,5</code>), que se convierten a fracción exacta.</div>
           <div class="vec-row">
             <span class="material-dot" style="background:var(--col-u)" aria-hidden="true"></span>
             <span class="vec-name" style="color:var(--col-u)">u</span>
@@ -162,7 +162,7 @@
             |(u × v) · w|, que coincide con el valor absoluto del determinante de la matriz
             <strong>cuyas filas son u, v y w</strong>.
           </div>
-          <div class="frac-hint">Se admiten enteros, fracciones (<code>1/2</code>, <code>-3/4</code>) y decimales (<code>0.5</code>), que se convierten a fracción exacta.</div>
+          <div class="frac-hint">Se admiten enteros, fracciones (<code>1/2</code>, <code>-3/4</code>) y decimales (<code>0,5</code>), que se convierten a fracción exacta.</div>
           <div class="vec-row">
             <span class="material-dot" style="background:var(--col-u)" aria-hidden="true"></span>
             <span class="vec-name" style="color:var(--col-u)">u</span>
@@ -264,10 +264,10 @@ function fD(f){return fStr(f).replace('-','−');}
 function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
 function fNum(f){return Number(f.n)/Number(f.d);}
 /* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
-function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−').replace('.',',');}
 /* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
 function parseFrac(s){
-  s=(s==null?'':s).toString().trim().replace(/\s/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
   if(s===''||s==='-')return null;
   let m=s.match(/^(-?\d+)\/(-?\d+)$/);
   if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
@@ -305,7 +305,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -451,7 +451,7 @@ function aprox(f){
   const x=fNum(f);
   if(x===0)return '0';
   const a=Math.abs(x);
-  if(a<1e-4||a>=1e7)return x.toExponential(3).replace(/-/g,'−').replace('e','·10^');
+  if(a<1e-4||a>=1e7)return x.toExponential(3).replace('.',',').replace(/-/g,'−').replace('e','·10^');
   return fDec(f,6);
 }
 /* Cadena exacta y, si no es entera, su valor decimal aproximado */
@@ -552,7 +552,7 @@ class Plano2D{
       for(let i=-n;i<=n;i++){
         if(i===0)continue;
         const [x]=this.toS(i*paso,0);
-        if(x>14&&x<W-14)c.fillText(String(+(i*paso).toFixed(6)),x,y0+4);
+        if(x>14&&x<W-14)c.fillText(String(+(i*paso).toFixed(6)).replace('.',','),x,y0+4);
       }
       c.restore();
     }
@@ -639,7 +639,7 @@ class Plano2D{
   }
   /* escribe el nuevo extremo en los campos y recalcula (múltiplos de 1/2: exactos) */
   _fijar(nom,x,y){
-    escribir(nom==='u'?['ux','uy']:['vx','vy'],[String(x),String(y)]);
+    escribir(nom==='u'?['ux','uy']:['vx','vy'],[String(x).replace('.',','),String(y).replace('.',',')]);
     if(this.onMove)this.onMove();
   }
 }
