@@ -3,401 +3,1379 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz: Espacios Vectoriales — Álgebra Lineal</title>
+<title>Material 5.7 — Autoevaluación de Espacios Vectoriales | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
-  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#888;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:'Playfair Display',Georgia,serif;--font-body:'Source Sans 3','Segoe UI',sans-serif;--font-mono:'JetBrains Mono','Fira Code',monospace;--correct:#228B22;--wrong:#B22222;}
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  /* ============================================================
+     DESIGN SYSTEM — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+     Sin CDN, sin Google Fonts, sin recursos externos: funciona con doble clic.
+     ============================================================ */
+  :root{--brick:#B22222;--brick-light:#D4443E;--navy:#000080;--navy-light:#1a1aad;--forest:#1B701B;--forest-light:#228B22;--gmitblue:#5A8AA8;--gmitblue-light:#7BA9C4;--gmitblue-pale:rgba(90,138,168,0.12);
+    --bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;
+    --highlight:#FF8C00;--highlight-edge:#8F5000;
+    --ok:#1B6B1B;--err:#A11B1B;
+    --shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.10);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);
+    --font-display:Georgia,'Times New Roman','Liberation Serif',serif;
+    --font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;
+    --font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
   body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
-  .lab-header{background:linear-gradient(135deg,var(--navy) 0%,var(--gmitblue) 100%);color:#fff;padding:0.7rem 1.5rem;position:relative;overflow:hidden;}
-  .lab-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;}
-  .lab-header-inner{max-width:800px;margin:0 auto;display:flex;align-items:center;gap:0.8rem;position:relative;z-index:1;}
-  .lab-icon{width:38px;height:38px;background:rgba(255,255,255,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;}
-  .lab-header h1{font-family:var(--font-display);font-size:clamp(0.9rem,2vw,1.25rem);font-weight:700;line-height:1.2;}
-  .lab-subtitle{font-size:0.72rem;opacity:0.75;}
-  .lab-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.6rem;font-weight:700;padding:0.15em 0.5em;border-radius:3px;letter-spacing:0.05em;text-transform:uppercase;margin-right:0.35rem;vertical-align:middle;}
-  .main{max-width:800px;margin:0 auto;padding:0.6rem 0.8rem 1.5rem;}
-  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:0.7rem;}
-  .panel-body{padding:0.7rem 0.9rem;}
-  .score-bar{display:flex;align-items:center;gap:1rem;padding:0.5rem 0.9rem;border-bottom:1px solid var(--border);background:var(--surface-alt);font-family:var(--font-mono);font-size:0.78rem;flex-wrap:wrap;}
-  .score-item{display:flex;align-items:center;gap:0.3rem;}.score-item .slab{font-weight:700;}.score-item.correct .slab{color:var(--correct);}.score-item.wrong .slab{color:var(--wrong);}
-  .progress-bar{flex:1;min-width:100px;height:6px;background:rgba(0,0,0,0.06);border-radius:3px;overflow:hidden;}
-  .progress-fill{height:100%;background:var(--forest);border-radius:3px;transition:width 0.4s ease;}
+  /* ---------- CABECERA ---------- */
+  .material-header{background:linear-gradient(135deg,var(--navy) 0%,#3F6E8C 100%);color:#fff;padding:1.1rem 1.5rem;position:relative;overflow:hidden;}
+  .material-header-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:1rem;}
+  .material-icon{width:46px;height:46px;background:rgba(255,255,255,0.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);}
+  .material-header h1{font-family:var(--font-display);font-size:clamp(1rem,2.3vw,1.45rem);font-weight:700;line-height:1.25;}
+  .material-subtitle{font-size:0.8rem;margin-top:0.15rem;}
+  .material-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.65rem;font-weight:700;padding:0.2em 0.6em;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:0.5rem;vertical-align:middle;}
+  /* ---------- ESTRUCTURA ---------- */
+  .material-container{max-width:900px;margin:0 auto;padding:1.2rem 1rem 2rem;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1rem;}
+  .panel-head{padding:0.75rem 1rem;font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.5rem;background:var(--surface-alt);}
+  .panel-body{padding:0.9rem 1rem;}
+  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.7rem 0.9rem;font-size:0.82rem;line-height:1.6;color:var(--text-secondary);margin-bottom:0.8rem;}
+  .context-box strong{color:var(--navy);}
+  /* ---------- BARRA DE AVANCE ---------- */
+  .score-bar{display:flex;align-items:center;gap:0.9rem;padding:0.55rem 1rem;border-bottom:1px solid var(--border);background:var(--surface-alt);font-size:0.8rem;flex-wrap:wrap;}
+  .score-item{display:flex;align-items:center;gap:0.3rem;font-family:var(--font-mono);}
+  .score-item .s-val{font-weight:700;}
+  .score-item.ok .s-val{color:var(--ok);}.score-item.err .s-val{color:var(--err);}
+  .progress-bar{flex:1;min-width:90px;height:7px;background:rgba(0,0,0,0.08);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--forest);border-radius:4px;transition:width 0.4s ease;}
+  /* ---------- PREGUNTA ---------- */
   .q-counter{font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);}
-  .q-topic{display:inline-block;padding:0.15em 0.5em;border-radius:10px;font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.3rem;}
-  .q-text{font-size:0.92rem;font-weight:600;margin:0.4rem 0 0.6rem;line-height:1.55;}
-  .q-text .mono{font-family:var(--font-mono);font-weight:700;color:var(--navy);}
-  .options{display:flex;flex-direction:column;gap:0.4rem;margin:0.5rem 0;}
-  .opt-btn{display:flex;align-items:flex-start;gap:0.5rem;padding:0.55rem 0.8rem;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;transition:var(--transition);font-family:var(--font-body);font-size:0.84rem;text-align:left;line-height:1.4;}
+  .q-topic{display:inline-block;padding:0.2em 0.65em;border-radius:999px;font-size:0.72rem;font-weight:700;letter-spacing:0.02em;margin:0.25rem 0 0.1rem;background:var(--surface-alt);border:1px solid var(--border);color:var(--navy);}
+  .q-text{font-size:0.98rem;font-weight:600;margin:0.45rem 0 0.7rem;line-height:1.55;}
+  #qBody:focus{outline:none;}
+  #qBody:focus-visible{outline:2px solid var(--gmitblue);outline-offset:5px;border-radius:var(--radius-sm);}
+  details.context-box>summary{cursor:pointer;font-weight:700;color:var(--navy);}
+  details.context-box>p{margin-top:0.35rem;}
+  .btn.btn-sec{background:var(--surface);color:var(--navy);border:1.5px solid var(--navy);}.btn.btn-sec:hover{background:var(--gmitblue-pale);}
+  .reinicio{margin-top:0.8rem;}
+  .confirma{margin-top:0.5rem;padding:0.6rem 0.8rem;border:1px solid var(--border);border-left:3px solid var(--brick);border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--surface-alt);font-size:0.85rem;}
+  .q-text{overflow-wrap:break-word;}
+  .q-text .vec{font-family:var(--font-mono);font-weight:600;}
+  .options{display:flex;flex-direction:column;gap:0.45rem;margin:0.5rem 0;}
+  .opt-btn{display:flex;align-items:flex-start;gap:0.6rem;padding:0.6rem 0.85rem;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;transition:var(--transition);font-family:var(--font-body);font-size:0.88rem;text-align:left;line-height:1.45;color:var(--text);}
+  .opt-btn .opt-txt{font-family:var(--font-mono);}
+  .opt-btn.texto .opt-txt{font-family:var(--font-body);}
   .opt-btn:hover:not(.disabled){border-color:var(--gmitblue);background:var(--gmitblue-pale);}
-  .opt-btn .opt-key{width:24px;height:24px;border-radius:50%;background:var(--surface-alt);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.72rem;font-weight:700;flex-shrink:0;transition:var(--transition);}
-  .opt-btn.correct{border-color:var(--correct);background:rgba(34,139,34,0.06);}.opt-btn.correct .opt-key{background:var(--correct);color:#fff;border-color:var(--correct);}
-  .opt-btn.wrong{border-color:var(--wrong);background:rgba(178,34,34,0.04);}.opt-btn.wrong .opt-key{background:var(--wrong);color:#fff;border-color:var(--wrong);}
-  .opt-btn.disabled{cursor:default;opacity:0.6;}.opt-btn.disabled.correct{opacity:1;}
-  .feedback{border-radius:var(--radius-sm);padding:0.5rem 0.7rem;font-size:0.8rem;line-height:1.6;margin:0.5rem 0;display:none;}
-  .feedback.correct{display:block;background:rgba(34,139,34,0.08);border:1px solid rgba(34,139,34,0.2);color:var(--correct);}
-  .feedback.wrong{display:block;background:rgba(178,34,34,0.06);border:1px solid rgba(178,34,34,0.15);color:var(--wrong);}
-  .feedback strong{font-weight:700;}
-  .btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.45rem 0.85rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.82rem;font-weight:600;cursor:pointer;transition:var(--transition);}
-  .btn-primary{background:var(--navy);color:#fff;}.btn-accent{background:var(--forest);color:#fff;}
-  .btn-row{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem;}
-  .final-box{text-align:center;padding:1.5rem 1rem;}
-  .final-score{font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--navy);margin:0.5rem 0;}
-  .final-msg{font-size:1rem;color:var(--text-secondary);margin-bottom:1rem;}
-  .lab-footer{max-width:800px;margin:0 auto;padding:0.5rem 1rem;text-align:center;font-size:0.68rem;color:var(--text-muted);}
+  .opt-btn .opt-key{min-width:25px;height:25px;padding:0 0.35em;white-space:nowrap;border-radius:999px;background:var(--surface-alt);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.74rem;font-weight:700;flex-shrink:0;}
+  .opt-btn.correct{border-color:var(--ok);background:rgba(27,107,27,0.07);}
+  .opt-btn.correct .opt-key{background:var(--ok);color:#fff;border-color:var(--ok);}
+  .opt-btn.wrong{border-color:var(--err);background:rgba(161,27,27,0.06);}
+  .opt-btn.wrong .opt-key{background:var(--err);color:#fff;border-color:var(--err);}
+  .opt-btn.disabled{cursor:default;}
+  .feedback{border-radius:var(--radius-sm);padding:0.6rem 0.8rem;font-size:0.85rem;line-height:1.65;margin:0.6rem 0;}
+  .feedback:empty{display:none;}
+  .feedback.correct{background:rgba(27,107,27,0.08);border:1px solid rgba(27,107,27,0.25);color:var(--ok);}
+  .feedback.wrong{background:rgba(161,27,27,0.06);border:1px solid rgba(161,27,27,0.2);color:var(--err);}
+  .feedback .exp{color:var(--text);display:block;margin-top:0.2rem;}
+  .feedback .exp .val{font-family:var(--font-mono);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.5rem 0.95rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.85rem;font-weight:600;cursor:pointer;transition:var(--transition);}
+  .btn-primary{background:var(--navy);color:#fff;}.btn-primary:hover{background:var(--navy-light);}
+  .btn-accent{background:var(--forest);color:#fff;}.btn-accent:hover{background:var(--forest-light);}
+  .btn-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;}
+  .teclas{font-size:0.72rem;color:var(--text-muted);margin-top:0.7rem;border-top:1px dashed var(--border);padding-top:0.5rem;}
+  /* ---------- RESULTADO FINAL ---------- */
+  .final-box{text-align:center;padding:1.4rem 0.8rem;}
+  .final-score{font-family:var(--font-display);font-size:2.1rem;font-weight:700;color:var(--navy);margin:0.3rem 0;}
+  .final-msg{font-size:0.98rem;color:var(--text-secondary);margin-bottom:0.8rem;}
+  .final-det{font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.9rem;}
+  .repaso{text-align:left;max-width:520px;margin:0 auto 1rem;font-size:0.85rem;color:var(--text-secondary);background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.9rem;}
+  .repaso ul{margin:0.3rem 0 0 1.1rem;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  /* ---------- PIE ---------- */
+  .material-footer{max-width:900px;margin:0 auto;padding:1rem 1rem 2rem;text-align:center;font-size:0.75rem;color:var(--text-muted);line-height:1.6;}
+  @media(max-width:600px){.material-header{padding:0.9rem 1rem;}.material-container{padding:0.9rem 0.7rem;}.panel-body{padding:0.75rem;}.q-text{font-size:0.92rem;}.opt-btn{font-size:0.82rem;padding:0.55rem 0.6rem;}}
+  .opt-btn .opt-txt{min-width:0;overflow-wrap:anywhere;align-self:center;}
+  /* ---------- MATRICES Y VECTORES COLUMNA ---------- */
+  .mat{display:inline-table;vertical-align:middle;margin:0.2em 0.25em;padding:0 0.15em;border-left:1.5px solid currentColor;border-right:1.5px solid currentColor;border-radius:0.55em/50%;font-family:var(--font-mono);white-space:nowrap;line-height:1.35;}
+  .mat-f{display:table-row;}
+  .mat-c{display:table-cell;padding:0.05em 0.38em;text-align:center;}
+  /* ---------- RESUMEN POR TEMA ---------- */
+  .final-tit{font-family:var(--font-body);font-size:0.85rem;font-weight:400;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.08em;}
+  .resumen{width:100%;max-width:560px;margin:0 auto 1rem;border-collapse:collapse;font-size:0.82rem;text-align:left;background:var(--surface-alt);border:1px solid var(--border);}
+  .resumen caption{font-weight:700;color:var(--navy);padding:0.4rem 0;text-align:left;}
+  .resumen th,.resumen td{padding:0.35rem 0.55rem;border-top:1px solid var(--border);vertical-align:top;}
+  .resumen thead th{border-top:none;color:var(--text-secondary);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;}
+  .resumen tbody th{font-weight:600;}
+  .resumen td{white-space:nowrap;font-family:var(--font-mono);font-size:0.78rem;}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important;}}
+  @media(max-width:600px){.resumen td{white-space:normal;}}
 </style>
 </head>
 <body>
-<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">🔷</div><div><h1><span class="lab-badge">Cap 5</span>Quiz: Espacios Vectoriales</h1><div class="lab-subtitle">Quiz Interactivo · Espacios Vectoriales</div></div></div></header>
-<div class="main">
-  <div class="panel" id="quizPanel">
-    <div class="score-bar">
-      <span class="score-item"><span style="color:var(--text-muted);">Pregunta</span> <span class="slab" id="qNum">1</span>/<span id="qTotal">12</span></span>
-      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
-      <span class="score-item correct">✓ <span class="slab" id="scoreOk">0</span></span>
-      <span class="score-item wrong">✗ <span class="slab" id="scoreWrong">0</span></span>
+<header class="material-header">
+  <div class="material-header-inner">
+    <div class="material-icon" aria-hidden="true">📝</div>
+    <div>
+      <h1><span class="material-badge">Cap 5</span>Autoevaluación de Espacios Vectoriales</h1>
+      <div class="material-subtitle">Material interactivo 5.7 · Espacios vectoriales</div>
     </div>
-    <div class="panel-body" id="qBody"></div>
   </div>
-</div>
-<footer class="lab-footer">Álgebra Lineal con Abordaje Tecnológico · Quiz 5.7 · Espacios Vectoriales</footer>
+</header>
 
+<main class="material-container">
+  <div class="panel">
+    <div class="panel-head">Autoevaluación del capítulo</div>
+    <div class="score-bar">
+      <span class="score-item"><span style="color:var(--text-secondary);">Pregunta</span> <span class="s-val" id="qNum">1</span>/<span id="qTotal">14</span></span>
+      <div class="progress-bar" role="progressbar" aria-label="Avance de la autoevaluación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><div class="progress-fill" id="progFill"></div></div>
+      <span class="score-item ok">Aciertos <span class="s-val" id="scoreOk">0</span></span>
+      <span class="score-item err">Fallos <span class="s-val" id="scoreWrong">0</span></span>
+    </div>
+    <div class="panel-body">
+      <details class="context-box" id="intro" open>
+        <summary>Cómo funciona</summary>
+        <p>Se presentan <span id="introTotal">14</span> preguntas de opción múltiple tomadas al azar
+        de un banco de 40 tipos de pregunta. Cada intento incluye al menos una pregunta de cada uno de los ocho temas del capítulo:
+        subespacios, espacio generado, independencia lineal, base y dimensión, coordenadas y cambio de base,
+        espacios asociados a una matriz, ortogonalidad y complemento ortogonal, y Gram–Schmidt y proyección sobre un subespacio.
+        Los datos cambian en cada intento, de modo que conviene rehacer el cálculo y no recordar la respuesta.
+        Al responder se marca la opción correcta y se muestra la justificación; al final se presenta un resumen por tema.
+        El botón «Reiniciar» comienza un intento nuevo en cualquier momento.</p>
+      </details>
+      <div class="sr-only" id="aviso" role="status" aria-live="polite"></div>
+      <div id="qBody" tabindex="-1" role="group" aria-labelledby="qEnunciado"></div>
+      <div class="feedback" id="fb" role="status" aria-live="polite"></div>
+      <div class="btn-row" id="btnRow" hidden><button type="button" class="btn btn-primary" id="btnNext">Siguiente pregunta</button></div>
+      <div class="reinicio" id="zonaReinicio">
+        <button type="button" class="btn btn-sec" id="btnReiniciar" aria-expanded="false" aria-controls="confirma">Reiniciar</button>
+        <div class="confirma" id="confirma" role="group" aria-labelledby="confirmaTxt" hidden>
+          <p id="confirmaTxt">¿Desea reiniciar la autoevaluación? Se perderán las respuestas de este intento.</p>
+          <div class="btn-row"><button type="button" class="btn btn-primary" id="btnSiReiniciar">Sí, reiniciar</button>
+          <button type="button" class="btn btn-sec" id="btnNoReiniciar">Cancelar</button></div>
+        </div>
+      </div>
+      <p class="teclas" id="teclas">Teclado: presione las teclas <strong>A</strong> a <strong>D</strong> o <strong>1</strong> a <strong>4</strong> para responder;
+      con <strong>Tab</strong> y las <strong>flechas</strong> se recorren las opciones y con <strong>Intro</strong> o <strong>espacio</strong> se elige la que tiene el foco;
+      una vez respondida la pregunta, <strong>Intro</strong> avanza a la siguiente.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="material-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 5.7 · Autoevaluación de Espacios Vectoriales<br>
+  Capítulo 5 · Espacios vectoriales
+</footer>
 <script>
-const TOTAL=12;
-let current=0,scoreOk=0,scoreWrong=0,answered=false,questions=[];
-function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
-function pick(a){return a[ri(0,a.length-1)];}
-function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=ri(0,i);[r[i],r[j]]=[r[j],r[i]];}return r;}
+/* ============================================================
+   BLOQUE COMPARTIDO — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+   Capítulo 4 · Geometría vectorial
+   Se pega íntegro dentro del <script> de cada material (sin dependencias).
+   Secciones:
+     1. Aritmética racional exacta (BigInt)      fr, fAdd, fSub, fMul, fDiv, fNeg, fAbs, fIsZ, fSgn, fEq, fCmp, fStr, fD, fParen, fNum, parseFrac
+     2. Radicales exactos                          sqrtExact, sqrtStr, fracSqrtStr
+     3. Vectores de fracciones                     vAdd, vSub, vScale, vDot, vNorm2, vCross, vIsZero, vEq, vParallel, vStr
+     4. Validación de entradas                     validateInput, readVecInputs
+     5. Motor de lienzo 3D (proyección ortográfica) Canvas3D
+   ============================================================ */
 
-// ---- FRACTION DISPLAY ----
-function _gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
-function fmtNum(val){
-  if(val==null||isNaN(val))return'0';
-  if(Number.isInteger(val))return String(val);
-  for(let d=2;d<=12;d++){const n=val*d;if(Math.abs(n-Math.round(n))<1e-9){const num=Math.round(n),g=_gcd(Math.abs(num),d),rn=num/g,rd=d/g;if(rd===1)return String(rn);return`${rn}/${rd}`;}}
-  return val.toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
-}
-function vStr(v){return`(${v.map(x=>fmtNum(x)).join(', ')})`;}
-
-// Generate a random "clean" fraction: returns a number like 1/2, -3/4, 2/3, 5/2, etc.
-// Pool of denominators 1-4, numerators -4..4 (no zero)
-function rFrac(){
-  const den=pick([2,3,4]);
-  let num;do{num=ri(-4,4);}while(num===0);
-  return num/den;
-}
-// Random nonzero integer
-function rNZ(a,b){let v;do{v=ri(a,b);}while(v===0);return v;}
-// Random component: 50% integer, 50% fraction
-function rComp(){return Math.random()<0.5 ? rNZ(-3,3) : rFrac();}
-// Format a coefficient for display: "3", "-2", "1/2", "-3/4"
-function fmtCoef(c,first){
-  const s=fmtNum(c);
-  if(first)return s;
-  return c>=0?`+ ${s}`:`− ${fmtNum(Math.abs(c))}`;
-}
-
-const TOPICS={sub:{label:'Subespacio',color:'#2980B9'},gen:{label:'Espacio Generado',color:'#E67E22'},li:{label:'Independencia Lineal',color:'#8E44AD'},base:{label:'Base',color:'#16A085'},dim:{label:'Dimensión',color:'#C0392B'},ev:{label:'Espacio Vectorial',color:'#2C3E50'},coord:{label:'Coordenadas',color:'#D35400'}};
-
-// ---- SUBSPACE QUESTIONS ----
-function qSubYes(){
-  const sets=[
-    {desc:'W = {(x, 0) : x ∈ ℝ} en ℝ²',why:'Cerrado bajo suma y escalar: (x₁,0)+(x₂,0)=(x₁+x₂,0)∈W y k(x,0)=(kx,0)∈W. Contiene al 0=(0,0).'},
-    {desc:'W = {(x, y, z) : x + y + z = 0} en ℝ³',why:'Es el núcleo de una ecuación lineal homogénea. Si u,v∈W entonces u+v también suma 0, y ku también.'},
-    {desc:'W = {(x, y) : 2x − y = 0} en ℝ²',why:'Equivale a y=2x. Es una recta por el origen. Cerrado bajo suma y escalar.'},
-    {desc:'W = {matrices simétricas A : A = Aᵀ} en M(2,ℝ)',why:'Si A=Aᵀ y B=Bᵀ, entonces (A+B)ᵀ=Aᵀ+Bᵀ=A+B y (kA)ᵀ=kAᵀ=kA.'},
-  ];
-  const s=pick(sets);
-  return{topic:'sub',text:`¿Es <span class="mono">${s.desc}</span> un subespacio vectorial?`,
-    options:shuffle(['Sí, es subespacio','No, no es subespacio']),correct:null,_cv:'Sí, es subespacio',explanation:s.why,get correct(){return this.options.indexOf(this._cv)}};
+/* ---------- 1. Aritmética racional exacta ---------- */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(d===0n)throw new Error('denominador cero');if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fDiv(a,b){if(b.n===0n)throw new Error('división por cero');return fMul(a,{n:b.d,d:b.n});}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fSgn(a){return a.n>0n?1:(a.n<0n?-1:0);}
+function fEq(a,b){return a.n===b.n&&a.d===b.d;}
+function fCmp(a,b){const l=a.n*b.d,r=b.n*a.d;return l<r?-1:(l>r?1:0);}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Con signo menos tipográfico; entre paréntesis cuando es negativo, para que 8·(−3) no se lea 8·−3 */
+function fD(f){return fStr(f).replace('-','−');}
+function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
+function fNum(f){return Number(f.n)/Number(f.d);}
+/* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+/* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
+function parseFrac(s){
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
+  return null;
 }
 
-function qSubNo(){
-  const sets=[
-    {desc:'W = {(x, y) : x + y = 1} en ℝ²',why:'(0,0) no pertenece a W pues 0+0=0≠1. Todo subespacio debe contener al vector cero.'},
-    {desc:'W = {(x, y) : xy ≥ 0} en ℝ²',why:'No es cerrado bajo suma: (1,1)∈W y (−1,2)∈W pero (0,3)∈W... sin embargo (1,−1)∉W pues 1(−1)<0 pero... Mejor: (1,1)+(−2,1)=(−1,2) con −1·2<0. No cerrado.'},
-    {desc:'W = {(x, y) : x² + y² ≤ 1} en ℝ²',why:'No es cerrado bajo escalar: (1,0)∈W pero 2(1,0)=(2,0)∉W pues 4+0=4>1.'},
-    {desc:'W = {(1, y) : y ∈ ℝ} en ℝ²',why:'(0,0)∉W pues la primera componente es siempre 1≠0. Todo subespacio debe contener al vector cero.'},
-  ];
-  const s=pick(sets);
-  return{topic:'sub',text:`¿Es <span class="mono">${s.desc}</span> un subespacio vectorial?`,
-    options:shuffle(['Sí, es subespacio','No, no es subespacio']),correct:null,_cv:'No, no es subespacio',explanation:s.why,get correct(){return this.options.indexOf(this._cv)}};
+/* ---------- 2. Radicales exactos ---------- */
+/* Raíz cuadrada entera exacta (BigInt) y descomposición n = a²·b con b libre de cuadrados */
+function bsqrt(n){if(n<0n)throw new Error('raíz de negativo');if(n<2n)return n;/* Newton en BigInt: sin pasar por Number, válido para enteros enormes */let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const y=(x+n/x)>>1n;if(y>=x)break;x=y;}while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x;}
+function sqrtExact(n){ /* n BigInt ≥ 0 → {a,b} con √n = a√b */
+  n=BigInt(n);let a=1n,b=n;
+  /* primero, ¿es cuadrado perfecto? (exacto y rápido para cualquier tamaño) */
+  const r0=bsqrt(b);if(r0*r0===b)return{a:r0,b:1n};
+  /* división de prueba acotada: b queda libre de cuadrados salvo factores primos > 10^5;
+     el resultado a√b sigue siendo exacto, solo puede quedar sin simplificar del todo */
+  for(let p=2n;p*p<=b&&p<=100000n;p++){while(b%(p*p)===0n){b/=p*p;a*=p;}}
+  const r1=bsqrt(b);if(r1*r1===b){a*=r1;b=1n;}
+  return{a,b};
 }
-
-function qSubTest(){
-  return{topic:'sub',text:'Para verificar que W ⊂ V es subespacio, basta comprobar que:',
-    options:shuffle(['Para todo u,v∈W y k∈ℝ: ku+v ∈ W','W tiene exactamente n elementos','W contiene al menos un vector no nulo','W es un conjunto finito']),
-    correct:null,_cv:'Para todo u,v∈W y k∈ℝ: ku+v ∈ W',
-    explanation:'Por el Teorema del libro: W es subespacio si y solo si ku+v ∈ W para todo u,v∈W y k∈ℝ. Esto verifica cerradura bajo suma y escalar simultáneamente.',
-    get correct(){return this.options.indexOf(this._cv)}};
+/* Cadena exacta de √f para f fracción ≥ 0: p. ej. √(8/9) → "2√2/3"; devuelve también si es racional */
+function fracSqrtStr(f){
+  if(f.n<0n)throw new Error('raíz de negativo');
+  if(f.n===0n)return{str:'0',exact:true,rational:true};
+  /* √(n/d) = √(n·d)/d */
+  const nd=f.n*f.d;const {a,b}=sqrtExact(nd);
+  const num=fr(a,f.d); /* a/d */
+  if(b===1n)return{str:fD(num),exact:true,rational:true};
+  /* forma a√b/d */
+  const coef=(num.n===1n)?'':(''+num.n);
+  const str=coef+'√'+b+(num.d===1n?'':'/'+num.d);
+  return{str,exact:true,rational:false};
 }
+/* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
 
-// ---- LINEAR INDEPENDENCE ----
-function qLIvectors(){
-  const useFrac=Math.random()<0.5;
-  let u,v,kStr;
-  if(useFrac){
-    const k=pick([1/2,3/2,-1/2,2/3,-2/3,3/4,-3/4]);
-    u=[rNZ(-3,3),rNZ(-3,3)];
-    v=[u[0]*k,u[1]*k];
-    kStr=fmtNum(k);
-  } else {
-    const a=ri(1,3),b=ri(-3,3);
-    u=[a,b];v=[a*2,b*2];
-    kStr='2';
+/* ---------- 3. Vectores de fracciones ---------- */
+function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
+function vSub(u,v){return u.map((x,i)=>fSub(x,v[i]));}
+function vScale(k,u){return u.map(x=>fMul(k,x));}
+function vDot(u,v){return u.reduce((s,x,i)=>fAdd(s,fMul(x,v[i])),fr(0));}
+function vNorm2(u){return vDot(u,u);}
+function vNormNum(u){return Math.sqrt(fNum(vNorm2(u)));}
+function vCross(u,v){return[fSub(fMul(u[1],v[2]),fMul(u[2],v[1])),fSub(fMul(u[2],v[0]),fMul(u[0],v[2])),fSub(fMul(u[0],v[1]),fMul(u[1],v[0]))];}
+function vIsZero(u){return u.every(fIsZ);}
+function vEq(u,v){return u.every((x,i)=>fEq(x,v[i]));}
+/* Paralelos según el capítulo: u = t v o v = t u. Con el vector cero siempre es cierto. */
+function vParallel(u,v){
+  if(vIsZero(u)||vIsZero(v))return true;
+  if(u.length===3){return vIsZero(vCross(u,v));}
+  if(u.length===2){return fIsZ(fSub(fMul(u[0],v[1]),fMul(u[1],v[0])));}
+  /* general: todos los menores 2x2 nulos */
+  for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++)if(!fIsZ(fSub(fMul(u[i],v[j]),fMul(u[j],v[i]))))return false;
+  return true;
+}
+function vStr(u){return'('+u.map(fD).join(', ')+')';}
+function vNum(u){return u.map(fNum);}
+/* Ángulo en grados (solo si ambos no nulos); devuelve null en otro caso */
+function vAngleDeg(u,v){if(vIsZero(u)||vIsZero(v))return null;const d=vDot(u,v);if(fIsZ(d))return 90;if(vParallel(u,v))return fSgn(d)>0?0:180;const c=Math.max(-1,Math.min(1,fNum(d)/(vNormNum(u)*vNormNum(v))));return Math.acos(c)*180/Math.PI;}
+
+/* ---------- 4. Validación de entradas ---------- */
+/* Marca el campo como inválido si el texto no es un número admitido (vacío y "-" se consideran «en edición») */
+function validateInput(el){const v=parseFrac(el.value);const t=el.value.trim();el.classList.toggle('invalid',v===null&&t!==''&&t!=='-');return v;}
+/* Lee n campos por id; devuelve {vec, ok, faltan:[ids]} — no se calcula nada si ok es false */
+function readVecInputs(ids){const vec=[],faltan=[];ids.forEach(id=>{const el=document.getElementById(id);const v=parseFrac(el.value);if(v===null){faltan.push(id);el.classList.add('invalid');}else{el.classList.remove('invalid');vec.push(v);}});return{vec,ok:faltan.length===0,faltan};}
+
+/* ---------- 5. Motor de lienzo 3D (proyección ortográfica, sin librerías) ---------- */
+/* Uso:
+     const c3 = new Canvas3D(canvasEl, {range: 6});
+     c3.onDraw = (g) => { g.axes(); g.grid(); g.arrow([0,0,0],[3,2,1],'#B22222','u'); g.point([1,2,3],'#000080','P'); g.plane(Q,u,w,'rgba(...)'); g.polyline(pts, color, dash); };
+     c3.draw();  // el arrastre con ratón/teclado (flechas) rota; rueda o +/- hace zoom; el propio motor vuelve a llamar onDraw.
+   Convención: z hacia arriba en pantalla; la cámara gira alrededor del origen (ángulos theta azimutal, phi de elevación).
+*/
+class Canvas3D{
+  constructor(canvas,opts){
+    this.cv=canvas;this.ctx=canvas.getContext('2d');
+    opts=opts||{};
+    this.theta=(opts.theta!==undefined)?opts.theta:-0.6;  /* azimut (rad) */
+    this.phi=(opts.phi!==undefined)?opts.phi:0.45;        /* elevación (rad) */
+    this.range=opts.range||6;                             /* semiancho visible en unidades */
+    this.axisLen=opts.axisLen||this.range;
+    this.gridStep=opts.gridStep||1;
+    this.onDraw=null;
+    this.font=opts.font||"'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";
+    this._drag=null;
+    const el=canvas;
+    el.style.touchAction='none';
+    el.addEventListener('pointerdown',e=>{this._drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',e=>{if(!this._drag)return;const dx=e.clientX-this._drag.x,dy=e.clientY-this._drag.y;this.theta-=dx*0.008;this.phi=Math.max(-1.5,Math.min(1.5,this.phi+dy*0.008));this._drag={x:e.clientX,y:e.clientY};this.draw();});
+    el.addEventListener('pointerup',()=>{this._drag=null;});
+    el.addEventListener('pointercancel',()=>{this._drag=null;});
+    el.addEventListener('wheel',e=>{e.preventDefault();this.range=Math.max(1,Math.min(60,this.range*(e.deltaY>0?1.1:0.9)));this.draw();},{passive:false});
+    /* teclado: flechas rotan, + y − acercan/alejan, 0 reinicia */
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+    if(!el.hasAttribute('role'))el.setAttribute('role','img');
+    el.addEventListener('keydown',e=>{
+      const k=e.key;let h=true;
+      if(k==='ArrowLeft')this.theta+=0.1;else if(k==='ArrowRight')this.theta-=0.1;
+      else if(k==='ArrowUp')this.phi=Math.min(1.5,this.phi+0.1);else if(k==='ArrowDown')this.phi=Math.max(-1.5,this.phi-0.1);
+      else if(k==='+'||k==='=')this.range=Math.max(1,this.range*0.9);else if(k==='-'||k==='_')this.range=Math.min(60,this.range*1.1);
+      else if(k==='0'){this.theta=-0.6;this.phi=0.45;}
+      else h=false;
+      if(h){e.preventDefault();this.draw();}
+    });
+    this._ro=null;
+    if(typeof ResizeObserver!=='undefined'){this._ro=new ResizeObserver(()=>this.draw());this._ro.observe(el);}
   }
-  return{topic:'li',text:`¿Son linealmente independientes u = <span class="mono">${vStr(u)}</span> y v = <span class="mono">${vStr(v)}</span>?`,
-    options:shuffle(['No, son LD (dependientes)','Sí, son LI (independientes)']),correct:null,_cv:'No, son LD (dependientes)',
-    explanation:`v = ${kStr}·u, por lo tanto son linealmente dependientes. Existe una combinación lineal no trivial que da el vector cero.`,
-    get correct(){return this.options.indexOf(this._cv)}};
+  /* proyección: rotación por theta alrededor de z, luego elevación phi; ortográfica */
+  proj(p){
+    const [x,y,z]=p;const ct=Math.cos(this.theta),st=Math.sin(this.theta),cp=Math.cos(this.phi),sp=Math.sin(this.phi);
+    const x1=x*ct-y*st, y1=x*st+y*ct;           /* giro alrededor de z */
+    const X=x1;                                   /* horizontal de pantalla */
+    const Y=z*cp - y1*sp;                         /* vertical de pantalla (z arriba) */
+    const depth=y1*cp + z*sp;                     /* hacia el observador (mayor = más cerca) */
+    return{X,Y,depth};
+  }
+  toScreen(p){const q=this.proj(p);const W=this.W,H=this.H;const s=Math.min(W,H)/(2*this.range);return[W/2+q.X*s,H/2-q.Y*s,q.depth];}
+  _prep(){
+    const cv=this.cv;const rect=cv.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+    const W=Math.max(50,Math.round(rect.width)),H=Math.max(50,Math.round(rect.height));
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+    this.W=W;this.H=H;this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx.clearRect(0,0,W,H);
+  }
+  draw(){this._prep();if(this.onDraw)this.onDraw(this);}
+  /* --- primitivas --- */
+  line(p,q,color,width,dash){const c=this.ctx;const [x1,y1]=this.toScreen(p),[x2,y2]=this.toScreen(q);c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+  polyline(pts,color,width,dash,close){const c=this.ctx;c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});if(close)c.closePath();c.stroke();c.restore();}
+  polygon(pts,fill,stroke){const c=this.ctx;c.save();c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}c.restore();}
+  text(p,label,color,dx,dy,font){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color||'#1E1E1E';c.font=font||('bold 13px '+this.font);c.textAlign='center';c.textBaseline='middle';c.fillText(label,x+(dx||0),y+(dy||0));c.restore();}
+  point(p,color,label,r){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color;c.beginPath();c.arc(x,y,r||4.5,0,2*Math.PI);c.fill();c.restore();if(label)this.text(p,label,color,12,-10);}
+  arrow(from,to,color,label,width,dash){
+    const c=this.ctx;const [x1,y1]=this.toScreen(from),[x2,y2]=this.toScreen(to);
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<0.5){this.point(from,color,label,3);return;}
+    const ang=Math.atan2(dy,dx),head=Math.min(12,len*0.35);
+    c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=width||2.5;c.lineCap='round';if(dash)c.setLineDash(dash);
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-head*Math.cos(ang),y2-head*Math.sin(ang));c.stroke();
+    c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.4),y2-head*Math.sin(ang-0.4));c.lineTo(x2-head*Math.cos(ang+0.4),y2-head*Math.sin(ang+0.4));c.closePath();c.fill();c.restore();
+    if(label)this.text(to,label,color,14*Math.cos(ang-0.6)+0,14*Math.sin(ang-0.6)-4);
+  }
+  axes(len){len=len||this.axisLen||this.range;const col='#8a8a8a';
+    this.line([-len,0,0],[len,0,0],col,1);this.line([0,-len,0],[0,len,0],col,1);this.line([0,0,-len],[0,0,len],col,1);
+    this.arrow([0,0,0],[len,0,0],col,'',1.2);this.arrow([0,0,0],[0,len,0],col,'',1.2);this.arrow([0,0,0],[0,0,len],col,'',1.2);
+    const f='italic 13px '+this.font;this.text([len,0,0],'x','#555',10,8,f);this.text([0,len,0],'y','#555',10,8,f);this.text([0,0,len],'z','#555',10,-8,f);
+    /* marcas unitarias */
+    /* marcas cada «paso» unidades, nunca más de ~12 por semieje (evita miles de primitivas con rangos grandes) */
+    const st=this.niceStep(len);const c=this.ctx;c.save();c.fillStyle='#9a9a9a';for(let i=-Math.floor(len/st)*st;i<=len;i+=st){if(i===0)continue;[[i,0,0],[0,i,0],[0,0,i]].forEach(p=>{const[x,y]=this.toScreen(p);c.beginPath();c.arc(x,y,1.5,0,2*Math.PI);c.fill();});}c.restore();
+  }
+  /* paso «bonito» (1, 2, 5, 10, …) tal que haya como máximo unas 12 divisiones por semieje */
+  niceStep(len){if(!(len>12))return 1;const raw=len/12,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,5,10]){if(m*p>=raw)return m*p;}return 10*p;}
+  grid(n,step){n=n||Math.floor(this.axisLen||this.range);step=step||this.niceStep(n);const col='rgba(0,0,0,0.07)';const m=Math.floor(n/step)*step;for(let i=-m;i<=m+1e-9;i+=step){this.line([i,-m,0],[i,m,0],col,1);this.line([-m,i,0],[m,i,0],col,1);}}
+  /* paralelogramo determinado por u y v desde el origen o desde base */
+  parallelogram(u,v,fill,stroke,base){base=base||[0,0,0];const a=base,b=[base[0]+u[0],base[1]+u[1],base[2]+u[2]],d=[base[0]+v[0],base[1]+v[1],base[2]+v[2]],c=[b[0]+v[0],b[1]+v[1],b[2]+v[2]];this.polygon([a,b,c,d],fill,stroke);}
+  /* paralelepípedo u, v, w: seis caras ordenadas por profundidad */
+  parallelepiped(u,v,w,fill,stroke){
+    const P=(a,b,c)=>[a*u[0]+b*v[0]+c*w[0],a*u[1]+b*v[1]+c*w[1],a*u[2]+b*v[2]+c*w[2]];
+    const faces=[[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]];
+    faces.map(f=>({f,d:f.reduce((s,p)=>s+this.proj(p).depth,0)/4})).sort((a,b)=>a.d-b.d).forEach(o=>this.polygon(o.f,fill,stroke));
+  }
+  /* trozo de plano X = Q + s u + r w, con s, r en [-k, k] */
+  plane(Q,u,w,fill,stroke,k){k=k||2;const P=(s,r)=>[Q[0]+s*u[0]+r*w[0],Q[1]+s*u[1]+r*w[1],Q[2]+s*u[2]+r*w[2]];this.polygon([P(-k,-k),P(k,-k),P(k,k),P(-k,k)],fill,stroke);}
+  /* recta X = P + t v, t en [-k, k] */
+  lineParam(P,v,color,width,k){k=k||6;const A=[P[0]-k*v[0],P[1]-k*v[1],P[2]-k*v[2]],B=[P[0]+k*v[0],P[1]+k*v[1],P[2]+k*v[2]];this.line(A,B,color,width||2);}
 }
 
-function qLIvectorsTrue(){
-  let u,v,det;
-  do{
-    u=[rComp(),rComp()];v=[rComp(),rComp()];
-    det=u[0]*v[1]-u[1]*v[0];
-  }while(Math.abs(det)<0.01);
-  const detStr=fmtNum(det);
-  return{topic:'li',text:`¿Son linealmente independientes u = <span class="mono">${vStr(u)}</span> y v = <span class="mono">${vStr(v)}</span> en ℝ²?`,
-    options:shuffle(['Sí, son LI (independientes)','No, son LD (dependientes)']),correct:null,_cv:'Sí, son LI (independientes)',
-    explanation:`det[u|v] = (${fmtNum(u[0])})(${fmtNum(v[1])}) − (${fmtNum(u[1])})(${fmtNum(v[0])}) = ${detStr} ≠ 0, por lo tanto son LI.`,
-    get correct(){return this.options.indexOf(this._cv)}};
+/* ============================================================
+   MATERIAL 5.7 · Autoevaluación de Espacios Vectoriales
+   Todo valor matemático se obtiene con la aritmética racional exacta del
+   bloque compartido; el azar interviene solo al elegir los datos de cada
+   pregunta y al barajar las opciones. Cada pregunta lleva en «datos» sus
+   operandos y en «valores» el valor de cada opción, para que las pruebas
+   puedan recalcular la respuesta de forma independiente.
+   ============================================================ */
+
+const TOTAL = 14;
+
+/* ---------- azar (sustituible en las pruebas por un generador reproducible) ---------- */
+let _azar = Math.random;
+function rnd(){ return _azar(); }
+function ri(a,b){ return a + Math.floor(rnd()*(b-a+1)); }
+function riNZ(a,b){ let x; do{ x = ri(a,b); }while(x===0); return x; }
+function pick(a){ return a[ri(0,a.length-1)]; }
+function barajar(a){ const r=a.slice(); for(let i=r.length-1;i>0;i--){ const j=ri(0,i); [r[i],r[j]]=[r[j],r[i]]; } return r; }
+
+/* ---------- vectores y matrices de fracciones ---------- */
+const F0 = fr(0), F1 = fr(1);
+function V(){ return Array.prototype.slice.call(arguments).map(x=>fr(x)); }
+function vRandInt(n,a,b){ const r=[]; for(let i=0;i<n;i++) r.push(fr(ri(a,b))); return r; }
+function vRandNoNulo(n,a,b){ let v; do{ v = vRandInt(n,a,b); }while(vIsZero(v)); return v; }
+function vNeg(v){ return v.map(fNeg); }
+function mT(M){ return M[0].map((_,j)=>M.map(r=>r[j])); }
+function mVec(M,x){ return M.map(r=>vDot(r,x)); }
+function mMul(A,B){ const Bt = mT(B); return A.map(r=>Bt.map(c=>vDot(r,c))); }
+function mEq(A,B){ return A.length===B.length && A.every((r,i)=>vEq(r,B[i])); }
+function det2(M){ return fSub(fMul(M[0][0],M[1][1]), fMul(M[0][1],M[1][0])); }
+function inv2(M){ const d = det2(M); return [[fDiv(M[1][1],d), fDiv(fNeg(M[0][1]),d)],[fDiv(fNeg(M[1][0]),d), fDiv(M[0][0],d)]]; }
+/* Forma escalonada reducida (única), posiciones de las primeras entradas no nulas y rango */
+function reducida(M){
+  const A = M.map(r=>r.slice()), m = A.length, n = A[0].length, piv = [];
+  let f = 0;
+  for(let c=0; c<n && f<m; c++){
+    let p = -1;
+    for(let i=f;i<m;i++){ if(!fIsZ(A[i][c])){ p = i; break; } }
+    if(p<0) continue;
+    if(p!==f){ const t = A[p]; A[p] = A[f]; A[f] = t; }
+    const d = A[f][c];
+    A[f] = A[f].map(x=>fDiv(x,d));
+    for(let i=0;i<m;i++){
+      if(i!==f && !fIsZ(A[i][c])){ const k = A[i][c]; A[i] = A[i].map((x,j)=>fSub(x, fMul(k, A[f][j]))); }
+    }
+    piv.push(c); f++;
+  }
+  return {R:A, piv:piv, rango:piv.length};
 }
-
-function qLIzero(){
-  return{topic:'li',text:'Si un conjunto de vectores contiene al vector cero, entonces:',
-    options:shuffle(['Siempre es linealmente dependiente','Siempre es linealmente independiente','Puede ser LI o LD','Es una base']),
-    correct:null,_cv:'Siempre es linealmente dependiente',
-    explanation:'Si 0∈{v₁,...,vₙ}, digamos v₁=0, entonces 1·v₁ + 0·v₂ + ... + 0·vₙ = 0 con coeficientes no todos nulos (c₁=1). Por lo tanto es LD.',
-    get correct(){return this.options.indexOf(this._cv)}};
+function rango(M){ return reducida(M).rango; }
+/* ¿Es «cand» una base del subespacio generado por «gens» (vectores de ℝ^dim)? */
+function esBaseDe(cand, gens, dim){
+  cand = unicos(cand);                                   /* se decide sobre el conjunto, no sobre la lista */
+  if(cand.some(v=>v.length!==dim)) return false;
+  const r = rango(gens);
+  if(cand.length!==r || rango(cand)!==r) return false;
+  return rango(gens.concat(cand))===r;
 }
-
-// ---- BASIS AND DIMENSION ----
-function qDimRn(){
-  const n=pick([2,3,4,5]);
-  return{topic:'dim',text:`¿Cuál es la dimensión de ℝ<sup>${n}</sup>?`,
-    options:shuffle([String(n),String(n-1),String(n+1),String(2*n)]),correct:null,_cv:String(n),
-    explanation:`dim(ℝⁿ) = n. La base canónica {e₁,...,eₙ} tiene n vectores.`,
-    get correct(){return this.options.indexOf(this._cv)}};
+/* Divide un vector de enteros entre el m.c.d. de sus componentes */
+function reducir(N){
+  /* m.c.d. de las componentes no nulas: los ceros se omiten para que (0, 4) se reduzca a (0, 1) */
+  let g = 0n;
+  N.forEach(x=>{ if(x.n!==0n) g = (g===0n) ? babs(x.n) : gcd(g, x.n); });
+  if(g===0n||g===1n) return N;
+  return N.map(x=>fr(x.n/g, x.d));
 }
-
-function qDimMat(){
-  const m=pick([2,3]),n=pick([2,3]);
-  const d=m*n;
-  return{topic:'dim',text:`¿Cuál es la dimensión de M(${m},${n},ℝ) (matrices ${m}×${n})?`,
-    options:shuffle([String(d),String(m+n),String(m),String(n)]),correct:null,_cv:String(d),
-    explanation:`dim M(${m},${n},ℝ) = ${m}·${n} = ${d}. La base canónica tiene ${d} matrices con un 1 en cada posición.`,
-    get correct(){return this.options.indexOf(this._cv)}};
+/* Dirección canónica: primitiva y con la primera componente no nula positiva */
+function dirCanon(v){
+  const w = reducir(v);
+  const i = w.findIndex(x=>!fIsZ(x));
+  return (i>=0 && fSgn(w[i])<0) ? w.map(fNeg) : w;
 }
-
-function qDimPn(){
-  const n=pick([2,3,4]);
-  return{topic:'dim',text:`¿Cuál es la dimensión de P<sub>${n}</sub> (polinomios de grado ≤ ${n})?`,
-    options:shuffle([String(n+1),String(n),String(n-1),String(2*n)]),correct:null,_cv:String(n+1),
-    explanation:`dim(P${n}) = ${n+1}. La base canónica es {1, x, x², ..., x${n>1?'ⁿ':''}} que tiene ${n+1} elementos.`,
-    get correct(){return this.options.indexOf(this._cv)}};
+/* Quita los vectores repetidos: entre llaves se escriben conjuntos */
+function unicos(vs){
+  const vistos = new Set(), res = [];
+  vs.forEach(v=>{ const k = v.length+':'+v.map(fStr).join(','); if(!vistos.has(k)){ vistos.add(k); res.push(v); } });
+  return res;
 }
+function hayRepetidos(vs){ return unicos(vs).length!==vs.length; }
+function maxAbs(v){ return v.reduce((m,x)=>Math.max(m, Math.abs(fNum(x))), 0); }
 
-function qBaseConditions(){
-  return{topic:'base',text:'Un conjunto B es base de V si y solo si:',
-    options:shuffle(['B es LI y genera V (Cl(B)=V)','B genera V (no importa si es LI)','B es LI (no importa si genera)','B tiene dim(V)+1 elementos']),
-    correct:null,_cv:'B es LI y genera V (Cl(B)=V)',
-    explanation:'Por definición: B es base si (1) es linealmente independiente y (2) genera todo el espacio V. Ambas condiciones son necesarias.',
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qBaseSizeTheorem(){
-  return{topic:'base',text:'Si V tiene dimensión n, entonces toda base de V tiene:',
-    options:shuffle(['Exactamente n vectores','Al menos n vectores','A lo más n vectores','n+1 vectores']),
-    correct:null,_cv:'Exactamente n vectores',
-    explanation:'Todas las bases de V tienen el mismo número de elementos. Ese número es precisamente dim(V) = n.',
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qMoreThanDim(){
-  return{topic:'li',text:'Si V tiene dimensión n y S tiene n+1 vectores de V, entonces:',
-    options:shuffle(['S es necesariamente LD','S es necesariamente LI','S puede ser LI o LD','S es una base de V']),
-    correct:null,_cv:'S es necesariamente LD',
-    explanation:'En un espacio de dimensión n, todo conjunto con más de n vectores es linealmente dependiente. Esto es consecuencia del Teorema S≥L del libro.',
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qFewerThanDim(){
-  return{topic:'gen',text:'Si V tiene dimensión n y S tiene n−1 vectores, entonces S:',
-    options:shuffle(['No puede generar V','Siempre genera V','Es necesariamente LD','Es una base de V']),
-    correct:null,_cv:'No puede generar V',
-    explanation:'Un conjunto generador de V necesita al menos n = dim(V) vectores. Con n−1 vectores no se puede generar todo V.',
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-// ---- VECTOR SPACE EXAMPLES ----
-function qEVexample(){
-  return{topic:'ev',text:'¿Cuál de los siguientes es un espacio vectorial sobre ℝ?',
-    options:shuffle(['P₂ (polinomios de grado ≤ 2)','ℤ (los enteros)','{(x,y) : x > 0}','{(x,y) : x²+y²=1}']),
-    correct:null,_cv:'P₂ (polinomios de grado ≤ 2)',
-    explanation:'P₂ con la suma y multiplicación escalar usuales es un espacio vectorial (se verifican los 8 axiomas). ℤ no es cerrado bajo escalar (½·2=1∉ℤ... pero ½·1=½∉ℤ). Los otros no son cerrados bajo suma.',
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qCanonicalBase(){
-  return{topic:'base',text:'La base canónica de ℝ³ es:',
-    options:shuffle(['{(1,0,0), (0,1,0), (0,0,1)}','{(1,1,1), (0,1,1), (0,0,1)}','{(1,0,0), (0,1,0)}','{(1,1,0), (0,1,1), (1,0,1)}']),
-    correct:null,_cv:'{(1,0,0), (0,1,0), (0,0,1)}',
-    explanation:'La base canónica de ℝ³ es {e₁, e₂, e₃} = {(1,0,0), (0,1,0), (0,0,1)}. Los otros conjuntos pueden ser bases pero no son la canónica.',
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qSpanMeaning(){
-  return{topic:'gen',text:'Cl({v₁, v₂}) = Span({v₁, v₂}) es el conjunto de:',
-    options:shuffle(['Todas las combinaciones lineales c₁v₁ + c₂v₂','Solo v₁ y v₂','Todos los vectores ortogonales a v₁ y v₂','v₁ + v₂ solamente']),
-    correct:null,_cv:'Todas las combinaciones lineales c₁v₁ + c₂v₂',
-    explanation:'Cl(S) = Span(S) es el conjunto de todas las combinaciones lineales de los vectores de S, con coeficientes en ℝ.',
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qCoordVector(){
-  const c1=pick([3,rFrac(),rNZ(-3,3),1/2,-1/2,2/3]);
-  const c2=pick([-2,rFrac(),rNZ(-3,3),-3/4,1/3,-1/2]);
-  const cv=`(${fmtNum(c1)}, ${fmtNum(c2)})`;
-  // Generate plausible wrong answers
-  const w1=`(${fmtNum(c2)}, ${fmtNum(c1)})`;
-  const w2=`(${fmtNum(Math.abs(c1))}, ${fmtNum(Math.abs(c2))})`;
-  const w3=`(v₁, v₂)`;
-  return{topic:'coord',text:`Si B = {v₁, v₂} es base de V y u = ${fmtNum(c1)}v₁ ${c2>=0?'+ '+fmtNum(c2):'− '+fmtNum(Math.abs(c2))}v₂, entonces [u]<sub>B</sub> =`,
-    options:shuffle([cv,w1,w2,w3]),correct:null,_cv:cv,
-    explanation:`El vector de coordenadas [u]_B contiene los coeficientes de u en la base B. Como u = ${fmtNum(c1)}v₁ + (${fmtNum(c2)})v₂, entonces [u]_B = ${cv}.`,
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qSubspaceZero(){
-  return{topic:'sub',text:'¿Cuál es la dimensión del subespacio W = {0} (solo el vector cero)?',
-    options:shuffle(['0','1','No tiene dimensión','Infinita']),
-    correct:null,_cv:'0',
-    explanation:'El subespacio trivial {0} tiene dimensión 0. Su base es el conjunto vacío ∅ (no tiene vectores, pues el vector cero no puede ser parte de un conjunto LI).',
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qRowSpaceDim(){
-  return{topic:'dim',text:'Si A es una matriz 3×4 con rango 2, ¿cuál es la dimensión del espacio nulo de A?',
-    options:shuffle(['2','3','1','4']),
-    correct:null,_cv:'2',
-    explanation:'Por el Teorema de rango-nulidad: dim(Nul A) = n − rango(A) = 4 − 2 = 2, donde n=4 es el número de columnas.',
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-// ---- FRACTION-BASED QUESTIONS ----
-function qLinCombFrac(){
-  // Generate u, v linearly independent, then w = c1*u + c2*v with fraction coefficients
-  const c1=pick([1/2,-1/2,1/3,2/3,3/4,1/4,-3/4]);
-  const c2=pick([1/2,-1/2,1/3,-2/3,3/4,-1/4,2]);
-  const u=[rNZ(-2,2),rNZ(-2,2)];
-  const v=[rNZ(-2,2),rNZ(-2,2)];
-  // Ensure LI
-  if(Math.abs(u[0]*v[1]-u[1]*v[0])<0.01){v[0]+=1;}
-  const w=[c1*u[0]+c2*v[0], c1*u[1]+c2*v[1]];
-  return{topic:'gen',text:`Si u = <span class="mono">${vStr(u)}</span> y v = <span class="mono">${vStr(v)}</span>, ¿cuáles coeficientes dan w = <span class="mono">${vStr(w)}</span> = c₁u + c₂v?`,
-    options:shuffle([
-      `c₁ = ${fmtNum(c1)}, c₂ = ${fmtNum(c2)}`,
-      `c₁ = ${fmtNum(c2)}, c₂ = ${fmtNum(c1)}`,
-      `c₁ = ${fmtNum(-c1)}, c₂ = ${fmtNum(-c2)}`,
-      `c₁ = ${fmtNum(c1+1)}, c₂ = ${fmtNum(c2-1)}`
-    ]),
-    correct:null,_cv:`c₁ = ${fmtNum(c1)}, c₂ = ${fmtNum(c2)}`,
-    explanation:`w = ${fmtNum(c1)}·${vStr(u)} + ${fmtNum(c2)}·${vStr(v)} = (${fmtNum(c1*u[0])}+${fmtNum(c2*v[0])}, ${fmtNum(c1*u[1])}+${fmtNum(c2*v[1])}) = ${vStr(w)}.`,
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qSubMember(){
-  // "Does this vector with fractions belong to this subspace?"
-  const sets=[
-    {sub:'W = {(x, y) : y = 2x}', test:[1/2,1], inside:true, why:'y = 2x → 1 = 2(1/2) ✓'},
-    {sub:'W = {(x, y) : y = 2x}', test:[3/4,1], inside:false, why:'y = 2x → 1 ≠ 2(3/4) = 3/2'},
-    {sub:'W = {(x, y, z) : x + y + z = 0}', test:[1/2,-1/4,-1/4], inside:true, why:'1/2 + (-1/4) + (-1/4) = 0 ✓'},
-    {sub:'W = {(x, y, z) : x + y + z = 0}', test:[1/3,1/3,1/3], inside:false, why:'1/3 + 1/3 + 1/3 = 1 ≠ 0'},
-    {sub:'W = {(x, y) : 3x − y = 0}', test:[1/3,1], inside:true, why:'3(1/3) − 1 = 0 ✓'},
-    {sub:'W = {(x, y) : 3x − y = 0}', test:[1/2,1], inside:false, why:'3(1/2) − 1 = 1/2 ≠ 0'},
-  ];
-  const s=pick(sets);
-  const yesNo=s.inside?'Sí, pertenece a W':'No, no pertenece a W';
-  return{topic:'sub',text:`¿Pertenece el vector <span class="mono">${vStr(s.test)}</span> al subespacio <span class="mono">${s.sub}</span>?`,
-    options:shuffle(['Sí, pertenece a W','No, no pertenece a W']),correct:null,_cv:yesNo,
-    explanation:s.why,
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-function qScaleFrac(){
-  // "If v is in W, is kv in W?" with fraction scalar
-  const k=pick([1/2,-3/4,2/3,5/2,-1/3]);
-  const v=[rNZ(-2,2),rNZ(-2,2)];
-  const kv=[k*v[0],k*v[1]];
-  return{topic:'sub',text:`Si W es un subespacio y v = <span class="mono">${vStr(v)}</span> ∈ W, ¿pertenece <span class="mono">${fmtNum(k)}·v = ${vStr(kv)}</span> a W?`,
-    options:shuffle(['Sí, por cerradura bajo multiplicación escalar','No, las fracciones sacan al vector de W','Solo si k es entero','Depende del subespacio']),
-    correct:null,_cv:'Sí, por cerradura bajo multiplicación escalar',
-    explanation:`Si W es subespacio y v ∈ W, entonces kv ∈ W para todo escalar k ∈ ℝ, incluyendo k = ${fmtNum(k)}. Esto es la cerradura bajo multiplicación escalar.`,
-    get correct(){return this.options.indexOf(this._cv)}};
-}
-
-// ---- BUILD QUIZ ----
-const ALL=[qSubYes,qSubNo,qSubTest,qLIvectors,qLIvectorsTrue,qLIzero,qDimRn,qDimMat,qDimPn,qBaseConditions,qBaseSizeTheorem,qMoreThanDim,qFewerThanDim,qEVexample,qCanonicalBase,qSpanMeaning,qCoordVector,qSubspaceZero,qRowSpaceDim,qLinCombFrac,qSubMember,qScaleFrac];
-
-function buildQuiz(){
-  questions=shuffle(ALL).slice(0,TOTAL).map(gen=>{
-    const q=gen();
-    if(q._cv!==undefined&&q.correct===null)q.correct=q.options.indexOf(q._cv);
-    return q;
+/* ---------- cadenas ---------- */
+const vx = s=>'<span class="vec">'+s+'</span>';
+/* Suma de fracciones con signos legibles: "−3 + 0 − 8" */
+function sumaStr(ts){ let s=''; ts.forEach((t,i)=>{ if(i===0) s=fD(t); else if(fSgn(t)<0) s+=' − '+fD(fAbs(t)); else s+=' + '+fD(t); }); return s; }
+/* Producto de dos factores, siempre entre paréntesis: "(−1)(2)" */
+function prodStr(a,b){ return '('+fD(a)+')('+fD(b)+')'; }
+function puntoStr(u,v){ return u.map((x,i)=>prodStr(x,v[i])).join(' + '); }
+/* Escalar delante de un vector: entre paréntesis si es negativo o fraccionario */
+function kStr(c){ return (c.d!==1n || c.n<0n) ? '('+fD(c)+')' : fD(c); }
+/* Combinación lineal "3v₁ − (1/2)v₂" o expresión lineal "2x − 3y" */
+function combStr(cs, nombres){
+  let s='';
+  cs.forEach((c,i)=>{
+    if(fIsZ(c)) return;
+    const neg = fSgn(c)<0, ab = fAbs(c);
+    const co = fEq(ab,F1) ? '' : (ab.d===1n ? fD(ab) : '('+fD(ab)+')');
+    s += (s==='' ? (neg?'−':'') : (neg?' − ':' + ')) + co + nombres[i];
   });
-  current=0;scoreOk=0;scoreWrong=0;answered=false;showQuestion();
+  return s==='' ? '0' : s;
+}
+function ecStr(co, vars, d){ return combStr(co,vars)+' = '+fD(d); }
+function conjStr(vs){ return '{'+vs.map(vStr).join(', ')+'}'; }
+/* Matriz con paréntesis, como en el capítulo; el lector de pantalla recibe sus filas */
+function matHTML(M){
+  const lab = 'matriz de '+M.length+' por '+M[0].length+'; filas: '+M.map(r=>r.map(fD).join(', ')).join('; ');
+  return '<span class="mat" role="img" aria-label="'+lab+'">'+
+    M.map(r=>'<span class="mat-f">'+r.map(x=>'<span class="mat-c">'+fD(x)+'</span>').join(' ')+'</span>').join(' ')+'</span>';
+}
+function colHTML(v){
+  return '<span class="mat" role="img" aria-label="vector columna de entradas: '+v.map(fD).join(', ')+'">'+
+    v.map(x=>'<span class="mat-f"><span class="mat-c">'+fD(x)+'</span></span>').join(' ')+'</span>';
+}
+/* Componente c/√q en forma exacta simplificada y racionalizada: "−3√2/10" */
+function radComp(c,q){
+  if(fIsZ(c)) return '0';
+  const r = fracSqrtStr(fDiv(fMul(c,c), q));
+  return (fSgn(c)<0 ? '−' : '')+r.str;
+}
+function radVecStr(p,q){ return '('+p.map(c=>radComp(c,q)).join(', ')+')'; }
+function radVal(p,q){ return p.map(c=>({s:fSgn(c), c:fStr(fDiv(fMul(c,c),q))})); }
+
+/* ---------- opciones: cadena visible, clave de valor y valor legible por las pruebas ---------- */
+function oNum(f){ return {str:fD(f), key:'q'+fStr(f), val:fStr(f)}; }
+function oInt(n){ return oNum(fr(n)); }
+function oVec(v){ return {str:vStr(v), key:'v'+v.map(fStr).join(','), val:v.map(fStr)}; }
+function oCol(v){ return {str:colHTML(v), key:'v'+v.map(fStr).join(','), val:v.map(fStr)}; }
+function oMat(M){ return {str:matHTML(M), key:'m'+M.map(r=>r.map(fStr).join(',')).join(';'), val:M.map(r=>r.map(fStr))}; }
+function oConj(vs, col){
+  vs = unicos(vs);
+  const ks = vs.map(v=>v.map(fStr).join(','));
+  return {str:'{'+vs.map(v=>col?colHTML(v):vStr(v)).join(', ')+'}', key:'c'+ks.slice().sort().join('|'), val:vs.map(v=>v.map(fStr))};
+}
+function oRad(p,q){ const val = radVal(p,q); return {str:radVecStr(p,q), key:'r'+val.map(x=>x.s+':'+x.c).join(','), val:val}; }
+function oTxt(id,str){ return {str:str, key:'t'+id, val:id}; }
+
+/* Garantiza n opciones distintas por valor (no solo por escritura), con la
+   correcta presente y el orden barajado. */
+function opciones(correcta, candidatos, extra, n){
+  n = n || 4;
+  const vistas = new Set([correcta.key]);
+  const res = [correcta];
+  for(const o of candidatos){
+    if(res.length===n) break;
+    if(!o || vistas.has(o.key)) continue;
+    vistas.add(o.key); res.push(o);
+  }
+  let guarda = 0;
+  while(res.length<n && extra && guarda++<400){
+    const o = extra();
+    if(!o || vistas.has(o.key)) continue;
+    vistas.add(o.key); res.push(o);
+  }
+  if(res.length<n) return null;
+  const ord = barajar(res);
+  return {options:ord.map(o=>o.str), valores:ord.map(o=>o.val), correct:ord.indexOf(correcta)};
+}
+/* Construye el ítem; devuelve null si no se lograron las opciones distintas */
+function item(text, correcta, candidatos, extra, explanation, datos, opts){
+  const o = opciones(correcta, candidatos, extra, opts && opts.n);
+  if(!o) return null;
+  return {text:text, options:o.options, valores:o.valores, correct:o.correct, explanation:explanation, datos:datos||{}, texto:!!(opts && opts.texto)};
+}
+/* Pregunta de dos opciones (sí / no) */
+function siNo(text, esSi, strSi, strNo, explanation, datos, vals){
+  const a = {str:strSi, key:'si', val:vals?vals[0]:'si'}, b = {str:strNo, key:'no', val:vals?vals[1]:'no'};
+  return item(text, esSi?a:b, [esSi?b:a], null, explanation, datos, {n:2, texto:true});
 }
 
-function showQuestion(){
-  if(current>=TOTAL){showFinal();return;}
-  const q=questions[current];answered=false;
-  document.getElementById('qNum').textContent=current+1;
-  document.getElementById('qTotal').textContent=TOTAL;
-  document.getElementById('scoreOk').textContent=scoreOk;
-  document.getElementById('scoreWrong').textContent=scoreWrong;
-  document.getElementById('progFill').style.width=((current/TOTAL)*100)+'%';
-  const t=TOPICS[q.topic];
-  let html=`<div class="q-counter">Pregunta ${current+1} de ${TOTAL}</div>`;
-  html+=`<span class="q-topic" style="background:${t.color}15;color:${t.color};border:1px solid ${t.color}33;">${t.label}</span>`;
-  html+=`<div class="q-text">${q.text}</div>`;
-  html+=`<div class="options">`;
-  const keys='ABCD';
-  q.options.forEach((opt,i)=>{html+=`<button class="opt-btn" onclick="answer(${i})"><span class="opt-key">${keys[i]}</span><span>${opt}</span></button>`;});
-  html+=`</div><div class="feedback" id="fb"></div>`;
-  html+=`<div class="btn-row" id="btnRow" style="display:none;"><button class="btn btn-primary" onclick="nextQ()">Siguiente →</button></div>`;
-  document.getElementById('qBody').innerHTML=html;
+/* ============================================================
+   TEMAS Y REGISTRO DE GENERADORES
+   ============================================================ */
+const TEMAS = {
+  sub:   'Espacios y subespacios vectoriales',
+  gen:   'Espacio generado y combinaciones lineales',
+  li:    'Independencia lineal',
+  base:  'Base y dimensión',
+  coord: 'Coordenadas y cambio de base',
+  mat:   'Espacios asociados a una matriz',
+  ort:   'Ortogonalidad y complemento ortogonal',
+  gs:    'Gram–Schmidt y proyección sobre un subespacio'
+};
+const TEMA_DE = {};
+const BANCO = [];
+/* Registra un generador y reintenta hasta obtener un ítem válido */
+function G(nombre, tema, intento){
+  const f = function(){
+    for(let i=0;i<800;i++){ const q = intento(); if(q){ q.gen = nombre; q.topic = tema; return q; } }
+    throw new Error('generador agotado: '+nombre);
+  };
+  f.genNombre = nombre;
+  TEMA_DE[nombre] = tema;
+  BANCO.push(f);
+  return f;
 }
+const S = fStr, SV = v=>v.map(fStr), SM = M=>M.map(r=>r.map(fStr));
 
-function answer(idx){
-  if(answered)return;answered=true;
-  const q=questions[current];const isCorrect=idx===q.correct;
-  if(isCorrect)scoreOk++;else scoreWrong++;
-  document.querySelectorAll('.opt-btn').forEach((btn,i)=>{btn.classList.add('disabled');if(i===q.correct)btn.classList.add('correct');if(i===idx&&!isCorrect)btn.classList.add('wrong');});
-  const fb=document.getElementById('fb');
-  fb.className=`feedback ${isCorrect?'correct':'wrong'}`;
-  fb.innerHTML=`<strong>${isCorrect?'¡Correcto!':'Incorrecto.'}</strong> ${q.explanation}`;
-  document.getElementById('scoreOk').textContent=scoreOk;document.getElementById('scoreWrong').textContent=scoreWrong;
-  document.getElementById('btnRow').style.display='flex';
-}
-function nextQ(){current++;showQuestion();}
-
-function showFinal(){
-  const pct=Math.round((scoreOk/TOTAL)*100);
-  const stars=pct>=90?'⭐⭐⭐':pct>=70?'⭐⭐':pct>=50?'⭐':'';
-  let msg=pct>=90?'¡Excelente! Dominas los espacios vectoriales.':pct>=70?'¡Muy bien! Repasa subespacios y dimensión.':pct>=50?'Aprobado. Te recomiendo repasar las definiciones clave.':'Necesitas más práctica. Revisa el Capítulo 5.';
-  document.getElementById('progFill').style.width='100%';
-  document.getElementById('qBody').innerHTML=`<div class="final-box"><div style="font-size:0.9rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">Resultado Final</div><div class="final-score">${scoreOk} / ${TOTAL}</div><div style="margin:0.3rem 0;">${stars}</div><div class="final-msg">${msg}</div><div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary);margin-bottom:1rem;">✓ ${scoreOk} &nbsp;|&nbsp; ✗ ${scoreWrong} &nbsp;|&nbsp; ${pct}%</div><button class="btn btn-accent" onclick="buildQuiz()" style="font-size:0.9rem;padding:0.6rem 1.5rem;">🔄 Reintentar</button></div>`;
-}
-
-document.addEventListener('keydown',e=>{
-  if(!answered){const idx='abcd'.indexOf(e.key.toLowerCase());if(idx>=0&&idx<(questions[current]?.options.length||0))answer(idx);
-    if(e.key>='1'&&e.key<='4'){const i=parseInt(e.key)-1;if(i<(questions[current]?.options.length||0))answer(i);}}
-  else{if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight')nextQ();}
+/* ============================================================
+   BANCO — Espacios y subespacios vectoriales
+   ============================================================ */
+const SUB_SI = [
+  function(){
+    const co = [fr(riNZ(-4,4)), fr(riNZ(-4,4))];
+    return {amb:'ℝ²', desc:'W = {(x, y) ∈ ℝ² : '+ecStr(co,['x','y'],F0)+'}', datos:{tipo:'lin2', a:S(co[0]), b:S(co[1]), c:'0'},
+      exp:'W ≠ ∅, pues (0, 0) ∈ W. Sean u = (x₁, y₁) y v = (x₂, y₂) elementos de W y sea k ∈ ℝ. Entonces ku + v = (kx₁ + x₂, ky₁ + y₂) y, al sustituir en la ecuación que define a W, se obtiene k('+combStr(co,['x₁','y₁'])+') + ('+combStr(co,['x₂','y₂'])+') = k·0 + 0 = 0. Así, ku + v ∈ W y, por lo tanto, W ≺ ℝ².'};
+  },
+  function(){
+    const co = [fr(riNZ(-3,3)), fr(riNZ(-3,3)), fr(riNZ(-3,3))];
+    return {amb:'ℝ³', desc:'W = {(x, y, z) ∈ ℝ³ : '+ecStr(co,['x','y','z'],F0)+'}', datos:{tipo:'lin3', a:S(co[0]), b:S(co[1]), c:S(co[2]), d:'0'},
+      exp:'W ≠ ∅, pues (0, 0, 0) ∈ W. Sean u = (x₁, y₁, z₁) y v = (x₂, y₂, z₂) elementos de W y sea k ∈ ℝ. Al sustituir ku + v = (kx₁ + x₂, ky₁ + y₂, kz₁ + z₂) en la ecuación que define a W se obtiene k('+combStr(co,['x₁','y₁','z₁'])+') + ('+combStr(co,['x₂','y₂','z₂'])+') = k·0 + 0 = 0. Así, ku + v ∈ W y, por lo tanto, W ≺ ℝ³.'};
+  },
+  function(){
+    const t = fr(pick([0,1,-1,2,-2]));
+    return {amb:'P₂', desc:'W = {p ∈ P₂ : p('+fD(t)+') = 0}', datos:{tipo:'polyEval', t:S(t), c:'0'},
+      exp:'El polinomio cero pertenece a W, de modo que W ≠ ∅. Sean p, q ∈ W y sea k ∈ ℝ. Entonces (kp + q)('+fD(t)+') = k·p('+fD(t)+') + q('+fD(t)+') = k·0 + 0 = 0. Así, kp + q ∈ W y, por lo tanto, W ≺ P₂.'};
+  },
+  function(){
+    return {amb:'M(2, ℝ)', desc:'W = {A = (a<sub>ij</sub>) ∈ M(2, ℝ) : a₂₁ = 0}', datos:{tipo:'matTri'},
+      exp:'La matriz cero pertenece a W, de modo que W ≠ ∅. Sean A = (a<sub>ij</sub>) y B = (b<sub>ij</sub>) elementos de W y sea k ∈ ℝ. La entrada de la fila 2 y la columna 1 de kA + B es ka₂₁ + b₂₁ = k·0 + 0 = 0. Así, kA + B ∈ W y, por lo tanto, W ≺ M(2, ℝ).'};
+  }
+];
+const qSubSi = G('qSubSi', 'sub', function(){
+  const s = pick(SUB_SI)();
+  return siNo('¿Es '+vx(s.desc)+' un subespacio vectorial de '+s.amb+'?', true,
+    'Sí, W es un subespacio vectorial de '+s.amb, 'No, W no es un subespacio vectorial de '+s.amb, s.exp, s.datos);
 });
 
-window.addEventListener('DOMContentLoaded',buildQuiz);
+const SUB_NO = [
+  function(){
+    const co = [fr(riNZ(-4,4)), fr(riNZ(-4,4))], c = fr(riNZ(-5,5));
+    return {amb:'ℝ²', desc:'W = {(x, y) ∈ ℝ² : '+ecStr(co,['x','y'],c)+'}', datos:{tipo:'lin2', a:S(co[0]), b:S(co[1]), c:S(c), contra:{cero:true}},
+      exp:'(0, 0) ∉ W, pues al sustituir x = 0 y y = 0 en el lado izquierdo de la ecuación se obtiene 0 ≠ '+fD(c)+'. Como todo subespacio vectorial de ℝ² contiene al vector cero, W no es un subespacio vectorial de ℝ².'};
+  },
+  function(){
+    const c = fr(riNZ(-4,4));
+    return {amb:'ℝ²', desc:'W = {('+fD(c)+', y) ∈ ℝ² : y ∈ ℝ}', datos:{tipo:'primeraFija', c:S(c), contra:{cero:true}},
+      exp:'(0, 0) ∉ W, pues la primera componente de todo elemento de W es '+fD(c)+' ≠ 0. Como todo subespacio vectorial de ℝ² contiene al vector cero, W no es un subespacio vectorial de ℝ².'};
+  },
+  function(){
+    const a = ri(2,5), b = ri(1,a-1), d = a-b;
+    const u = V(a,b), v = V(-b,-a), s = vAdd(u,v);
+    return {amb:'ℝ²', desc:'W = {(x, y) ∈ ℝ² : xy ≥ 0}', datos:{tipo:'prod', contra:{u:SV(u), v:SV(v), k:'1'}},
+      exp:'u = '+vStr(u)+' ∈ W, pues '+prodStr(u[0],u[1])+' = '+(a*b)+' ≥ 0, y v = '+vStr(v)+' ∈ W, pues '+prodStr(v[0],v[1])+' = '+(a*b)+' ≥ 0. Sin embargo, u + v = '+vStr(s)+' ∉ W, pues '+prodStr(s[0],s[1])+' = −'+(d*d)+' &lt; 0. Como W no es cerrado bajo la suma, no es un subespacio vectorial de ℝ².'};
+  },
+  function(){
+    const r = ri(1,3), u = V(r,0), w = V(2*r,0);
+    return {amb:'ℝ²', desc:'W = {(x, y) ∈ ℝ² : x² + y² ≤ '+(r*r)+'}', datos:{tipo:'disco', r:''+r, contra:{u:SV(u), v:['0','0'], k:'2'}},
+      exp:'u = '+vStr(u)+' ∈ W, pues '+r+'² + 0² = '+(r*r)+' ≤ '+(r*r)+'. Sin embargo, 2u = '+vStr(w)+' ∉ W, pues '+(2*r)+'² + 0² = '+(4*r*r)+' &gt; '+(r*r)+'. Como W no es cerrado bajo la multiplicación por escalares, no es un subespacio vectorial de ℝ².'};
+  },
+  function(){
+    const u = V(ri(1,4), ri(1,4)), w = vNeg(u);
+    return {amb:'ℝ²', desc:'W = {(x, y) ∈ ℝ² : x ≥ 0 y y ≥ 0}', datos:{tipo:'cuadrante', contra:{u:SV(u), v:['0','0'], k:'-1'}},
+      exp:'u = '+vStr(u)+' ∈ W, pues sus dos componentes son mayores o iguales que cero. Sin embargo, (−1)u = '+vStr(w)+' ∉ W, pues '+fD(w[0])+' &lt; 0. Como W no es cerrado bajo la multiplicación por escalares, no es un subespacio vectorial de ℝ².'};
+  },
+  function(){
+    const a = pick([1,2,3,-1,-2,-3]), u = V(a,a*a), w = V(2*a,2*a*a);
+    return {amb:'ℝ²', desc:'W = {(x, y) ∈ ℝ² : y = x²}', datos:{tipo:'parabola', contra:{u:SV(u), v:['0','0'], k:'2'}},
+      exp:'u = '+vStr(u)+' ∈ W, pues '+fParen(u[0])+'² = '+(a*a)+'. Sin embargo, 2u = '+vStr(w)+' ∉ W, pues '+fParen(w[0])+'² = '+(4*a*a)+' ≠ '+(2*a*a)+'. Como W no es cerrado bajo la multiplicación por escalares, no es un subespacio vectorial de ℝ².'};
+  },
+  function(){
+    const u = V(riNZ(-4,4),0), v = V(0,riNZ(-4,4)), s = vAdd(u,v);
+    return {amb:'ℝ²', desc:'W = {(x, y) ∈ ℝ² : xy = 0}', datos:{tipo:'ejes', contra:{u:SV(u), v:SV(v), k:'1'}},
+      exp:'u = '+vStr(u)+' ∈ W y v = '+vStr(v)+' ∈ W, pues en ambos el producto de las componentes es 0. Sin embargo, u + v = '+vStr(s)+' ∉ W, pues '+prodStr(s[0],s[1])+' = '+fD(fMul(s[0],s[1]))+' ≠ 0. Como W no es cerrado bajo la suma, no es un subespacio vectorial de ℝ².'};
+  },
+  function(){
+    const t = fr(pick([0,1,-1,2])), c = fr(riNZ(-3,3));
+    return {amb:'P₂', desc:'W = {p ∈ P₂ : p('+fD(t)+') = '+fD(c)+'}', datos:{tipo:'polyEval', t:S(t), c:S(c), contra:{cero:true}},
+      exp:'El polinomio cero no pertenece a W, pues su valor en '+fD(t)+' es 0 ≠ '+fD(c)+'. Como todo subespacio vectorial de P₂ contiene al vector cero de P₂, que es el polinomio cero, W no es un subespacio vectorial de P₂.'};
+  }
+];
+const qSubNo = G('qSubNo', 'sub', function(){
+  const s = pick(SUB_NO)();
+  return siNo('¿Es '+vx(s.desc)+' un subespacio vectorial de '+s.amb+'?', false,
+    'Sí, W es un subespacio vectorial de '+s.amb, 'No, W no es un subespacio vectorial de '+s.amb, s.exp, s.datos);
+});
+
+const qSubCriterio = G('qSubCriterio', 'sub', function(){
+  return item('Sea V un espacio vectorial y sea W ⊆ V. ¿Cuál de las siguientes condiciones equivale a que W ≺ V?',
+    oTxt('ok', pick(['W ≠ ∅ y ku + v ∈ W para todo u, v ∈ W y todo k ∈ ℝ', 'W no es vacío y ku + v ∈ W para cualesquiera u, v ∈ W y k ∈ ℝ'])),
+    [oTxt('suma', pick(['0 ∈ W y u + v ∈ W para todo u, v ∈ W', 'W contiene al vector cero y u + v ∈ W para cualesquiera u, v ∈ W'])),
+     oTxt('escalar', pick(['0 ∈ W y ku ∈ W para todo u ∈ W y todo k ∈ ℝ', 'W contiene al vector cero y ku ∈ W para cualesquiera u ∈ W y k ∈ ℝ'])),
+     oTxt('nonulo', pick(['W ≠ ∅ y W contiene algún vector distinto de cero', 'W contiene al vector cero y al menos un vector distinto de cero']))], null,
+    'Un subconjunto W ≠ ∅ de V es un subespacio vectorial de V si y solo si ku + v ∈ W para todo u, v ∈ W y todo k ∈ ℝ. Las otras condiciones no bastan: en ℝ², el conjunto {(x, y) : x ≥ 0 y y ≥ 0} contiene a (0, 0) y es cerrado bajo la suma, pero (−1)(1, 1) = (−1, −1) no le pertenece; el conjunto {(x, y) : xy = 0} contiene a (0, 0) y es cerrado bajo la multiplicación por escalares, pero (1, 0) + (0, 1) = (1, 1) no le pertenece; y ambos contienen vectores distintos de cero.',
+    {}, {texto:true});
+});
+
+const qSubPertenece = G('qSubPertenece', 'sub', function(){
+  const n = pick([2,3]), vars = ['x','y','z'].slice(0,n);
+  const co = []; for(let i=0;i<n;i++) co.push(fr(riNZ(-4,4)));
+  const dentro = rnd()<0.5;
+  const x = []; for(let i=0;i<n-1;i++) x.push(fr(riNZ(-5,5), pick([1,2,3,4])));
+  let s = F0; for(let i=0;i<n-1;i++) s = fAdd(s, fMul(co[i], x[i]));
+  let ult = fDiv(fNeg(s), co[n-1]);
+  if(!dentro) ult = fAdd(ult, fr(riNZ(-3,3), pick([1,2,3])));
+  x.push(ult);
+  if(vIsZero(x) || x.every(c=>c.d===1n)) return null;          /* al menos una componente fraccionaria */
+  const val = vDot(co,x);
+  const amb = n===2 ? 'ℝ²' : 'ℝ³';
+  return siNo('¿Pertenece el vector '+vx(vStr(x))+' al subespacio '+vx('W = {('+vars.join(', ')+') ∈ '+amb+' : '+ecStr(co,vars,F0)+'}')+'?',
+    dentro, 'Sí, pertenece a W', 'No, no pertenece a W',
+    'Al sustituir las componentes del vector en el lado izquierdo de la ecuación se obtiene '+puntoStr(co,x)+' = '+fD(val)+(dentro ? '. Como el resultado es 0, el vector pertenece a W.' : ' ≠ 0. Por lo tanto, el vector no pertenece a W.'),
+    {coef:SV(co), vec:SV(x)});
+});
+
+const qSubEscalar = G('qSubEscalar', 'sub', function(){
+  const k = fr(riNZ(-5,5), pick([2,3,4]));
+  if(k.d===1n) return null;
+  const v = V(riNZ(-4,4), riNZ(-4,4)), kv = vScale(k,v);
+  return item('Sea W un subespacio vectorial de ℝ² y sea '+vx('v = '+vStr(v))+' un elemento de W. Si '+vx('k = '+fD(k))+', ¿qué puede afirmarse del vector '+vx('kv = '+vStr(kv))+'?',
+    oTxt('ok', pick(['Pertenece a W, porque W es un subespacio de ℝ²', 'Pertenece a W, porque W es cerrado bajo la multiplicación por escalares'])),
+    [oTxt('entero', pick(['No pertenece a W, porque k no es un número entero', 'No pertenece a W, porque solo los múltiplos enteros de v están en W'])),
+     oTxt('todo', pick(['Pertenece a W únicamente cuando W = ℝ²', 'Pertenece a W únicamente cuando W = ℝ², porque k no es un número entero'])),
+     oTxt('depende', pick(['No puede decidirse sin conocer la descripción de W', 'No puede decidirse sin conocer la ecuación o los generadores que describen a W']))], null,
+    'Como W ≺ ℝ², W es un espacio vectorial con las operaciones de ℝ²; en particular, kv ∈ W para todo v ∈ W y todo k ∈ ℝ, sea k entero o no. Aquí kv = '+kStr(k)+vStr(v)+' = '+vStr(kv)+' ∈ W.',
+    {k:S(k), v:SV(v), kv:SV(kv)}, {texto:true});
+});
+
+const qEspacioVectorialCual = G('qEspacioVectorialCual', 'sub', function(){
+  const c = pick([
+    ['P2','P₂, los polinomios de grado a lo sumo 2','P₂'],
+    ['M23','M(2, 3, ℝ), las matrices de tamaño 2 × 3','M(2, 3, ℝ)'],
+    ['R3','ℝ³','ℝ³']]);
+  return item('¿Cuál de los siguientes conjuntos, con la suma y la multiplicación por escalares reales usuales, es un espacio vectorial sobre ℝ?',
+    oTxt('ok:'+c[0], c[1]),
+    [oTxt('Z','ℤ, el conjunto de todos los números enteros'),
+     oTxt('semiplano','{(x, y) ∈ ℝ² : x &gt; 0}'),
+     oTxt('circunferencia','{(x, y) ∈ ℝ² : x² + y² = 1}')], null,
+    c[2]+' es un espacio vectorial sobre ℝ con las operaciones usuales. Ninguno de los otros tres conjuntos es cerrado bajo la multiplicación por escalares: 1 ∈ ℤ, pero (1/2)·1 = 1/2 ∉ ℤ; (1, 0) cumple x &gt; 0, pero (−1)(1, 0) = (−1, 0) no; y (1, 0) cumple x² + y² = 1, pero 2(1, 0) = (2, 0) no, pues 2² + 0² = 4 ≠ 1.',
+    {correcta:c[0]}, {texto:true});
+});
+
+/* ============================================================
+   BANCO — Espacio generado y combinaciones lineales
+   ============================================================ */
+const qGeneradoSignificado = G('qGeneradoSignificado', 'gen', function(){
+  return item('Sean u₁ y u₂ vectores de un espacio vectorial V. ¿Cómo se define el conjunto '+vx('Cl{u₁, u₂}')+'?',
+    oTxt('ok', pick(['Como el conjunto de todas las combinaciones lineales de u₁ y u₂', 'Como el conjunto de las combinaciones lineales c₁u₁ + c₂u₂, con c₁, c₂ ∈ ℝ'])),
+    [oTxt('par', pick(['Como el conjunto {u₁, u₂}', 'Como el conjunto {u₁, u₂}, formado únicamente por los dos vectores dados'])),
+     oTxt('suma', pick(['Como el conjunto {u₁ + u₂}', 'Como el conjunto {u₁ + u₂}, formado únicamente por la suma de los dos vectores'])),
+     oTxt('complemento', pick(['Como el conjunto de los vectores de V que no son múltiplos de u₁ ni de u₂', 'Como el conjunto de los vectores de V que no son combinación lineal de u₁ y u₂']))], null,
+    'Por definición, Cl{u₁, u₂} = {c₁u₁ + c₂u₂ : c₁, c₂ ∈ ℝ}, el espacio generado por u₁ y u₂. En particular, u₁, u₂ y u₁ + u₂ pertenecen a Cl{u₁, u₂}, que es un subespacio vectorial de V.',
+    {}, {texto:true});
+});
+
+const qCombLinealCoef = G('qCombLinealCoef', 'gen', function(){
+  const u = V(riNZ(-3,3), riNZ(-3,3)), v = V(riNZ(-3,3), riNZ(-3,3));
+  if(fIsZ(det2([[u[0],v[0]],[u[1],v[1]]]))) return null;
+  const cf = ()=>fr(riNZ(-5,5), pick([1,2,2,3,4]));
+  const c1 = cf(), c2 = cf();
+  if(c1.d===1n && c2.d===1n) return null;
+  const a = vScale(c1,u), b = vScale(c2,v), w = vAdd(a,b);
+  const par = (x,y)=>({str:'c₁ = '+fD(x)+', c₂ = '+fD(y), key:'p'+fStr(x)+';'+fStr(y), val:[fStr(x),fStr(y)]});
+  return item('Sean '+vx('u = '+vStr(u))+' y '+vx('v = '+vStr(v))+' vectores de ℝ². ¿Con cuáles escalares c₁ y c₂ se cumple '+vx('c₁u + c₂v = '+vStr(w))+'?',
+    par(c1,c2),
+    [par(c2,c1), par(fNeg(c1),fNeg(c2)), par(c1,fNeg(c2)), par(fAdd(c1,F1),fSub(c2,F1))],
+    ()=>par(cf(),cf()),
+    'La igualdad c₁u + c₂v = '+vStr(w)+' equivale al sistema '+ecStr([u[0],v[0]],['c₁','c₂'],w[0])+', '+ecStr([u[1],v[1]],['c₁','c₂'],w[1])+', cuya única solución es c₁ = '+fD(c1)+', c₂ = '+fD(c2)+'. Comprobación: '+kStr(c1)+vStr(u)+' + '+kStr(c2)+vStr(v)+' = '+vStr(a)+' + '+vStr(b)+' = '+vStr(w)+'.',
+    {u:SV(u), v:SV(v), w:SV(w)});
+});
+
+const qPerteneceGenerado = G('qPerteneceGenerado', 'gen', function(){
+  const u1 = vRandNoNulo(3,-2,2), u2 = vRandNoNulo(3,-2,2);
+  const n = vCross(u1,u2);
+  if(vIsZero(n)) return null;
+  const a = fr(riNZ(-2,2)), b = fr(riNZ(-2,2));
+  const x = vAdd(vScale(a,u1), vScale(b,u2));
+  if(vIsZero(x) || vEq(x,u1) || vEq(x,u2)) return null;
+  const fuera = ()=>{
+    const y = vAdd(vAdd(vScale(fr(riNZ(-2,2)),u1), vScale(fr(ri(-2,2)),u2)), V(ri(-1,1),ri(-1,1),ri(-1,1)));
+    return fIsZ(vDot(n,y)) ? null : oVec(y);
+  };
+  return item('Sean '+vx('u₁ = '+vStr(u1))+' y '+vx('u₂ = '+vStr(u2))+' vectores de ℝ³. ¿Cuál de los siguientes vectores pertenece a '+vx('Cl{u₁, u₂}')+'?',
+    oVec(x), [], fuera,
+    vStr(x)+' = '+combStr([a,b],['u₁','u₂'])+', de modo que es una combinación lineal de u₁ y u₂ y pertenece a Cl{u₁, u₂}. Para cada uno de los otros vectores w, el sistema c₁u₁ + c₂u₂ = w no tiene solución; por lo tanto, no pertenecen a Cl{u₁, u₂}.',
+    {u1:SV(u1), u2:SV(u2)});
+});
+
+/* ============================================================
+   BANCO — Independencia lineal
+   ============================================================ */
+const LI_SI = 'Sí, son l.i.', LI_NO = 'No, son l.d.';
+const qLiParDependiente = G('qLiParDependiente', 'li', function(){
+  const n = pick([2,2,3]);
+  const u = vRandNoNulo(n,-3,3);
+  const k = pick([fr(2),fr(-2),fr(3),fr(-1),fr(1,2),fr(-1,2),fr(3,2),fr(-3,2),fr(2,3),fr(-2,3)]);
+  const v = vScale(k,u);
+  return siNo('¿Son linealmente independientes los vectores '+vx('u = '+vStr(u))+' y '+vx('v = '+vStr(v))+' de ℝ'+(n===2?'²':'³')+'?',
+    false, LI_SI, LI_NO,
+    'Se cumple v = '+kStr(k)+'u, es decir, '+kStr(k)+'u + (−1)v = 0. Esta es una combinación lineal igual al vector cero con escalares no todos nulos; por lo tanto, u y v son l.d.',
+    {u:SV(u), v:SV(v), k:S(k)}, ['li','ld']);
+});
+
+const ORDINAL = ['primera','segunda','tercera'];
+const qLiParIndependiente = G('qLiParIndependiente', 'li', function(){
+  const n = pick([2,2,3]);
+  const comp = ()=> rnd()<0.2 ? fr(riNZ(-5,5), pick([2,3])) : fr(ri(-4,4));
+  const u = [], v = [];
+  for(let t=0;t<n;t++){ u.push(comp()); v.push(comp()); }
+  if(vIsZero(u) || vIsZero(v)) return null;
+  /* dos componentes i < j cuyo sistema 2 × 2 tiene determinante no nulo */
+  let par = null;
+  for(let a=0;a<n && !par;a++) for(let b=a+1;b<n && !par;b++){ const d = fSub(fMul(u[a],v[b]), fMul(v[a],u[b])); if(!fIsZ(d)) par = [a,b,d]; }
+  if(!par) return null;
+  const a = par[0], b = par[1], d = par[2];
+  return siNo('¿Son linealmente independientes los vectores '+vx('u = '+vStr(u))+' y '+vx('v = '+vStr(v))+' de ℝ'+(n===2?'²':'³')+'?',
+    true, LI_SI, LI_NO,
+    'La igualdad c₁u + c₂v = 0 se cumple componente a componente. '+(n===2 ? 'Sus dos componentes' : 'Sus componentes '+ORDINAL[a]+' y '+ORDINAL[b])+' forman el sistema homogéneo '+ecStr([u[a],v[a]],['c₁','c₂'],F0)+', '+ecStr([u[b],v[b]],['c₁','c₂'],F0)+', cuya matriz de coeficientes tiene determinante '+prodStr(u[a],v[b])+' − '+prodStr(v[a],u[b])+' = '+fD(d)+' ≠ 0. Por lo tanto, la única solución es c₁ = 0, c₂ = 0, y los vectores u y v son l.i.',
+    {u:SV(u), v:SV(v)}, ['li','ld']);
+});
+
+const qLiVectorCero = G('qLiVectorCero', 'li', function(){
+  return item('Sea S = {v₁, v₂, …, v<sub>n</sub>} un conjunto de vectores de un espacio vectorial V. Si uno de ellos es el vector cero, ¿qué puede asegurarse de S?',
+    oTxt('ok','S es l.d.'),
+    [oTxt('li','S es l.i.'),
+     oTxt('depende','S puede ser l.i. o l.d., según cuáles sean los demás vectores'),
+     oTxt('base','S es una base de V')], null,
+    'Si, por ejemplo, v₁ = 0, entonces 1·v₁ + 0·v₂ + ⋯ + 0·v<sub>n</sub> = 0 es una combinación lineal igual al vector cero con escalares no todos nulos (c₁ = 1). Por definición, S es l.d., cualesquiera que sean los demás vectores; en particular, S no es una base de V.',
+    {}, {texto:true});
+});
+
+const ESPACIOS = [['ℝ³',3],['ℝ⁴',4],['P₂',3],['P₃',4],['M(2, ℝ)',4],['M(2, 3, ℝ)',6]];
+const qMasQueDim = G('qMasQueDim', 'li', function(){
+  const e = pick(ESPACIOS), k = e[1] + ri(1,2);
+  return item('Sea S un conjunto de '+k+' elementos de '+vx('V = '+e[0])+'. ¿Qué puede asegurarse de S?',
+    oTxt('ok','S es l.d.'),
+    [oTxt('li','S es l.i.'), oTxt('genera','S genera a V'), oTxt('base','S es una base de V')], null,
+    'dim '+e[0]+' = '+e[1]+'. En un espacio vectorial de dimensión n, todo conjunto l.i. tiene a lo sumo n elementos; como S tiene '+k+' &gt; '+e[1]+' elementos, S es l.d. y, por lo mismo, no es una base de V. Que S genere o no a V depende de cuáles sean sus elementos.',
+    {espacio:e[0], dim:e[1], k:k}, {texto:true});
+});
+
+/* ============================================================
+   BANCO — Base y dimensión
+   ============================================================ */
+const SUP = {2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶'}, SUBI = {1:'₁',2:'₂',3:'₃',4:'₄',5:'₅',6:'₆'};
+const qDimRn = G('qDimRn', 'base', function(){
+  const n = ri(2,6);
+  return item('¿Cuál es la dimensión de '+vx('ℝ'+SUP[n])+'?',
+    oInt(n), [oInt(n+1), oInt(n-1), oInt(2*n)], null,
+    'La base canónica '+(n===2 ? '{e₁, e₂}' : n===3 ? '{e₁, e₂, e₃}' : '{e₁, e₂, …, e'+SUBI[n]+'}')+' de ℝ'+SUP[n]+' tiene '+n+' elementos; por lo tanto, dim ℝ'+SUP[n]+' = '+n+'.',
+    {n:n});
+});
+
+const qDimMat = G('qDimMat', 'base', function(){
+  const m = ri(2,4), n = ri(2,4), d = m*n;
+  const nom = m===n ? 'M('+n+', ℝ)' : 'M('+m+', '+n+', ℝ)';
+  return item('¿Cuál es la dimensión de '+vx(nom)+', el espacio vectorial de las matrices de tamaño '+m+' × '+n+'?',
+    oInt(d), [oInt(m+n), oInt(m), oInt(n), oInt(d-1), oInt(d+1)], null,
+    'dim M(m, n, ℝ) = mn: una base está formada por las mn matrices que tienen un 1 en una posición y 0 en las demás. Aquí, dim '+nom+' = '+m+'·'+n+' = '+d+'.',
+    {m:m, n:n});
+});
+
+const qDimPn = G('qDimPn', 'base', function(){
+  const n = ri(2,5);
+  const baseStr = n===2 ? '{1, x, x²}' : '{1, x, …, x'+SUP[n]+'}';
+  return item('¿Cuál es la dimensión de '+vx('P'+SUBI[n])+', el espacio vectorial de los polinomios de grado a lo sumo '+n+'?',
+    oInt(n+1), [oInt(n), oInt(n-1), oInt(2*n), oInt(n+2)], null,
+    'El conjunto '+baseStr+' es una base de P'+SUBI[n]+' y tiene '+(n+1)+' elementos; por lo tanto, dim P'+SUBI[n]+' = '+n+' + 1 = '+(n+1)+'.',
+    {n:n});
+});
+
+const qBaseDefinicion = G('qBaseDefinicion', 'base', function(){
+  return item('Sea V un espacio vectorial y sea B = {v₁, v₂, …, v<sub>n</sub>} ⊆ V. ¿Cuál de las siguientes condiciones define que B sea una base de V?',
+    oTxt('ok','B es l.i. y Cl(B) = V'),
+    [oTxt('genera','Basta que Cl(B) = V, aunque B sea l.d.'),
+     oTxt('li','Basta que B sea l.i., aunque Cl(B) ≠ V'),
+     oTxt('ldgenera','B es l.d. y Cl(B) = V')], null,
+    'Por definición, B es una base de V si B es linealmente independiente y B genera a V, es decir, Cl(B) = V. Las dos condiciones son necesarias: en ℝ², {(1, 0)} es l.i. pero no genera a ℝ², y {(1, 0), (0, 1), (1, 1)} genera a ℝ² pero es l.d.',
+    {}, {texto:true});
+});
+
+const qBaseCardinal = G('qBaseCardinal', 'base', function(){
+  return item('Si V es un espacio vectorial con dim V = n, ¿cuántos elementos tiene una base de V?',
+    oTxt('ok','Exactamente n, cualquiera que sea la base'),
+    [oTxt('mas','Más de n'), oTxt('menos','Menos de n'),
+     oTxt('depende','Una cantidad que depende de la base elegida')], null,
+    'Dos bases finitas de un mismo espacio vectorial tienen la misma cantidad de elementos, y esa cantidad es, por definición, dim V. Por lo tanto, toda base de V tiene exactamente n elementos.',
+    {}, {texto:true});
+});
+
+const qMenosQueDim = G('qMenosQueDim', 'base', function(){
+  const e = pick(ESPACIOS), k = e[1] - ri(1,2);
+  return item('Sea S un conjunto de '+k+' elemento'+(k===1?'':'s')+' de '+vx('V = '+e[0])+'. ¿Qué puede asegurarse de S?',
+    oTxt('ok','S no genera a V'),
+    [oTxt('genera','S genera a V'), oTxt('ld','S es l.d.'), oTxt('base','S es una base de V')], null,
+    'dim '+e[0]+' = '+e[1]+'. En un espacio vectorial de dimensión n, ningún subconjunto con menos de n elementos genera al espacio; como S tiene '+k+' &lt; '+e[1]+' elemento'+(k===1?'':'s')+', S no genera a V y, por lo mismo, no es una base de V. Que S sea l.i. o l.d. depende de cuáles sean sus elementos.',
+    {espacio:e[0], dim:e[1], k:k}, {texto:true});
+});
+
+const qBaseCanonica = G('qBaseCanonica', 'base', function(){
+  const n = pick([2,3]);
+  const can = n===2 ? [V(1,0),V(0,1)] : [V(1,0,0),V(0,1,0),V(0,0,1)];
+  const otros = n===2
+    ? [[V(1,1),V(0,1)], [V(1,0)], [V(1,1),V(1,-1)], [V(1,0),V(1,1)]]
+    : [[V(1,1,1),V(0,1,1),V(0,0,1)], [V(1,0,0),V(0,1,0)], [V(1,1,0),V(0,1,1),V(1,0,1)], [V(1,0,0),V(1,1,0),V(1,1,1)]];
+  return item('¿Cuál de los siguientes conjuntos es la base canónica de ℝ'+SUP[n]+'?',
+    oConj(can), barajar(otros).map(c=>oConj(c)), null,
+    'La base canónica de ℝ'+SUP[n]+' es {e₁, '+(n===2?'e₂':'e₂, e₃')+'} = '+conjStr(can)+': el vector e<sub>i</sub> tiene un 1 en la componente i y 0 en las demás.',
+    {n:n});
+});
+
+const qDimCero = G('qDimCero', 'base', function(){
+  return item('Sea V un espacio vectorial. ¿Cuál es la dimensión del subespacio '+vx('W = {0}')+', formado únicamente por el vector cero?',
+    oTxt('ok','0'),
+    [oTxt('uno','1'), oTxt('nodef','No está definida'), oTxt('inf','Es infinita')], null,
+    'Por convención, el conjunto vacío es una base del espacio {0}, de modo que dim {0} = 0. El conjunto {0} no puede ser una base, porque todo conjunto que contiene al vector cero es l.d.',
+    {}, {texto:true});
+});
+
+/* ============================================================
+   BANCO — Coordenadas y cambio de base
+   ============================================================ */
+const qCoordDeCombinacion = G('qCoordDeCombinacion', 'coord', function(){
+  const n = pick([2,2,3]);
+  const cf = ()=> rnd()<0.4 ? fr(riNZ(-5,5), pick([2,3,4])) : fr(riNZ(-5,5));
+  const c = []; for(let i=0;i<n;i++) c.push(cf());
+  const nombres = ['v₁','v₂','v₃'].slice(0,n);
+  const rot = c.slice(1).concat([c[0]]);
+  return item('Sea '+vx('B = {'+nombres.join(', ')+'}')+' una base ordenada de un espacio vectorial V. Si '+vx('u = '+combStr(c,nombres))+', ¿cuál es '+vx('[u]<sub>B</sub>')+'?',
+    oCol(c),
+    [oCol(c.slice().reverse()), oCol(c.map(fNeg)), oCol(c.map(fAbs)), oCol(rot), oCol(c.map((x,i)=>i===0?fNeg(x):x))],
+    ()=>oCol(c.map(x=>fAdd(x, fr(ri(-1,1))))),
+    'Las entradas de [u]<sub>B</sub> son, en el orden de los vectores de la base, los únicos escalares '+['c₁','c₂','c₃'].slice(0,n).join(', ')+' tales que u = '+nombres.map((v,i)=>['c₁','c₂','c₃'][i]+v).join(' + ')+'. Aquí '+c.map((x,i)=>['c₁','c₂','c₃'][i]+' = '+fD(x)).join(', ')+'.',
+    {c:SV(c)});
+});
+
+const qCoordenadasR2 = G('qCoordenadasR2', 'coord', function(){
+  const v1 = vRandNoNulo(2,-3,3), v2 = vRandNoNulo(2,-3,3);
+  const M = [[v1[0],v2[0]],[v1[1],v2[1]]];
+  if(fIsZ(det2(M))) return null;
+  if(vEq(v1,V(1,0)) && vEq(v2,V(0,1))) return null;
+  const cf = ()=> rnd()<0.3 ? fr(riNZ(-5,5),2) : fr(riNZ(-4,4));
+  const c = [cf(),cf()];
+  const a = vScale(c[0],v1), b = vScale(c[1],v2), u = vAdd(a,b);
+  if(maxAbs(u)>12 || vIsZero(u)) return null;
+  const filas = fIsZ(det2(mT(M))) ? null : mVec(inv2(mT(M)), u);     /* error: vectores de la base como filas */
+  return item('Considere la base ordenada '+vx('B = {v₁, v₂} = '+conjStr([v1,v2]))+' de ℝ² y el vector '+vx('u = '+vStr(u))+'. ¿Cuál es '+vx('[u]<sub>B</sub>')+'?',
+    oCol(c),
+    [oCol(u), oCol([c[1],c[0]]), filas && oCol(filas), oCol(c.map(fNeg))],
+    ()=>oCol([fAdd(c[0],fr(riNZ(-2,2))), fAdd(c[1],fr(ri(-2,2)))]),
+    'Las entradas de [u]<sub>B</sub> son los escalares c₁, c₂ tales que u = c₁v₁ + c₂v₂, es decir, la solución del sistema '+ecStr([v1[0],v2[0]],['c₁','c₂'],u[0])+', '+ecStr([v1[1],v2[1]],['c₁','c₂'],u[1])+'. Se obtiene c₁ = '+fD(c[0])+', c₂ = '+fD(c[1])+'. Comprobación: '+kStr(c[0])+vStr(v1)+' + '+kStr(c[1])+vStr(v2)+' = '+vStr(a)+' + '+vStr(b)+' = '+vStr(u)+'.',
+    {v1:SV(v1), v2:SV(v2), u:SV(u)});
+});
+
+const qMatrizTransicion = G('qMatrizTransicion', 'coord', function(){
+  const v1 = vRandNoNulo(2,-3,3), v2 = vRandNoNulo(2,-3,3);
+  const Mp = [[v1[0],v2[0]],[v1[1],v2[1]]];
+  const dp = det2(Mp);
+  if(!fEq(fAbs(dp),F1)) return null;
+  const u1 = vRandNoNulo(2,-4,4), u2 = vRandNoNulo(2,-4,4);
+  const Mb = [[u1[0],u2[0]],[u1[1],u2[1]]];
+  if(fIsZ(det2(Mb)) || mEq(Mb,Mp)) return null;
+  const A = mMul(inv2(Mp), Mb);
+  if(maxAbs(A[0].concat(A[1]))>12) return null;
+  return item('En ℝ², considere las bases ordenadas '+vx('B = {u₁, u₂} = '+conjStr([u1,u2]))+' y '+vx('B′ = {v₁, v₂} = '+conjStr([v1,v2]))+'. ¿Cuál es la matriz de transición de la base B a la base B′?',
+    oMat(A),
+    [oMat(inv2(A)), oMat(mT(A)), oMat(Mb), oMat(Mp)],
+    ()=>oMat(A.map(r=>r.map(x=>fAdd(x,fr(ri(-1,1)))))),
+    'Las columnas de la matriz de transición de la base B a la base B′ son [u₁]<sub>B′</sub> y [u₂]<sub>B′</sub>. Como u₁ = '+combStr([A[0][0],A[1][0]],['v₁','v₂'])+' y u₂ = '+combStr([A[0][1],A[1][1]],['v₁','v₂'])+', se obtiene A = '+matHTML(A)+'. Con esta matriz, [w]<sub>B′</sub> = A[w]<sub>B</sub> para todo w ∈ ℝ².',
+    {B:[SV(u1),SV(u2)], Bp:[SV(v1),SV(v2)]});
+});
+
+const qTransicionInversa = G('qTransicionInversa', 'coord', function(){
+  const A = [vRandInt(2,-3,3), vRandInt(2,-3,3)];
+  const d = det2(A);
+  if(fIsZ(d) || fCmp(fAbs(d),fr(2))>0) return null;
+  const Ai = inv2(A);
+  if(mEq(Ai,A)) return null;                     /* se evita el caso A⁻¹ = A */
+  const adj = [[A[1][1],fNeg(A[0][1])],[fNeg(A[1][0]),A[0][0]]];
+  return item('Sean B y B′ bases ordenadas de un espacio vectorial V de dimensión 2. Si '+vx('A = '+matHTML(A))+' es la matriz de transición de la base B a la base B′, ¿cuál es la matriz de transición de la base B′ a la base B?',
+    oMat(Ai),
+    /* si A⁻¹ tiene fracciones, también las tienen dos distractores; si no, ninguno */
+    fEq(fAbs(d),F1)
+      ? barajar([oMat(mT(A)), oMat(A), oMat(Ai.map(vNeg)), oMat(mT(Ai)), oMat(A.map(vNeg))])
+      : barajar([oMat(Ai.map(vNeg)), oMat(mT(Ai)), oMat(A.map(r=>r.map(x=>fDiv(x,d))))]).slice(0,2).concat(barajar([oMat(adj), oMat(mT(A)), oMat(A)])),
+    ()=>oMat(Ai.map(r=>r.map(x=>fAdd(x,fr(ri(-1,1)))))),
+    'Si A es la matriz de transición de la base B a la base B′, entonces A es invertible y A⁻¹ es la matriz de transición de la base B′ a la base B. Como det(A) = '+fD(d)+' ≠ 0, se obtiene A⁻¹ = '+matHTML(Ai)+'; en efecto, el producto de A por esta matriz es I₂.',
+    {A:SM(A)});
+});
+
+/* ============================================================
+   BANCO — Espacios asociados a una matriz
+   ============================================================ */
+/* Matriz entera m × n de rango r, con entradas acotadas */
+function matrizDeRango(m,n,r,cota){
+  for(let t=0;t<200;t++){
+    const L = [], U = [];
+    for(let i=0;i<m;i++) L.push(vRandInt(r,-2,2));
+    for(let i=0;i<r;i++) U.push(vRandInt(n,-2,2));
+    const A = mMul(L,U);
+    if(A.some(f=>maxAbs(f)>cota)) continue;
+    if(A.some(vIsZero)) continue;
+    const red = reducida(A);
+    if(red.rango!==r) continue;
+    return {A:A, R:red.R, piv:red.piv};
+  }
+  return null;
+}
+const qNulidadDeRango = G('qNulidadDeRango', 'mat', function(){
+  const m = ri(2,5), n = ri(3,6), r = ri(1, Math.min(m,n));
+  return item('Sea '+vx('A ∈ M('+m+', '+n+', ℝ)')+' una matriz con '+vx('Ran(A) = '+r)+'. ¿Cuál es '+vx('nulidad(A)')+'?',
+    oInt(n-r), [oInt(m-r), oInt(r), oInt(n), oInt(m)], ()=>oInt(ri(0,n+1)),
+    'Para toda matriz A ∈ M(m, n, ℝ) se cumple Ran(A) + nulidad(A) = n, donde n es el número de columnas de A. Por lo tanto, nulidad(A) = '+n+' − '+r+' = '+(n-r)+'.',
+    {m:m, n:n, r:r});
+});
+
+const qRangoMatriz = G('qRangoMatriz', 'mat', function(){
+  const n = pick([3,4]), r = pick([1,2,2,3]);
+  const g = matrizDeRango(3,n,r,6);
+  if(!g) return null;
+  return item('¿Cuál es el rango de la matriz '+vx('A = '+matHTML(g.A))+'?',
+    oInt(r), [0,1,2,3].filter(x=>x!==r).map(oInt), null,
+    'La matriz escalonada reducida equivalente por filas a A es R = '+matHTML(g.R)+', que tiene '+r+' fila'+(r===1?'':'s')+' no nula'+(r===1?'':'s')+'. Por lo tanto, Ran(A) = '+r+'.',
+    {A:SM(g.A)});
+});
+
+const qNulidadMatriz = G('qNulidadMatriz', 'mat', function(){
+  const n = pick([4,5]), r = pick([1,2,2,3]);
+  const g = matrizDeRango(3,n,r,6);
+  if(!g) return null;
+  return item('La matriz '+vx('A = '+matHTML(g.A))+' es equivalente por filas a la matriz escalonada reducida '+vx('R = '+matHTML(g.R))+'. ¿Cuál es '+vx('nulidad(A)')+'?',
+    oInt(n-r), [oInt(r), oInt(n), oInt(3-r), oInt(3)], ()=>oInt(ri(0,n)),
+    'R tiene '+r+' fila'+(r===1?'':'s')+' no nula'+(r===1?'':'s')+', de modo que Ran(A) = '+r+'. Como A tiene '+n+' columnas y Ran(A) + nulidad(A) = '+n+', se obtiene nulidad(A) = '+n+' − '+r+' = '+(n-r)+'.',
+    {A:SM(g.A), R:SM(g.R)});
+});
+
+function listaCols(js){ return js.length===1 ? 'la columna '+(js[0]+1) : 'las columnas '+js.slice(0,-1).map(j=>j+1).join(', ')+' y '+(js[js.length-1]+1); }
+const qBaseColumnas = G('qBaseColumnas', 'mat', function(){
+  const g = matrizDeRango(3,4,2,6);
+  if(!g) return null;
+  const At = mT(g.A), Rt = mT(g.R);
+  if(hayRepetidos(At) || hayRepetidos(g.A)) return null;      /* sin filas ni columnas repetidas */
+  const buena = g.piv.map(j=>At[j]);
+  const libres = [0,1,2,3].filter(j=>g.piv.indexOf(j)<0);
+  const cand = [g.piv.map(j=>Rt[j]), libres.map(j=>At[j]), At, g.R.filter(f=>!vIsZero(f)), [At[g.piv[0]]]];
+  const malas = cand.filter(c=>!hayRepetidos(c) && !esBaseDe(c, At, 3)).map(c=>oConj(c,true));
+  return item('La matriz '+vx('A = '+matHTML(g.A))+' es equivalente por filas a la matriz escalonada reducida '+vx('R = '+matHTML(g.R))+'. ¿Cuál de los siguientes conjuntos es una base de '+vx('C<sub>A</sub>')+'?',
+    oConj(buena,true), malas, null,
+    'Las primeras entradas no nulas de las filas no nulas de R se encuentran en '+listaCols(g.piv)+'. Por lo tanto, las columnas de A en esas posiciones forman una base de C<sub>A</sub>, y dim C<sub>A</sub> = 2. Deben tomarse de A y no de R, porque las operaciones elementales por filas no conservan, en general, el espacio de columnas. Ninguno de los otros conjuntos es una base de C<sub>A</sub>: o no es l.i., o no tiene dos elementos, o contiene algún vector que no pertenece a C<sub>A</sub>.',
+    {A:SM(g.A), R:SM(g.R)});
+});
+
+const qBaseFilas = G('qBaseFilas', 'mat', function(){
+  const g = matrizDeRango(3,4,2,6);
+  if(!g) return null;
+  const At = mT(g.A);
+  if(hayRepetidos(At) || hayRepetidos(g.A)) return null;      /* sin filas ni columnas repetidas */
+  const buena = g.R.filter(f=>!vIsZero(f));
+  const canon = g.piv.map(j=>[0,1,2,3].map(i=>fr(i===j?1:0)));
+  const cand = [g.R, g.A, g.piv.map(j=>At[j]), canon, [buena[0]]];
+  const malas = cand.filter(c=>!hayRepetidos(c) && !esBaseDe(c, g.A, 4)).map(c=>oConj(c,false));
+  return item('La matriz '+vx('A = '+matHTML(g.A))+' es equivalente por filas a la matriz escalonada reducida '+vx('R = '+matHTML(g.R))+'. ¿Cuál de los siguientes conjuntos es una base de '+vx('F<sub>A</sub>')+'?',
+    oConj(buena,false), malas, null,
+    'Como A y R son equivalentes por filas, F<sub>A</sub> = F<sub>R</sub>, y las filas no nulas de R forman una base de F<sub>A</sub>: '+conjStr(buena)+'. Así, dim F<sub>A</sub> = 2. Ninguno de los otros conjuntos es una base de F<sub>A</sub>: o no es l.i., o no tiene dos elementos, o contiene algún vector que no pertenece a F<sub>A</sub> ⊆ ℝ⁴.',
+    {A:SM(g.A), R:SM(g.R)});
+});
+
+const qPerteneceNulo = G('qPerteneceNulo', 'mat', function(){
+  const r1 = vRandNoNulo(3,-3,3), r2 = vRandNoNulo(3,-3,3);
+  const x0 = reducir(vCross(r1,r2));
+  if(vIsZero(x0) || maxAbs(x0)>6) return null;
+  const A = [r1,r2];
+  const X = vScale(fr(pick([1,-1])), x0);
+  const fuera = y=> (vIsZero(mVec(A,y)) ? null : oCol(y));
+  const soloF1 = reducir(vCross(r1, vRandNoNulo(3,-2,2)));
+  const cand = [fuera(X.map((c,i)=>i===0?fNeg(c):c)), fuera(X.slice().reverse()), (vIsZero(soloF1)||maxAbs(soloF1)>6)?null:fuera(soloF1), fuera(X.map((c,i)=>i===2?fNeg(c):c))];
+  const AX = mVec(A,X);
+  return item('¿Cuál de los siguientes vectores pertenece al espacio nulo '+vx('N<sub>A</sub>')+' de la matriz '+vx('A = '+matHTML(A))+'?',
+    oCol(X), barajar(cand), ()=>fuera(vAdd(X, vRandNoNulo(3,-1,1))),
+    'Un vector X ∈ ℝ³ pertenece a N<sub>A</sub> si y solo si AX = O. Para X = '+colHTML(X)+', las entradas de AX son '+puntoStr(r1,X)+' = '+fD(AX[0])+' y '+puntoStr(r2,X)+' = '+fD(AX[1])+'; por lo tanto, AX = O. Para cada uno de los otros vectores, AX ≠ O.',
+    {A:SM(A)});
+});
+
+/* ============================================================
+   BANCO — Ortogonalidad y complemento ortogonal
+   ============================================================ */
+const qOrtogonalCual = G('qOrtogonalCual', 'ort', function(){
+  const u = vRandNoNulo(3,-4,4);
+  const v = vRandNoNulo(3,-4,4);
+  if(!fIsZ(vDot(u,v)) || u.filter(fIsZ).length>1) return null;
+  const mal = y=> (vIsZero(y) || fIsZ(vDot(u,y))) ? null : oVec(y);
+  return item('¿Cuál de los siguientes vectores de ℝ³ es ortogonal a '+vx('u = '+vStr(u))+'?',
+    oVec(v),
+    barajar([mal(v.map((c,i)=>i===0?fNeg(c):c)), mal([v[1],v[0],v[2]]), mal(v.map((c,i)=>i===2?fNeg(c):c)), mal([v[0],v[2],v[1]])]),
+    ()=>mal(vAdd(v, vRandNoNulo(3,-1,1))),
+    'Dos vectores son ortogonales cuando su producto punto es cero. Para '+vStr(v)+' se tiene u · '+vStr(v)+' = '+puntoStr(u,v)+' = '+sumaStr(u.map((x,i)=>fMul(x,v[i])))+' = 0. Con cada uno de los otros vectores, el producto punto es distinto de cero.',
+    {u:SV(u)});
+});
+
+const qComplementoRecta = G('qComplementoRecta', 'ort', function(){
+  const a = fr(riNZ(-5,5)), b = fr(riNZ(-5,5));
+  const w = [a,b];
+  const g = vScale(fr(pick([1,-1])), [fNeg(b),a]);
+  /* la clave es la dirección canónica: dos opciones con la misma clave son el mismo subespacio */
+  const cl = y=>({str:'Cl{'+vStr(y)+'}', key:'d'+dirCanon(y).map(fStr).join(','), val:y.map(fStr)});
+  const otro = y=> (vIsZero(y) || fIsZ(vDot(y,w))) ? null : cl(y);          /* nunca otro generador de W⊥ */
+  return item('En ℝ², sea '+vx('W = Cl{'+vStr(w)+'}')+'. ¿Cuál es '+vx('W<sup>⊥</sup>')+'?',
+    cl(g),
+    [otro([b,a]), otro([a,fNeg(b)]), otro(w), otro([fNeg(a),b])],
+    ()=>otro(vRandNoNulo(2,-5,5)),
+    'Un vector u = (x, y) pertenece a W<sup>⊥</sup> si y solo si u · v = 0 para todo v ∈ W. Como los elementos de W son los múltiplos de '+vStr(w)+', esto equivale a '+ecStr(w,['x','y'],F0)+', cuyas soluciones son los múltiplos de '+vStr(g)+'. Por lo tanto, W<sup>⊥</sup> = Cl{'+vStr(g)+'}; en efecto, '+puntoStr(g,w)+' = 0.',
+    {w:SV(w)});
+});
+
+const qComplementoPlano = G('qComplementoPlano', 'ort', function(){
+  const w1 = vRandNoNulo(3,-3,3), w2 = vRandNoNulo(3,-3,3);
+  const n0 = reducir(vCross(w1,w2));
+  if(vIsZero(n0) || maxAbs(n0)>6) return null;
+  const n = vScale(fr(pick([1,-1])), n0);
+  const mal = y=> (vIsZero(y) || maxAbs(y)>7 || (fIsZ(vDot(y,w1)) && fIsZ(vDot(y,w2)))) ? null : oVec(y);
+  const solo1 = reducir(vCross(w1, vRandNoNulo(3,-2,2))), solo2 = reducir(vCross(w2, vRandNoNulo(3,-2,2)));
+  return item('Sea '+vx('W = Cl{'+vStr(w1)+', '+vStr(w2)+'}')+' ⊆ ℝ³. ¿Cuál de los siguientes vectores pertenece a '+vx('W<sup>⊥</sup>')+'?',
+    oVec(n),
+    barajar([mal(solo1), mal(solo2), mal(n.map((c,i)=>i===1?fNeg(c):c)), mal(vAdd(w1,w2))]),
+    ()=>mal(vAdd(n, vRandNoNulo(3,-1,1))),
+    'Sean w₁ = '+vStr(w1)+' y w₂ = '+vStr(w2)+'. Un vector u pertenece a W<sup>⊥</sup> si y solo si u · w₁ = 0 y u · w₂ = 0, pues entonces u · (c₁w₁ + c₂w₂) = c₁(u · w₁) + c₂(u · w₂) = 0 para todo c₁, c₂ ∈ ℝ. Para u = '+vStr(n)+': u · w₁ = '+puntoStr(n,w1)+' = 0 y u · w₂ = '+puntoStr(n,w2)+' = 0. Cada uno de los otros vectores tiene producto punto distinto de cero con w₁ o con w₂.',
+    {w1:SV(w1), w2:SV(w2)});
+});
+
+const qDimComplemento = G('qDimComplemento', 'ort', function(){
+  const n = pick([3,4]);
+  const w1 = vRandNoNulo(n,-3,3);
+  const dep = rnd()<0.4;
+  let w2, k = null;
+  if(dep){ k = fr(pick([2,-2,3,-1])); w2 = vScale(k,w1); }
+  else { w2 = vRandNoNulo(n,-3,3); if(rango([w1,w2])!==2) return null; }
+  const d = dep ? 1 : 2;
+  return item('Sea '+vx('W = Cl{'+vStr(w1)+', '+vStr(w2)+'}')+' ⊆ ℝ'+SUP[n]+'. ¿Cuál es '+vx('dim W<sup>⊥</sup>')+'?',
+    oInt(n-d), [oInt(d), oInt(n), oInt(n-(dep?2:1)), oInt(0)], ()=>oInt(ri(0,n)),
+    (dep ? 'El segundo generador es '+kStr(k)+' veces el primero, de modo que W = Cl{'+vStr(w1)+'} y dim W = 1.'
+         : 'Ninguno de los dos generadores es múltiplo del otro; por lo tanto, son l.i. y forman una base de W, de modo que dim W = 2.')+
+    ' Como W es un subespacio vectorial de ℝ'+SUP[n]+' con dim W = '+d+' &lt; '+n+', se cumple dim W<sup>⊥</sup> = '+n+' − dim W = '+n+' − '+d+' = '+(n-d)+'.',
+    {n:n, w1:SV(w1), w2:SV(w2)});
+});
+
+/* ============================================================
+   BANCO — Gram–Schmidt y proyección sobre un subespacio
+   ============================================================ */
+const qGramSchmidtU1 = G('qGramSchmidtU1', 'gs', function(){
+  const n = pick([2,3]);
+  const v1 = vRandNoNulo(n,-4,4);
+  if(v1.filter(c=>!fIsZ(c)).length<2) return null;
+  const q = vNorm2(v1);
+  const l1 = v1.reduce((s,c)=>fAdd(s,fAbs(c)), F0);
+  const perm = n===2 ? [v1[1],v1[0]] : [v1[1],v1[2],v1[0]];
+  return item('Se aplica el proceso de Gram–Schmidt a una base '+vx('B = {v₁, v₂}')+' de un subespacio W de ℝ'+SUP[n]+', con '+vx('v₁ = '+vStr(v1))+'. ¿Cuál es el vector u₁?',
+    oRad(v1,q),
+    [oRad(v1, fMul(q,q)), oRad(v1, fMul(l1,l1)), oRad(perm,q), oRad(v1,F1)],
+    null,
+    'El primer vector es u₁ = v₁/‖v₁‖. Aquí ‖v₁‖ = √('+v1.map(c=>fParen(c)+'²').join(' + ')+') = '+normStr(q)+', de modo que u₁ = '+radVecStr(v1,q)+', que es un vector unitario con la misma dirección de v₁.',
+    {v1:SV(v1)});
+});
+
+const qGramSchmidtV2 = G('qGramSchmidtV2', 'gs', function(){
+  const n = pick([2,3]);
+  const v1 = vRandNoNulo(n,-3,3), v2 = vRandNoNulo(n,-4,4);
+  const q = vNorm2(v1), d = vDot(v2,v1);
+  if(fIsZ(d) || fEq(q,F1) || rango([v1,v2])!==2) return null;
+  const pr = vScale(fDiv(d,q), v1), r = vSub(v2,pr);
+  const q2 = vNorm2(v2);
+  return item('Al aplicar el proceso de Gram–Schmidt a la base '+vx('B = {v₁, v₂} = '+conjStr([v1,v2]))+' de un subespacio W de ℝ'+SUP[n]+' se obtiene primero u₁ = v₁/‖v₁‖. ¿Cuál es el vector '+vx('v₂′ = v₂ − (v₂ · u₁)u₁')+'?',
+    oVec(r),
+    [oVec(pr), oVec(vSub(v2, vScale(d,v1))), oVec(vAdd(v2,pr)), oVec(vSub(v1, vScale(fDiv(d,q2), v2)))],
+    ()=>oVec(vAdd(r, vRandNoNulo(n,-1,1))),
+    'Como u₁ = v₁/‖v₁‖, se tiene (v₂ · u₁)u₁ = ((v₂ · v₁)/‖v₁‖²)v₁. Aquí v₂ · v₁ = '+puntoStr(v2,v1)+' = '+fD(d)+' y ‖v₁‖² = '+fD(q)+', de modo que (v₂ · u₁)u₁ = '+kStr(fDiv(d,q))+vStr(v1)+' = '+vStr(pr)+' y v₂′ = '+vStr(v2)+' − '+vStr(pr)+' = '+vStr(r)+'. Comprobación: v₂′ · v₁ = '+puntoStr(r,v1)+' = 0.',
+    {v1:SV(v1), v2:SV(v2)});
+});
+
+/* Ternas ortonormales de ℝ³ escritas como p/√q, con p de entradas enteras */
+const TERNAS = [
+  [[[1,2,2],9],[[2,1,-2],9],[[2,-2,1],9]],
+  [[[3,4,0],25],[[-4,3,0],25],[[0,0,1],1]],
+  [[[1,1,0],2],[[1,-1,0],2],[[0,0,1],1]],
+  [[[1,1,1],3],[[1,-1,0],2],[[1,1,-2],6]],
+  [[[2,3,6],49],[[3,-6,2],49],[[6,2,-3],49]]
+];
+function baseOrtonormalAzar(){
+  const t = pick(TERNAS), perm = barajar([0,1,2]), sg = [pick([1,-1]),pick([1,-1]),pick([1,-1])];
+  const us = barajar(t).slice(0,2).map(u=>({p:perm.map((j,i)=>fr(sg[i]*u[0][j])), q:fr(u[1])}));
+  return us;
+}
+const qProyBaseOrtonormal = G('qProyBaseOrtonormal', 'gs', function(){
+  const us = baseOrtonormalAzar(), u1 = us[0], u2 = us[1];
+  const v = vRandNoNulo(3,-4,4);
+  const d1 = vDot(v,u1.p), d2 = vDot(v,u2.p);
+  if(fIsZ(d1) || fIsZ(d2)) return null;
+  const a = vScale(fDiv(d1,u1.q), u1.p), b = vScale(fDiv(d2,u2.q), u2.p);
+  const pr = vAdd(a,b), p = vSub(v,pr);
+  if(vIsZero(p)) return null;
+  const cruz = vAdd(vScale(fDiv(d1,u1.q), u2.p), vScale(fDiv(d2,u2.q), u1.p));
+  return item('Sea W el subespacio de ℝ³ con base ortonormal '+vx('B = {u₁, u₂}')+', donde '+vx('u₁ = '+radVecStr(u1.p,u1.q))+' y '+vx('u₂ = '+radVecStr(u2.p,u2.q))+'. ¿Cuál es '+vx('Proy<sub>W</sub> v')+' para '+vx('v = '+vStr(v))+'?',
+    oVec(pr),
+    [oVec(p), oVec(a), oVec(vSub(a,b)), oVec(b), oVec(cruz)],
+    ()=>oVec(vAdd(pr, vRandNoNulo(3,-1,1))),
+    'Como B es una base ortonormal de W, Proy<sub>W</sub> v = (v · u₁)u₁ + (v · u₂)u₂. Aquí v · u₁ = '+radComp(d1,u1.q)+' y v · u₂ = '+radComp(d2,u2.q)+', de modo que (v · u₁)u₁ = '+vStr(a)+' y (v · u₂)u₂ = '+vStr(b)+'. Por lo tanto, Proy<sub>W</sub> v = '+vStr(a)+' + '+vStr(b)+' = '+vStr(pr)+'.',
+    {u1:{p:SV(u1.p), q:S(u1.q)}, u2:{p:SV(u2.p), q:S(u2.q)}, v:SV(v)});
+});
+
+const qDescomposicion = G('qDescomposicion', 'gs', function(){
+  const n = pick([2,2,3]);
+  const a = vRandNoNulo(n,-3,3), v = vRandNoNulo(n,-5,5);
+  const q = vNorm2(a), d = vDot(v,a);
+  if(fIsZ(d) || fEq(q,F1)) return null;
+  const w = vScale(fDiv(d,q), a), p = vSub(v,w);
+  if(vIsZero(p)) return null;
+  return item('Sea '+vx('W = Cl{'+vStr(a)+'}')+' ⊆ ℝ'+SUP[n]+' y sea '+vx('v = '+vStr(v))+'. Si v = w + p, con w ∈ W y p ∈ W<sup>⊥</sup>, ¿cuál es el vector p?',
+    oVec(p),
+    [oVec(w), oVec(vSub(v, vScale(d,a))), oVec(vNeg(p)), oVec(vAdd(v,w))],
+    ()=>oVec(vAdd(p, vRandNoNulo(n,-1,1))),
+    'Los vectores de la descomposición son w = Proy<sub>W</sub> v y p = v − w. Con a = '+vStr(a)+', el generador de W, se tiene v · a = '+puntoStr(v,a)+' = '+fD(d)+' y ‖a‖² = '+fD(q)+', de modo que w = ((v · a)/‖a‖²)a = '+kStr(fDiv(d,q))+vStr(a)+' = '+vStr(w)+' y p = '+vStr(v)+' − '+vStr(w)+' = '+vStr(p)+'. Comprobación: p · a = '+puntoStr(p,a)+' = 0, de modo que p ∈ W<sup>⊥</sup>.',
+    {a:SV(a), v:SV(v)});
+});
+
+const qMejorAproximacion = G('qMejorAproximacion', 'gs', function(){
+  return item('Sea W un subespacio vectorial de ℝ<sup>n</sup> y sea v ∈ ℝ<sup>n</sup>. ¿Para cuál vector w ∈ W es mínimo el valor de '+vx('‖v − w‖')+'?',
+    oTxt('ok','Para w = Proy<sub>W</sub> v, y solo para ese vector'),
+    [oTxt('componente','Para w = v − Proy<sub>W</sub> v'),
+     oTxt('cero','Para w = 0, cualquiera que sea v'),
+     oTxt('ninguno','Para ninguno: ‖v − w‖ no alcanza un valor mínimo en W')], null,
+    'Proy<sub>W</sub> v es la mejor aproximación de v en W: para todo w ∈ W se cumple ‖v − Proy<sub>W</sub> v‖ ≤ ‖v − w‖, y la igualdad se cumple si y solo si w = Proy<sub>W</sub> v. El vector v − Proy<sub>W</sub> v pertenece a W<sup>⊥</sup>; es la componente ortogonal de v respecto de W.',
+    {}, {texto:true});
+});
+
+/* ============================================================
+   SELECCIÓN DE PREGUNTAS
+   ============================================================ */
+const POR_TEMA = {};
+BANCO.forEach(g=>{ const t = TEMA_DE[g.genNombre]; (POR_TEMA[t] = POR_TEMA[t] || []).push(g); });
+
+/* Una pregunta de cada tema y una segunda de tantos temas, elegidos al azar,
+   como haga falta para completar el total; ningún generador se repite. */
+function seleccionar(){
+  const temas = Object.keys(TEMAS), elegidos = [];
+  const segundos = new Set(barajar(temas).slice(0, TOTAL - temas.length));
+  temas.forEach(t=>{
+    const gs = barajar(POR_TEMA[t]);
+    elegidos.push(gs[0]);
+    if(segundos.has(t)) elegidos.push(gs[1]);
+  });
+  return barajar(elegidos);
+}
+
+/* ============================================================
+   INTERFAZ
+   ============================================================ */
+let preguntas = [], actual = 0, aciertos = 0, fallos = 0, respondida = false, porTema = {};
+const $ = id=>document.getElementById(id);
+const CLAVES = 'ABCD';
+
+function iniciar(){
+  preguntas = seleccionar().map(g=>g());
+  actual = 0; aciertos = 0; fallos = 0; porTema = {};
+  Object.keys(TEMAS).forEach(t=>{ porTema[t] = {bien:0, total:0}; });
+  $('qTotal').textContent = TOTAL;
+  $('introTotal').textContent = TOTAL;
+  $('intro').hidden = false;
+  $('teclas').hidden = false;
+  $('zonaReinicio').hidden = false;
+  cerrarConfirmacion();
+  mostrar();
+}
+
+/* ---------- reinicio a mitad del intento, con confirmación ---------- */
+function cerrarConfirmacion(){ $('confirma').hidden = true; $('btnReiniciar').setAttribute('aria-expanded','false'); }
+function pedirReinicio(){
+  if(actual===0 && !respondida){ reiniciar(); return; }          /* nada que perder: no se pregunta */
+  $('confirma').hidden = false;
+  $('btnReiniciar').setAttribute('aria-expanded','true');
+  $('btnNoReiniciar').focus();
+}
+function reiniciar(){ iniciar(); $('aviso').textContent = 'Autoevaluación reiniciada. '+$('aviso').textContent; }
+function cancelarReinicio(){ cerrarConfirmacion(); $('btnReiniciar').focus(); }
+
+function marcador(){
+  $('qNum').textContent = Math.min(actual+1, TOTAL);
+  $('scoreOk').textContent = aciertos;
+  $('scoreWrong').textContent = fallos;
+  const pct = Math.round((actual/TOTAL)*100);
+  $('progFill').style.width = pct+'%';
+  $('prog').setAttribute('aria-valuenow', pct);
+}
+
+function mostrar(){
+  if(actual >= TOTAL){ final(); return; }
+  const q = preguntas[actual];
+  respondida = false;
+  marcador();
+  $('fb').className = 'feedback';
+  $('fb').textContent = '';
+  $('btnRow').hidden = true;
+  let html = '<p class="q-counter">Pregunta '+(actual+1)+' de '+TOTAL+'</p>';
+  html += '<p><span class="q-topic">Tema: '+TEMAS[q.topic]+'</span></p>';
+  html += '<h2 class="q-text" id="qEnunciado">'+q.text+'</h2>';
+  html += '<div class="options" role="group" aria-label="Opciones de respuesta">';
+  q.options.forEach((o,i)=>{
+    html += '<button type="button" class="opt-btn'+(q.texto?' texto':'')+'" data-i="'+i+'">'+
+            '<span class="opt-key">'+CLAVES[i]+'</span>'+
+            '<span class="opt-txt">'+o+'</span></button>';
+  });
+  html += '</div>';
+  $('qBody').innerHTML = html;
+  $('qBody').querySelectorAll('.opt-btn').forEach(b=>{
+    b.addEventListener('click', ()=>responder(+b.dataset.i));
+    b.addEventListener('keydown', navegarOpciones);
+  });
+  if(actual>0) $('intro').open = false;                 /* el cuadro de instrucciones se pliega tras la primera pregunta */
+  $('aviso').textContent = 'Pregunta '+(actual+1)+' de '+TOTAL+'. Tema: '+TEMAS[q.topic]+'.';
+  $('qBody').focus();
+}
+
+/* Flechas para recorrer las opciones sin salir del grupo */
+function navegarOpciones(e){
+  const botones = Array.from($('qBody').querySelectorAll('.opt-btn'));
+  const i = botones.indexOf(e.currentTarget);
+  let j = null;
+  if(e.key==='ArrowDown'||e.key==='ArrowRight') j = (i+1)%botones.length;
+  else if(e.key==='ArrowUp'||e.key==='ArrowLeft') j = (i-1+botones.length)%botones.length;
+  else if(e.key==='Home') j = 0;
+  else if(e.key==='End') j = botones.length-1;
+  if(j!==null){ e.preventDefault(); botones[j].focus(); }
+}
+
+function responder(idx){
+  if(respondida) return;
+  respondida = true;
+  const q = preguntas[actual];
+  const bien = idx === q.correct;
+  porTema[q.topic].total++;
+  if(bien){ aciertos++; porTema[q.topic].bien++; } else fallos++;
+  $('qBody').querySelectorAll('.opt-btn').forEach((b,i)=>{
+    b.classList.add('disabled');
+    b.disabled = true;
+    if(i === q.correct){ b.classList.add('correct'); b.querySelector('.opt-key').textContent = CLAVES[i]+' ✓'; }
+    if(i === idx && !bien){ b.classList.add('wrong'); b.querySelector('.opt-key').textContent = CLAVES[i]+' ✗'; }
+  });
+  const fb = $('fb');
+  fb.className = 'feedback '+(bien ? 'correct' : 'wrong');
+  fb.innerHTML = '<strong>'+(bien ? 'Respuesta correcta.' : 'Respuesta incorrecta; la opción correcta es la '+CLAVES[q.correct]+'.')+'</strong>'+
+                 '<span class="exp">'+q.explanation+'</span>';
+  $('scoreOk').textContent = aciertos;
+  $('scoreWrong').textContent = fallos;
+  $('btnRow').hidden = false;
+  $('btnNext').textContent = (actual+1 < TOTAL) ? 'Siguiente pregunta' : 'Ver resultado';
+  $('btnNext').focus();
+}
+
+function siguiente(){ if(!respondida) return; actual++; mostrar(); }
+
+function final(){
+  const pct = Math.round((aciertos/TOTAL)*100);
+  respondida = false;
+  marcador();
+  $('progFill').style.width = '100%';
+  $('prog').setAttribute('aria-valuenow', 100);
+  $('intro').hidden = true;
+  $('teclas').hidden = true;
+  $('btnRow').hidden = true;
+  $('zonaReinicio').hidden = true;
+  cerrarConfirmacion();
+  $('aviso').textContent = '';
+  const msg = pct>=90 ? 'Los temas del capítulo quedaron bien resueltos.'
+            : pct>=70 ? 'El desempeño es bueno; conviene afinar los temas con fallos.'
+            : pct>=50 ? 'Conviene repasar los temas con fallos antes de un nuevo intento.'
+                      : 'Conviene volver sobre las definiciones y los teoremas del capítulo antes de repetir la autoevaluación.';
+  const porRepasar = [];
+  let filas = '';
+  Object.keys(TEMAS).forEach(t=>{
+    const r = porTema[t], completo = r.bien===r.total;
+    if(!completo) porRepasar.push(TEMAS[t]);
+    filas += '<tr><th scope="row">'+TEMAS[t]+'</th><td>'+r.bien+' de '+r.total+'</td><td>'+(completo ? '✓ Sin fallos' : '✗ Por repasar')+'</td></tr>';
+  });
+  $('qBody').innerHTML =
+    '<div class="final-box"><h2 class="final-tit" id="qEnunciado">Resultado final</h2>'+
+    '<p class="final-score">'+aciertos+' / '+TOTAL+'</p>'+
+    '<p class="final-det">Aciertos: '+aciertos+' · Fallos: '+fallos+' · '+pct+' %</p>'+
+    '<p class="final-msg">'+msg+'</p>'+
+    '<table class="resumen"><caption>Resumen por tema</caption><thead><tr><th scope="col">Tema</th><th scope="col">Aciertos</th><th scope="col">Estado</th></tr></thead><tbody>'+filas+'</tbody></table>'+
+    '<button type="button" class="btn btn-accent" id="btnOtra">Intentar de nuevo</button></div>';
+  $('btnOtra').addEventListener('click', iniciar);
+  /* El resultado se anuncia en la región viva */
+  $('fb').className = 'feedback sr-only';
+  $('fb').textContent = 'Resultado final: '+aciertos+' aciertos de '+TOTAL+' preguntas. '+
+    (porRepasar.length ? 'Temas por repasar: '+porRepasar.join('; ')+'.' : 'Ningún tema por repasar.');
+  $('qBody').focus();
+}
+
+$('btnNext').addEventListener('click', siguiente);
+$('btnReiniciar').addEventListener('click', pedirReinicio);
+$('btnSiReiniciar').addEventListener('click', reiniciar);
+$('btnNoReiniciar').addEventListener('click', cancelarReinicio);
+
+/* Teclado general: A–D o 1–4 responden; una vez respondida, Intro avanza */
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  if(!$('confirma').hidden){ if(e.key==='Escape'){ e.preventDefault(); cancelarReinicio(); } return; }   /* con la confirmación abierta no se responde */
+  if(e.target && e.target.tagName==='BUTTON' && (e.key===' '||e.key==='Enter')) return;   /* el botón con foco actúa por sí solo */
+  if(actual >= TOTAL) return;
+  if(!respondida){
+    const n = preguntas[actual] ? preguntas[actual].options.length : 0;
+    let i = e.key.length===1 ? 'abcd'.indexOf(e.key.toLowerCase()) : -1;
+    if(i<0 && e.key>='1' && e.key<='4') i = +e.key - 1;
+    if(i>=0 && i<n){ e.preventDefault(); responder(i); }
+  }else if(e.key==='Enter' && !$('btnRow').hidden){
+    e.preventDefault(); siguiente();
+  }
+});
+
+/* Punto de entrada para las pruebas automatizadas: permite fijar un generador
+   de azar reproducible y recorrer el banco completo. */
+window.Material57 = { fijarAzar(f){ _azar = f; }, generadores: BANCO, temas: TEMAS, temaDe: TEMA_DE, TOTAL: TOTAL, seleccionar: seleccionar, iniciar: iniciar };
+
+iniciar();
 </script>
 </body>
 </html>

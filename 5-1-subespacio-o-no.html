@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material 5.1 — ¿Subespacio o no? | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
+<style>
+  /* ============================================================
+     DESIGN SYSTEM — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+     Sin CDN, sin Google Fonts, sin recursos externos: funciona con doble clic.
+     ============================================================ */
+  :root{--brick:#B22222;--brick-light:#D4443E;--navy:#000080;--navy-light:#1a1aad;--forest:#1B701B;--forest-light:#228B22;--gmitblue:#5A8AA8;--gmitblue-light:#7BA9C4;--gmitblue-pale:rgba(90,138,168,0.12);
+    --bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;
+    --highlight:#FF8C00;--highlight-edge:#8F5000;
+    --shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.10);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);
+    --font-display:Georgia,'Times New Roman','Liberation Serif',serif;
+    --font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;
+    --font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+  /* ---------- CABECERA ---------- */
+  .material-header{background:linear-gradient(135deg,var(--navy) 0%,#3F6E8C 100%);color:#fff;padding:1.1rem 1.5rem;position:relative;overflow:hidden;}
+  .material-header-inner{max-width:1340px;margin:0 auto;display:flex;align-items:center;gap:1rem;}
+  .material-icon{width:46px;height:46px;background:rgba(255,255,255,0.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);}
+  .material-header h1{font-family:var(--font-display);font-size:clamp(1rem,2.3vw,1.45rem);font-weight:700;line-height:1.25;}
+  .material-subtitle{font-size:0.8rem;margin-top:0.15rem;}
+  .material-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.65rem;font-weight:700;padding:0.2em 0.6em;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:0.5rem;vertical-align:middle;}
+  /* ---------- DISPOSICIÓN Y PANELES ---------- */
+  .material-container{max-width:1340px;margin:0 auto;padding:1.2rem 1rem 2rem;display:grid;grid-template-columns:330px 1fr;gap:1.2rem;align-items:start;}
+  @media(max-width:900px){.material-container{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1rem;}
+  .panel-head{padding:0.75rem 1rem;font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.5rem;background:var(--surface-alt);flex-wrap:wrap;}
+  .panel-body{padding:0.9rem 1rem;}
+  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.7rem 0.9rem;font-size:0.82rem;line-height:1.6;color:var(--text-secondary);margin-bottom:0.8rem;}
+  .context-box strong{color:var(--navy);}
+  .frac-hint{font-size:0.7rem;color:var(--text-muted);margin:0.4rem 0;padding:0.3rem 0.5rem;background:var(--surface-alt);border-radius:4px;border:1px dashed var(--border);line-height:1.5;}
+  .frac-hint code,.mono{font-family:var(--font-mono);}
+  /* ---------- CONTROLES ---------- */
+  .control-label{display:block;font-size:0.76rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;}
+  .vec-row{display:flex;align-items:center;gap:0.4rem;margin-bottom:0.45rem;flex-wrap:wrap;}
+  .vec-name{font-family:var(--font-mono);font-weight:700;min-width:1.4rem;}
+  .vec-row input{width:62px;padding:0.3rem 0.35rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;background:#fff;}
+  .vec-row input.invalid{border-color:var(--brick);box-shadow:0 0 0 3px rgba(178,34,34,0.12);background:rgba(178,34,34,0.04);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.5rem 0.9rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.82rem;font-weight:600;cursor:pointer;transition:var(--transition);}
+  .btn-primary{background:var(--forest);color:#fff;}.btn-primary:hover{background:var(--forest-light);}
+  .btn-secondary{background:var(--gmitblue-pale);color:var(--navy);border:1px solid rgba(90,138,168,0.35);}.btn-secondary:hover{background:rgba(90,138,168,0.22);}
+  .btn-accent{background:var(--brick);color:#fff;}.btn-accent:hover{background:var(--brick-light);}
+  .btn-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;}
+  .preset-btn{padding:0.3rem 0.6rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:0.75rem;cursor:pointer;color:var(--text);}
+  .preset-btn:hover,.preset-btn.active{border-color:var(--navy);background:var(--navy);color:#fff;}
+  /* ---------- RESULTADOS ---------- */
+  .result-block{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;margin-bottom:0.6rem;font-size:0.85rem;line-height:1.7;}
+  .result-block .rb-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.2rem;}
+  .result-block .val{font-family:var(--font-mono);color:var(--navy);font-weight:600;}
+  .msg-ok{color:var(--forest);font-weight:600;}.msg-warn{color:var(--highlight-edge);font-weight:600;}.msg-err{color:var(--brick);font-weight:600;}
+  .msg-box{padding:0.5rem 0.8rem;border-radius:var(--radius-sm);font-size:0.82rem;margin-top:0.5rem;}
+  .msg-box.err{background:rgba(178,34,34,0.08);border:1px solid rgba(178,34,34,0.3);color:var(--brick);}
+  .msg-box.info{background:var(--gmitblue-pale);border:1px solid rgba(90,138,168,0.3);color:var(--navy);}
+  .steps{font-family:var(--font-mono);font-size:0.8rem;line-height:1.8;white-space:pre-wrap;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  /* ---------- PIE ---------- */
+  .material-footer{max-width:1340px;margin:0 auto;padding:1rem 1rem 2rem;text-align:center;font-size:0.75rem;color:var(--text-muted);line-height:1.6;}
+  @media(max-width:600px){.material-header{padding:0.9rem 1rem;}.material-container{padding:0.9rem 0.7rem;gap:0.9rem;}.panel-body{padding:0.75rem;}.vec-row input{width:54px;}}
+
+  /* ---------- CSS propio del material 5.1 ---------- */
+  .material-container{grid-template-columns:390px 1fr;}
+  .material-col{min-width:0;}
+  @media(max-width:900px){
+    .material-container{display:flex;flex-direction:column;gap:0;}
+    .material-col{display:contents;}
+    #panelConjunto{order:1;}#panelLienzo{order:2;}#panelExplora{order:3;}#panelComprueba{order:4;}#panelCierre{order:5;}
+  }
+  .panel{min-width:0;}
+  .material-paso-rot{display:inline-block;background:var(--navy);color:#fff;font-family:var(--font-body);font-size:0.68rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:0.15em 0.6em;border-radius:999px;}
+  .material-selector{display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;margin-bottom:0.6rem;}
+  .material-selector select{flex:1 1 170px;min-width:0;padding:0.4rem 0.45rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-body);font-size:0.88rem;background:#fff;color:var(--text);}
+  .material-conjunto{font-family:var(--font-mono);font-size:0.92rem;color:var(--navy);font-weight:600;background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.55rem 0.7rem;line-height:1.6;overflow-wrap:anywhere;}
+  .material-conjunto small{display:block;font-family:var(--font-body);font-weight:400;color:var(--text-secondary);font-size:0.78rem;}
+  fieldset{border:none;min-width:0;}
+  .material-conjetura{margin-top:0.8rem;}
+  .material-conjetura legend{font-weight:700;font-size:0.88rem;color:var(--text);margin-bottom:0.4rem;padding:0;}
+  .material-opcion{flex:1 1 150px;padding:0.55rem 0.6rem;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font-family:var(--font-body);font-size:0.85rem;font-weight:600;color:var(--text);cursor:pointer;}
+  .material-opcion:hover:not(:disabled){border-color:var(--navy);}
+  .material-opcion[aria-pressed="true"]{border-color:var(--navy);background:var(--navy);color:#fff;}
+  .material-opcion:disabled{cursor:default;}
+  .material-opcion:disabled:not([aria-pressed="true"]){color:var(--text-muted);background:var(--surface-alt);}
+  .material-nota{font-size:0.8rem;color:var(--text-secondary);margin-top:0.5rem;line-height:1.55;}
+  #exploracion:disabled{opacity:0.55;}
+  .vec-row input{width:74px;}
+  .material-k{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;}
+  .material-k input[type=range]{flex:1 1 130px;min-width:0;accent-color:var(--navy);}
+  .material-check{display:flex;align-items:flex-start;gap:0.5rem;font-size:0.82rem;margin-top:0.5rem;cursor:pointer;line-height:1.45;}
+  .material-check input{accent-color:var(--navy);width:20px;height:20px;margin-top:0.05rem;flex-shrink:0;}
+  .btn:disabled{opacity:0.6;cursor:default;}
+  /* lienzo */
+  .material-lienzo{position:relative;width:100%;aspect-ratio:4/3;max-height:540px;background:#fff;overflow:hidden;}
+  .material-lienzo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;}
+  @media(max-width:600px){.material-lienzo{aspect-ratio:1/1;}}
+  .material-coord{margin-left:auto;font-family:var(--font-mono);font-size:0.72rem;font-weight:400;color:var(--text-muted);}
+  .material-barra{display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;padding:0.45rem 0.8rem;border-top:1px solid var(--border);font-size:0.78rem;}
+  .material-barra .material-opcion{flex:0 0 auto;padding:0.25rem 0.7rem;font-size:0.78rem;border-width:1px;}
+  .material-leyenda{display:flex;flex-wrap:wrap;gap:0.3rem 0.9rem;padding:0.45rem 0.8rem;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:0.78rem;}
+  .material-leyenda span{white-space:nowrap;font-weight:600;}
+  .material-ayuda{font-size:0.72rem;color:var(--text-muted);padding:0.4rem 0.8rem;border-top:1px solid var(--border);background:var(--surface-alt);line-height:1.55;}
+  /* pertenencia y comprobaciones */
+  .material-filas{list-style:none;font-size:0.84rem;line-height:1.6;}
+  .material-filas li{padding:0.3rem 0;border-bottom:1px dashed var(--border);overflow-wrap:anywhere;}
+  .material-filas li:last-child{border-bottom:none;}
+  .material-filas .val{font-family:var(--font-mono);font-weight:600;}
+  .material-traza{display:inline-block;width:26px;height:0;border-top:3px solid currentColor;vertical-align:middle;margin-right:0.4rem;}
+  .material-traza.t2{border-top-style:dashed;}.material-traza.t3{border-top-style:dotted;}.material-traza.t4{border-top-style:double;border-top-width:5px;}
+  .material-si{color:var(--forest);font-weight:700;}.material-no{color:var(--brick);font-weight:700;}.material-na{color:var(--text-muted);font-weight:700;}
+  .material-comprobacion{border:1px solid var(--border);border-left-width:5px;border-radius:var(--radius-sm);padding:0.5rem 0.75rem;margin-bottom:0.5rem;font-size:0.84rem;line-height:1.6;overflow-wrap:anywhere;}
+  .material-comprobacion.cumple{border-left-color:var(--forest);}
+  .material-comprobacion.falla{border-left-color:var(--brick);background:rgba(178,34,34,0.04);}
+  .material-comprobacion.noaplica{border-left-color:var(--text-muted);border-left-style:dashed;}
+  .material-comprobacion .preg{font-family:var(--font-mono);font-weight:700;color:var(--navy);}
+  .material-registro{border:1px solid var(--brick);border-radius:var(--radius-sm);background:rgba(178,34,34,0.04);padding:0.55rem 0.8rem;font-size:0.84rem;line-height:1.65;margin-bottom:0.6rem;overflow-wrap:anywhere;}
+  .material-registro p+p{margin-top:0.35rem;}
+  .material-veredicto p{font-size:0.86rem;line-height:1.65;overflow-wrap:anywhere;}
+  .material-veredicto p+p{margin-top:0.4rem;}
+  .material-criterio{border:1px solid var(--navy);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;font-size:0.86rem;line-height:1.65;background:rgba(0,0,128,0.03);}
+  .material-criterio .rb-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--navy);margin-bottom:0.2rem;}
+  .result-block{overflow-wrap:anywhere;}
+  .result-block p+p{margin-top:0.4rem;}
+  h2.material-sub{font-family:var(--font-display);font-size:0.92rem;color:var(--navy);margin:0.8rem 0 0.4rem;}
+  h2.material-sub:first-child{margin-top:0;}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
+  .material-veredicto{border:2px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;margin-bottom:0.9rem;}
+  .material-veredicto.li{border-color:var(--forest);background:rgba(34,139,34,0.05);}
+  .material-veredicto.ld{border-color:var(--brick);background:rgba(178,34,34,0.05);}
+  .material-veredicto h2{font-family:var(--font-display);font-size:1.1rem;line-height:1.35;margin-bottom:0.25rem;}
+  .material-veredicto.li h2{color:var(--forest);}.material-veredicto.ld h2{color:var(--brick);}
+  .material-vacio{color:var(--text-muted);font-size:0.85rem;}
+  .btn-primary:hover{background:#176117;}
+  .btn-accent:hover{background:#9C1D1D;}
+</style>
+</head>
+<body>
+<header class="material-header">
+  <div class="material-header-inner">
+    <div class="material-icon" aria-hidden="true">🧭</div>
+    <div>
+      <h1><span class="material-badge">Cap 5</span>¿Subespacio o no?</h1>
+      <div class="material-subtitle">Material interactivo 5.1 · Espacios vectoriales</div>
+    </div>
+  </div>
+</header>
+
+<main class="material-container">
+  <div class="material-col">
+    <section class="panel" id="panelConjunto" aria-labelledby="titConjunto">
+      <div class="panel-head" id="titConjunto"><span class="material-paso-rot">Paso 1</span> Conjunto y conjetura</div>
+      <div class="panel-body">
+        <div class="context-box">
+          Elija un conjunto <strong>W ⊆ ℝ²</strong> y registre su conjetura antes de explorar. Después coloque dos vectores
+          <strong>u, v ∈ W</strong> y un escalar <strong>k</strong>, y observe si <strong>u + v</strong>, <strong>ku</strong> y
+          <strong>ku + v</strong> permanecen en W o se salen de él.
+        </div>
+        <div class="material-selector">
+          <label class="control-label" for="selConjunto" style="flex-basis:100%;margin:0;">Conjunto W</label>
+          <select id="selConjunto"></select>
+          <button class="btn btn-secondary" id="btnAnt" type="button" aria-label="Conjunto anterior">‹ Anterior</button>
+          <button class="btn btn-secondary" id="btnSig" type="button" aria-label="Conjunto siguiente">Siguiente ›</button>
+        </div>
+        <div class="material-conjunto" id="descConjunto" aria-live="polite"></div>
+        <fieldset class="material-conjetura">
+          <legend>Conjetura: ¿es W un subespacio vectorial de ℝ²?</legend>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="material-opcion" id="conjSi" type="button" aria-pressed="false">Sí es subespacio</button>
+            <button class="material-opcion" id="conjNo" type="button" aria-pressed="false">No es subespacio</button>
+          </div>
+          <p class="material-nota" id="conjEstado" aria-live="polite"></p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="panel" id="panelExplora" aria-labelledby="titExplora">
+      <div class="panel-head" id="titExplora"><span class="material-paso-rot">Paso 2</span> Exploración</div>
+      <div class="panel-body">
+        <fieldset id="exploracion" disabled>
+          <legend class="sr-only">Vectores u, v y escalar k</legend>
+          <span class="control-label">Vectores</span>
+          <div class="vec-row">
+            <span class="vec-name" style="color:var(--navy)">u =</span>
+            <input type="text" id="ux" inputmode="text" autocomplete="off" aria-label="Primera coordenada de u">
+            <input type="text" id="uy" inputmode="text" autocomplete="off" aria-label="Segunda coordenada de u">
+            <button class="btn btn-secondary" id="btnLlevarU" type="button">Llevar u a W</button>
+          </div>
+          <div class="vec-row">
+            <span class="vec-name" style="color:var(--forest)">v =</span>
+            <input type="text" id="vx" inputmode="text" autocomplete="off" aria-label="Primera coordenada de v">
+            <input type="text" id="vy" inputmode="text" autocomplete="off" aria-label="Segunda coordenada de v">
+            <button class="btn btn-secondary" id="btnLlevarV" type="button">Llevar v a W</button>
+          </div>
+          <span class="control-label" style="margin-top:0.6rem;">Escalar</span>
+          <div class="material-k vec-row">
+            <label class="vec-name" for="kCampo">k =</label>
+            <input type="text" id="kCampo" inputmode="text" autocomplete="off">
+            <input type="range" id="kDesliza" min="-3" max="3" step="0.25" value="2" aria-label="Escalar k, de −3 a 3 en pasos de 1/4">
+          </div>
+          <div class="frac-hint">Admite enteros, decimales y fracciones: <code>3</code>, <code>-1,5</code>, <code>1/2</code>, <code>-3/4</code>. La pertenencia a W se decide con aritmética exacta.</div>
+          <div id="aviso" aria-live="polite"></div>
+          <label class="material-check"><input type="checkbox" id="chkMantener" checked> <span>Mantener u y v dentro de W al arrastrarlos o moverlos con el teclado</span></label>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btnAzar" type="button">Elegir u, v ∈ W al azar</button>
+            <button class="btn btn-primary" id="btnBuscar" type="button">Buscar contraejemplo</button>
+          </div>
+        </fieldset>
+        <p class="material-nota" id="notaExplora">Registre primero su conjetura en el paso 1; después se habilitan los controles.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="material-col">
+    <section class="panel" id="panelLienzo" aria-labelledby="titLienzo">
+      <div class="panel-head" id="titLienzo">Visualización en ℝ²<span class="material-coord" id="coordLee"></span></div>
+      <div class="material-lienzo" id="lienzoMarco">
+        <canvas id="cv" tabindex="0" role="application" aria-label="Plano cartesiano con el conjunto W."></canvas>
+      </div>
+      <div class="material-barra" role="group" aria-label="Vector que se mueve con las flechas del teclado">
+        <span>Vector activo:</span>
+        <button class="material-opcion" id="selU" type="button" aria-pressed="true">u</button>
+        <button class="material-opcion" id="selV" type="button" aria-pressed="false">v</button>
+        <label class="material-check" style="margin:0 0 0 0.6rem;"><input type="checkbox" id="chkGuias" checked> <span>Mostrar ku y ku + v</span></label>
+      </div>
+      <div class="material-leyenda" id="leyenda" aria-hidden="true"></div>
+      <p class="sr-only" id="resumenVivo" role="status" aria-live="polite"></p>
+      <p class="material-ayuda">La región sombreada (o la línea gruesa) es W. Arrastre la punta de <strong>u</strong> o de <strong>v</strong>: la posición del puntero se ajusta a múltiplos de 1/2 y, si está activa la casilla «Mantener u y v dentro de W», se lleva después a un vector cercano de W, cuyas coordenadas pueden ser cuartos o sextos. Con el lienzo enfocado, las teclas <strong>u</strong> y <strong>v</strong> eligen el vector activo, las flechas lo desplazan y las teclas <strong>+</strong> y <strong>−</strong> cambian k en 1/4. <span id="notaEscala"></span></p>
+    </section>
+
+    <section class="panel" id="panelComprueba" aria-labelledby="titComprueba">
+      <div class="panel-head" id="titComprueba">Pertenencia y comprobaciones</div>
+      <div class="panel-body" id="comprobaciones"></div>
+    </section>
+
+    <section class="panel" id="panelCierre" aria-labelledby="titCierre">
+      <div class="panel-head" id="titCierre"><span class="material-paso-rot">Paso 3</span> Cierre</div>
+      <div class="panel-body" id="cierre"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="material-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 5.1 · ¿Subespacio o no?<br>
+  Capítulo 5 · Espacios vectoriales
+</footer>
+
+<script>
+/* ============================================================
+   BLOQUE COMPARTIDO — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+   Capítulo 4 · Geometría vectorial
+   Se pega íntegro dentro del <script> de cada material (sin dependencias).
+   Secciones:
+     1. Aritmética racional exacta (BigInt)      fr, fAdd, fSub, fMul, fDiv, fNeg, fAbs, fIsZ, fSgn, fEq, fCmp, fStr, fD, fParen, fNum, parseFrac
+     2. Radicales exactos                          sqrtExact, sqrtStr, fracSqrtStr
+     3. Vectores de fracciones                     vAdd, vSub, vScale, vDot, vNorm2, vCross, vIsZero, vEq, vParallel, vStr
+     4. Validación de entradas                     validateInput, readVecInputs
+     5. Motor de lienzo 3D (proyección ortográfica) Canvas3D
+   ============================================================ */
+
+/* ---------- 1. Aritmética racional exacta ---------- */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(d===0n)throw new Error('denominador cero');if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fDiv(a,b){if(b.n===0n)throw new Error('división por cero');return fMul(a,{n:b.d,d:b.n});}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fSgn(a){return a.n>0n?1:(a.n<0n?-1:0);}
+function fEq(a,b){return a.n===b.n&&a.d===b.d;}
+function fCmp(a,b){const l=a.n*b.d,r=b.n*a.d;return l<r?-1:(l>r?1:0);}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Con signo menos tipográfico; entre paréntesis cuando es negativo, para que 8·(−3) no se lea 8·−3 */
+function fD(f){return fStr(f).replace('-','−');}
+function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
+function fNum(f){return Number(f.n)/Number(f.d);}
+/* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+/* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
+function parseFrac(s){
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
+  return null;
+}
+
+/* ---------- 2. Radicales exactos ---------- */
+/* Raíz cuadrada entera exacta (BigInt) y descomposición n = a²·b con b libre de cuadrados */
+function bsqrt(n){if(n<0n)throw new Error('raíz de negativo');if(n<2n)return n;/* Newton en BigInt: sin pasar por Number, válido para enteros enormes */let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const y=(x+n/x)>>1n;if(y>=x)break;x=y;}while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x;}
+function sqrtExact(n){ /* n BigInt ≥ 0 → {a,b} con √n = a√b */
+  n=BigInt(n);let a=1n,b=n;
+  /* primero, ¿es cuadrado perfecto? (exacto y rápido para cualquier tamaño) */
+  const r0=bsqrt(b);if(r0*r0===b)return{a:r0,b:1n};
+  /* división de prueba acotada: b queda libre de cuadrados salvo factores primos > 10^5;
+     el resultado a√b sigue siendo exacto, solo puede quedar sin simplificar del todo */
+  for(let p=2n;p*p<=b&&p<=100000n;p++){while(b%(p*p)===0n){b/=p*p;a*=p;}}
+  const r1=bsqrt(b);if(r1*r1===b){a*=r1;b=1n;}
+  return{a,b};
+}
+/* Cadena exacta de √f para f fracción ≥ 0: p. ej. √(8/9) → "2√2/3"; devuelve también si es racional */
+function fracSqrtStr(f){
+  if(f.n<0n)throw new Error('raíz de negativo');
+  if(f.n===0n)return{str:'0',exact:true,rational:true};
+  /* √(n/d) = √(n·d)/d */
+  const nd=f.n*f.d;const {a,b}=sqrtExact(nd);
+  const num=fr(a,f.d); /* a/d */
+  if(b===1n)return{str:fD(num),exact:true,rational:true};
+  /* forma a√b/d */
+  const coef=(num.n===1n)?'':(''+num.n);
+  const str=coef+'√'+b+(num.d===1n?'':'/'+num.d);
+  return{str,exact:true,rational:false};
+}
+/* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+
+/* ---------- 3. Vectores de fracciones ---------- */
+function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
+function vSub(u,v){return u.map((x,i)=>fSub(x,v[i]));}
+function vScale(k,u){return u.map(x=>fMul(k,x));}
+function vDot(u,v){return u.reduce((s,x,i)=>fAdd(s,fMul(x,v[i])),fr(0));}
+function vNorm2(u){return vDot(u,u);}
+function vNormNum(u){return Math.sqrt(fNum(vNorm2(u)));}
+function vCross(u,v){return[fSub(fMul(u[1],v[2]),fMul(u[2],v[1])),fSub(fMul(u[2],v[0]),fMul(u[0],v[2])),fSub(fMul(u[0],v[1]),fMul(u[1],v[0]))];}
+function vIsZero(u){return u.every(fIsZ);}
+function vEq(u,v){return u.every((x,i)=>fEq(x,v[i]));}
+/* Paralelos según el capítulo: u = t v o v = t u. Con el vector cero siempre es cierto. */
+function vParallel(u,v){
+  if(vIsZero(u)||vIsZero(v))return true;
+  if(u.length===3){return vIsZero(vCross(u,v));}
+  if(u.length===2){return fIsZ(fSub(fMul(u[0],v[1]),fMul(u[1],v[0])));}
+  /* general: todos los menores 2x2 nulos */
+  for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++)if(!fIsZ(fSub(fMul(u[i],v[j]),fMul(u[j],v[i]))))return false;
+  return true;
+}
+function vStr(u){return'('+u.map(fD).join(', ')+')';}
+function vNum(u){return u.map(fNum);}
+/* Ángulo en grados (solo si ambos no nulos); devuelve null en otro caso */
+function vAngleDeg(u,v){if(vIsZero(u)||vIsZero(v))return null;const d=vDot(u,v);if(fIsZ(d))return 90;if(vParallel(u,v))return fSgn(d)>0?0:180;const c=Math.max(-1,Math.min(1,fNum(d)/(vNormNum(u)*vNormNum(v))));return Math.acos(c)*180/Math.PI;}
+
+/* ---------- 4. Validación de entradas ---------- */
+/* Marca el campo como inválido si el texto no es un número admitido (vacío y "-" se consideran «en edición») */
+function validateInput(el){const v=parseFrac(el.value);const t=el.value.trim();el.classList.toggle('invalid',v===null&&t!==''&&t!=='-');return v;}
+/* Lee n campos por id; devuelve {vec, ok, faltan:[ids]} — no se calcula nada si ok es false */
+function readVecInputs(ids){const vec=[],faltan=[];ids.forEach(id=>{const el=document.getElementById(id);const v=parseFrac(el.value);if(v===null){faltan.push(id);el.classList.add('invalid');}else{el.classList.remove('invalid');vec.push(v);}});return{vec,ok:faltan.length===0,faltan};}
+
+/* ---------- 5. Motor de lienzo 3D (proyección ortográfica, sin librerías) ---------- */
+/* Uso:
+     const c3 = new Canvas3D(canvasEl, {range: 6});
+     c3.onDraw = (g) => { g.axes(); g.grid(); g.arrow([0,0,0],[3,2,1],'#B22222','u'); g.point([1,2,3],'#000080','P'); g.plane(Q,u,w,'rgba(...)'); g.polyline(pts, color, dash); };
+     c3.draw();  // el arrastre con ratón/teclado (flechas) rota; rueda o +/- hace zoom; el propio motor vuelve a llamar onDraw.
+   Convención: z hacia arriba en pantalla; la cámara gira alrededor del origen (ángulos theta azimutal, phi de elevación).
+*/
+class Canvas3D{
+  constructor(canvas,opts){
+    this.cv=canvas;this.ctx=canvas.getContext('2d');
+    opts=opts||{};
+    this.theta=(opts.theta!==undefined)?opts.theta:-0.6;  /* azimut (rad) */
+    this.phi=(opts.phi!==undefined)?opts.phi:0.45;        /* elevación (rad) */
+    this.range=opts.range||6;                             /* semiancho visible en unidades */
+    this.axisLen=opts.axisLen||this.range;
+    this.gridStep=opts.gridStep||1;
+    this.onDraw=null;
+    this.font=opts.font||"'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";
+    this._drag=null;
+    const el=canvas;
+    el.style.touchAction='none';
+    el.addEventListener('pointerdown',e=>{this._drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',e=>{if(!this._drag)return;const dx=e.clientX-this._drag.x,dy=e.clientY-this._drag.y;this.theta-=dx*0.008;this.phi=Math.max(-1.5,Math.min(1.5,this.phi+dy*0.008));this._drag={x:e.clientX,y:e.clientY};this.draw();});
+    el.addEventListener('pointerup',()=>{this._drag=null;});
+    el.addEventListener('pointercancel',()=>{this._drag=null;});
+    el.addEventListener('wheel',e=>{e.preventDefault();this.range=Math.max(1,Math.min(60,this.range*(e.deltaY>0?1.1:0.9)));this.draw();},{passive:false});
+    /* teclado: flechas rotan, + y − acercan/alejan, 0 reinicia */
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+    if(!el.hasAttribute('role'))el.setAttribute('role','img');
+    el.addEventListener('keydown',e=>{
+      const k=e.key;let h=true;
+      if(k==='ArrowLeft')this.theta+=0.1;else if(k==='ArrowRight')this.theta-=0.1;
+      else if(k==='ArrowUp')this.phi=Math.min(1.5,this.phi+0.1);else if(k==='ArrowDown')this.phi=Math.max(-1.5,this.phi-0.1);
+      else if(k==='+'||k==='=')this.range=Math.max(1,this.range*0.9);else if(k==='-'||k==='_')this.range=Math.min(60,this.range*1.1);
+      else if(k==='0'){this.theta=-0.6;this.phi=0.45;}
+      else h=false;
+      if(h){e.preventDefault();this.draw();}
+    });
+    this._ro=null;
+    if(typeof ResizeObserver!=='undefined'){this._ro=new ResizeObserver(()=>this.draw());this._ro.observe(el);}
+  }
+  /* proyección: rotación por theta alrededor de z, luego elevación phi; ortográfica */
+  proj(p){
+    const [x,y,z]=p;const ct=Math.cos(this.theta),st=Math.sin(this.theta),cp=Math.cos(this.phi),sp=Math.sin(this.phi);
+    const x1=x*ct-y*st, y1=x*st+y*ct;           /* giro alrededor de z */
+    const X=x1;                                   /* horizontal de pantalla */
+    const Y=z*cp - y1*sp;                         /* vertical de pantalla (z arriba) */
+    const depth=y1*cp + z*sp;                     /* hacia el observador (mayor = más cerca) */
+    return{X,Y,depth};
+  }
+  toScreen(p){const q=this.proj(p);const W=this.W,H=this.H;const s=Math.min(W,H)/(2*this.range);return[W/2+q.X*s,H/2-q.Y*s,q.depth];}
+  _prep(){
+    const cv=this.cv;const rect=cv.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+    const W=Math.max(50,Math.round(rect.width)),H=Math.max(50,Math.round(rect.height));
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+    this.W=W;this.H=H;this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx.clearRect(0,0,W,H);
+  }
+  draw(){this._prep();if(this.onDraw)this.onDraw(this);}
+  /* --- primitivas --- */
+  line(p,q,color,width,dash){const c=this.ctx;const [x1,y1]=this.toScreen(p),[x2,y2]=this.toScreen(q);c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+  polyline(pts,color,width,dash,close){const c=this.ctx;c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});if(close)c.closePath();c.stroke();c.restore();}
+  polygon(pts,fill,stroke){const c=this.ctx;c.save();c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}c.restore();}
+  text(p,label,color,dx,dy,font){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color||'#1E1E1E';c.font=font||('bold 13px '+this.font);c.textAlign='center';c.textBaseline='middle';c.fillText(label,x+(dx||0),y+(dy||0));c.restore();}
+  point(p,color,label,r){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color;c.beginPath();c.arc(x,y,r||4.5,0,2*Math.PI);c.fill();c.restore();if(label)this.text(p,label,color,12,-10);}
+  arrow(from,to,color,label,width,dash){
+    const c=this.ctx;const [x1,y1]=this.toScreen(from),[x2,y2]=this.toScreen(to);
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<0.5){this.point(from,color,label,3);return;}
+    const ang=Math.atan2(dy,dx),head=Math.min(12,len*0.35);
+    c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=width||2.5;c.lineCap='round';if(dash)c.setLineDash(dash);
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-head*Math.cos(ang),y2-head*Math.sin(ang));c.stroke();
+    c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.4),y2-head*Math.sin(ang-0.4));c.lineTo(x2-head*Math.cos(ang+0.4),y2-head*Math.sin(ang+0.4));c.closePath();c.fill();c.restore();
+    if(label)this.text(to,label,color,14*Math.cos(ang-0.6)+0,14*Math.sin(ang-0.6)-4);
+  }
+  axes(len){len=len||this.axisLen||this.range;const col='#8a8a8a';
+    this.line([-len,0,0],[len,0,0],col,1);this.line([0,-len,0],[0,len,0],col,1);this.line([0,0,-len],[0,0,len],col,1);
+    this.arrow([0,0,0],[len,0,0],col,'',1.2);this.arrow([0,0,0],[0,len,0],col,'',1.2);this.arrow([0,0,0],[0,0,len],col,'',1.2);
+    const f='italic 13px '+this.font;this.text([len,0,0],'x','#555',10,8,f);this.text([0,len,0],'y','#555',10,8,f);this.text([0,0,len],'z','#555',10,-8,f);
+    /* marcas unitarias */
+    /* marcas cada «paso» unidades, nunca más de ~12 por semieje (evita miles de primitivas con rangos grandes) */
+    const st=this.niceStep(len);const c=this.ctx;c.save();c.fillStyle='#9a9a9a';for(let i=-Math.floor(len/st)*st;i<=len;i+=st){if(i===0)continue;[[i,0,0],[0,i,0],[0,0,i]].forEach(p=>{const[x,y]=this.toScreen(p);c.beginPath();c.arc(x,y,1.5,0,2*Math.PI);c.fill();});}c.restore();
+  }
+  /* paso «bonito» (1, 2, 5, 10, …) tal que haya como máximo unas 12 divisiones por semieje */
+  niceStep(len){if(!(len>12))return 1;const raw=len/12,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,5,10]){if(m*p>=raw)return m*p;}return 10*p;}
+  grid(n,step){n=n||Math.floor(this.axisLen||this.range);step=step||this.niceStep(n);const col='rgba(0,0,0,0.07)';const m=Math.floor(n/step)*step;for(let i=-m;i<=m+1e-9;i+=step){this.line([i,-m,0],[i,m,0],col,1);this.line([-m,i,0],[m,i,0],col,1);}}
+  /* paralelogramo determinado por u y v desde el origen o desde base */
+  parallelogram(u,v,fill,stroke,base){base=base||[0,0,0];const a=base,b=[base[0]+u[0],base[1]+u[1],base[2]+u[2]],d=[base[0]+v[0],base[1]+v[1],base[2]+v[2]],c=[b[0]+v[0],b[1]+v[1],b[2]+v[2]];this.polygon([a,b,c,d],fill,stroke);}
+  /* paralelepípedo u, v, w: seis caras ordenadas por profundidad */
+  parallelepiped(u,v,w,fill,stroke){
+    const P=(a,b,c)=>[a*u[0]+b*v[0]+c*w[0],a*u[1]+b*v[1]+c*w[1],a*u[2]+b*v[2]+c*w[2]];
+    const faces=[[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]];
+    faces.map(f=>({f,d:f.reduce((s,p)=>s+this.proj(p).depth,0)/4})).sort((a,b)=>a.d-b.d).forEach(o=>this.polygon(o.f,fill,stroke));
+  }
+  /* trozo de plano X = Q + s u + r w, con s, r en [-k, k] */
+  plane(Q,u,w,fill,stroke,k){k=k||2;const P=(s,r)=>[Q[0]+s*u[0]+r*w[0],Q[1]+s*u[1]+r*w[1],Q[2]+s*u[2]+r*w[2]];this.polygon([P(-k,-k),P(k,-k),P(k,k),P(-k,k)],fill,stroke);}
+  /* recta X = P + t v, t en [-k, k] */
+  lineParam(P,v,color,width,k){k=k||6;const A=[P[0]-k*v[0],P[1]-k*v[1],P[2]-k*v[2]],B=[P[0]+k*v[0],P[1]+k*v[1],P[2]+k*v[2]];this.line(A,B,color,width||2);}
+}
+
+
+/* ============================================================
+   MATERIAL 5.1 — ¿Subespacio o no?
+   Lógica pura (sin DOM) primero; interfaz al final.
+   Toda decisión de pertenencia usa fracciones BigInt del bloque compartido.
+   ============================================================ */
+
+/* ---------- utilidades exactas ---------- */
+function aFrac(s){if(typeof s==='object')return s;const t=String(s).split('/');return t.length===2?fr(BigInt(t[0]),BigInt(t[1])):fr(BigInt(t[0]));}
+function par(a,b){return[aFrac(a),aFrac(b)];}
+function bDivPiso(a,b){let q=a/b;if(a%b!==0n&&((a<0n)!==(b<0n)))q-=1n;return q;}
+/* múltiplo de 1/den más próximo a f (los empates se redondean hacia arriba) */
+function fRedondear(f,den){den=BigInt(den);return fr(bDivPiso(2n*f.n*den+f.d,2n*f.d),den);}
+/* múltiplo de 1/den más próximo a f entre los de valor absoluto no mayor (truncamiento hacia cero) */
+function fTruncar(f,den){den=BigInt(den);const q=(babs(f.n)*den)/f.d;return fr(f.n<0n?-q:q,den);}
+function fCuad(f){return fMul(f,f);}
+function fNoNeg(f){return fSgn(f)<0?fr(0):f;}
+function kTxt(k){return(k.n<0n||k.d!==1n)?'('+fD(k)+')':fD(k);}
+const CERO2=[fr(0),fr(0)];
+const MEDIO=fr(1,2);
+
+/* ---------- constructores de conjuntos ---------- */
+/* Recta ax + by = c (a, b no nulos), descrita también como p0 + t·d */
+function conjRecta(o){
+  const a=fr(o.a),b=fr(o.b),c=fr(o.c),p0=par(o.p0[0],o.p0[1]),d=par(o.d[0],o.d[1]);
+  o.dibujo={tipo:'recta',a:o.a,b:o.b,c:o.c};
+  o.llevar=function(p){
+    if(o.evalua(p).ok)return p;
+    const t=fRedondear(fDiv(vDot(vSub(p,p0),d),vDot(d,d)),o.den||2);
+    return vAdd(p0,vScale(t,d));
+  };
+  o.mover=function(p,dx,dy){
+    if(!fIsZ(dx)){const x=fAdd(p[0],dx);return[x,fDiv(fSub(c,fMul(a,x)),b)];}
+    const y=fAdd(p[1],dy);return[fDiv(fSub(c,fMul(b,y)),a),y];
+  };
+  return o;
+}
+function conjRegion(o){
+  if(!o.mover)o.mover=function(p,dx,dy){return o.llevar([fAdd(p[0],dx),fAdd(p[1],dy)]);};
+  return o;
+}
+
+/* ---------- catálogo ----------
+   Cada conjunto declara: estatus (¿es subespacio?), contieneCero, cerradaSuma, cerradaEscalar,
+   un contraejemplo canónico por cada cerradura que falla y el argumento escrito.
+   Todo ello se comprueba en pruebas-5-1/test-matematica.js con aritmética independiente. */
+const CATALOGO=[
+  conjRecta({id:'recta1',nombre:'Recta y = 3x',desc:'W = {(x, y) ∈ ℝ² : y = 3x}',verbal:'Recta que pasa por el origen.',
+    a:3,b:-1,c:0,p0:[0,0],d:[1,3],den:6,
+    estatus:true,contieneCero:true,cerradaSuma:true,cerradaEscalar:true,ejemploSuma:null,ejemploEscalar:null,
+    inicio:{u:par(1,3),v:par('-1/2','-3/2'),k:fr(2)},
+    evalua:function(p){const r=fMul(fr(3),p[0]),ok=fEq(r,p[1]);return{ok:ok,valor:r,porque:'3x = '+fD(r)+(ok?' = ':' ≠ ')+fD(p[1])+' = y'};},
+    argumento:'<p>W ≠ ∅, pues (0, 0) ∈ W. Si u = (x₁, y₁) y v = (x₂, y₂) pertenecen a W, entonces y₁ = 3x₁ y y₂ = 3x₂. Para k ∈ ℝ se tiene ku + v = (kx₁ + x₂, ky₁ + y₂) y</p><p class="mono">ky₁ + y₂ = k(3x₁) + 3x₂ = 3(kx₁ + x₂),</p><p>es decir, la segunda coordenada de ku + v es el triple de la primera. Por lo tanto, ku + v ∈ W para cada u, v ∈ W y todo k ∈ ℝ.</p>'}),
+  conjRecta({id:'recta2',nombre:'Recta x + 3y = 0',desc:'W = {(x, y) ∈ ℝ² : x + 3y = 0}',verbal:'Recta que pasa por el origen.',
+    a:1,b:3,c:0,p0:[0,0],d:[3,-1],den:6,
+    estatus:true,contieneCero:true,cerradaSuma:true,cerradaEscalar:true,ejemploSuma:null,ejemploEscalar:null,
+    inicio:{u:par(3,-1),v:par('-3/2','1/2'),k:fr(2)},
+    evalua:function(p){const r=fAdd(p[0],fMul(fr(3),p[1])),ok=fIsZ(r);return{ok:ok,valor:r,porque:'x + 3y = '+fD(r)+(ok?'':' ≠ 0')};},
+    argumento:'<p>W ≠ ∅, pues (0, 0) ∈ W. Si u = (x₁, y₁) y v = (x₂, y₂) pertenecen a W, entonces x₁ + 3y₁ = 0 y x₂ + 3y₂ = 0. Para k ∈ ℝ se tiene ku + v = (kx₁ + x₂, ky₁ + y₂) y</p><p class="mono">(kx₁ + x₂) + 3(ky₁ + y₂) = k(x₁ + 3y₁) + (x₂ + 3y₂) = k·0 + 0 = 0.</p><p>Por lo tanto, ku + v ∈ W para cada u, v ∈ W y todo k ∈ ℝ.</p>'}),
+  conjRecta({id:'rectaNo',nombre:'Recta x + y = 1',desc:'W = {(x, y) ∈ ℝ² : x + y = 1}',verbal:'Recta que no pasa por el origen.',
+    a:1,b:1,c:1,p0:[1,0],d:[-1,1],
+    estatus:false,contieneCero:false,cerradaSuma:false,cerradaEscalar:false,
+    ejemploSuma:{u:par(1,0),v:par(0,1)},ejemploEscalar:{k:fr(2),u:par(1,0)},
+    inicio:{u:par(2,-1),v:par(-1,2),k:fr(2)},
+    evalua:function(p){const r=fAdd(p[0],p[1]),ok=fEq(r,fr(1));return{ok:ok,valor:r,porque:'x + y = '+fD(r)+(ok?'':' ≠ 1')};},
+    argumento:'<p>W no contiene al vector cero y tampoco es cerrado bajo la suma ni bajo la multiplicación por escalares. Si u, v ∈ W, las coordenadas de u + v suman 1 + 1 = 2, de modo que u + v ∉ W; y las coordenadas de ku suman k, de modo que ku ∈ W solo cuando k = 1.</p>'}),
+  conjRegion({id:'cero',nombre:'Solo el vector cero',desc:'W = {(0, 0)}',verbal:'El conjunto cuyo único elemento es el vector cero.',
+    dibujo:{tipo:'punto'},
+    estatus:true,contieneCero:true,cerradaSuma:true,cerradaEscalar:true,ejemploSuma:null,ejemploEscalar:null,
+    inicio:{u:par(0,0),v:par(0,0),k:fr(2)},
+    evalua:function(p){const ok=vIsZero(p);return{ok:ok,valor:null,porque:ok?'es el vector cero':'no es el vector cero'};},
+    llevar:function(p){return[fr(0),fr(0)];},
+    argumento:'<p>W ≠ ∅, pues (0, 0) ∈ W. Los únicos vectores u, v ∈ W son u = v = (0, 0), y para todo k ∈ ℝ</p><p class="mono">ku + v = k(0, 0) + (0, 0) = (0, 0) ∈ W.</p><p>W es uno de los subespacios triviales de ℝ². Además, es la intersección de las rectas y = 3x y x + 3y = 0 de este mismo catálogo, y la intersección de dos subespacios vectoriales es un subespacio vectorial.</p>'}),
+  conjRegion({id:'todo',nombre:'Todo ℝ²',desc:'W = ℝ²',verbal:'El plano completo.',
+    dibujo:{tipo:'todo'},
+    estatus:true,contieneCero:true,cerradaSuma:true,cerradaEscalar:true,ejemploSuma:null,ejemploEscalar:null,
+    inicio:{u:par(2,1),v:par(-1,2),k:fr(2)},
+    evalua:function(p){return{ok:true,valor:null,porque:'todo par ordenado de números reales pertenece a ℝ²'};},
+    llevar:function(p){return p;},
+    argumento:'<p>W ≠ ∅ y, si u, v ∈ ℝ² y k ∈ ℝ, entonces ku + v es de nuevo un par ordenado de números reales, es decir, ku + v ∈ ℝ². Todo espacio vectorial es subespacio de sí mismo: W es el otro subespacio trivial de ℝ².</p>'}),
+  conjRegion({id:'cuadrante',nombre:'Primer cuadrante',desc:'W = {(x, y) ∈ ℝ² : x ≥ 0, y ≥ 0}',verbal:'Primer cuadrante, con sus bordes.',
+    dibujo:{tipo:'cuadrante'},
+    estatus:false,contieneCero:true,cerradaSuma:true,cerradaEscalar:false,
+    ejemploSuma:null,ejemploEscalar:{k:fr(-1),u:par(1,1)},
+    inicio:{u:par(1,2),v:par(2,1),k:fr(2)},
+    evalua:function(p){const a=fSgn(p[0])>=0,b=fSgn(p[1])>=0,m=[];if(!a)m.push('x = '+fD(p[0])+' < 0');if(!b)m.push('y = '+fD(p[1])+' < 0');
+      return{ok:a&&b,valor:null,porque:(a&&b)?'x = '+fD(p[0])+' ≥ 0, y = '+fD(p[1])+' ≥ 0':m.join(', ')};},
+    llevar:function(p){return[fNoNeg(p[0]),fNoNeg(p[1])];},
+    argumento:'<p>W contiene al vector cero y es cerrado bajo la suma: si las coordenadas de u y de v son mayores o iguales que cero, también lo son las de u + v. No es cerrado bajo la multiplicación por escalares: si u ∈ W tiene alguna coordenada positiva y k &lt; 0, entonces ku ∉ W.</p>'}),
+  conjRegion({id:'ejes',nombre:'Unión de los ejes',desc:'W = {(x, y) ∈ ℝ² : xy = 0}',verbal:'Unión del eje x y el eje y.',
+    dibujo:{tipo:'ejes'},
+    estatus:false,contieneCero:true,cerradaSuma:false,cerradaEscalar:true,
+    ejemploSuma:{u:par(1,0),v:par(0,1)},ejemploEscalar:null,
+    inicio:{u:par(2,0),v:par(-1,0),k:fr(2)},
+    evalua:function(p){const r=fMul(p[0],p[1]),ok=fIsZ(r);return{ok:ok,valor:r,porque:'xy = '+fD(r)+(ok?'':' ≠ 0')};},
+    llevar:function(p){if(fIsZ(p[0])||fIsZ(p[1]))return p;return fCmp(fAbs(p[0]),fAbs(p[1]))>=0?[p[0],fr(0)]:[fr(0),p[1]];},
+    argumento:'<p>W contiene al vector cero y es cerrado bajo la multiplicación por escalares: si xy = 0, entonces (kx)(ky) = k²xy = 0. No es cerrado bajo la suma: al sumar un vector no nulo del eje x con uno no nulo del eje y se obtiene un vector con ambas coordenadas distintas de cero.</p>'}),
+  conjRegion({id:'xy',nombre:'Conjunto xy ≥ 0',desc:'W = {(x, y) ∈ ℝ² : xy ≥ 0}',verbal:'Primer y tercer cuadrantes, con los ejes.',
+    dibujo:{tipo:'xy'},
+    estatus:false,contieneCero:true,cerradaSuma:false,cerradaEscalar:true,
+    ejemploSuma:{u:par(2,1),v:par(-1,-2)},ejemploEscalar:null,
+    inicio:{u:par(2,1),v:par(1,3),k:fr(2)},
+    evalua:function(p){const r=fMul(p[0],p[1]),ok=fSgn(r)>=0;return{ok:ok,valor:r,porque:'xy = '+fD(r)+(ok?' ≥ 0':' < 0')};},
+    llevar:function(p){if(fSgn(fMul(p[0],p[1]))>=0)return p;return fCmp(fAbs(p[0]),fAbs(p[1]))>=0?[p[0],fr(0)]:[fr(0),p[1]];},
+    argumento:'<p>W contiene al vector cero y es cerrado bajo la multiplicación por escalares: si xy ≥ 0, entonces (kx)(ky) = k²xy ≥ 0. No es cerrado bajo la suma: un vector del primer cuadrante y otro del tercero pueden sumar un vector cuyas coordenadas tienen signos opuestos.</p>'}),
+  conjRegion({id:'disco',nombre:'Disco de radio 2',desc:'W = {(x, y) ∈ ℝ² : x² + y² ≤ 4}',verbal:'Disco de radio 2 con centro en el origen, con su borde.',
+    dibujo:{tipo:'disco'},alcance:2,
+    estatus:false,contieneCero:true,cerradaSuma:false,cerradaEscalar:false,
+    ejemploSuma:{u:par(2,0),v:par(0,2)},ejemploEscalar:{k:fr(2),u:par(2,0)},
+    inicio:{u:par(1,0),v:par(0,1),k:fr(3,2)},
+    evalua:function(p){const r=vNorm2(p),ok=fCmp(r,fr(4))<=0;return{ok:ok,valor:r,porque:'x² + y² = '+fD(r)+(ok?' ≤ 4':' > 4')};},
+    llevar:function(p){
+      const n2=vNorm2(p);if(fCmp(n2,fr(4))<=0)return p;
+      /* cota superior racional R ≥ ‖p‖ con raíz entera exacta; s = 2/R cumple ‖s·p‖ ≤ 2; truncar hacia cero no aumenta la norma */
+      const ab=n2.n*n2.d*1000000n;let r=bsqrt(ab);if(r*r!==ab)r+=1n;
+      const s=fDiv(fr(2),fr(r,1000n*n2.d));
+      return[fTruncar(fMul(s,p[0]),4),fTruncar(fMul(s,p[1]),4)];
+    },
+    argumento:'<p>W contiene al vector cero, pero no es cerrado bajo la suma ni bajo la multiplicación por escalares: todos sus vectores tienen norma menor o igual que 2, mientras que u + v y ku pueden tener norma mayor que 2.</p>'}),
+  conjRegion({id:'parabola',nombre:'Parábola y = x²',desc:'W = {(x, y) ∈ ℝ² : y = x²}',verbal:'Parábola con vértice en el origen.',
+    dibujo:{tipo:'parabola'},
+    estatus:false,contieneCero:true,cerradaSuma:false,cerradaEscalar:false,
+    ejemploSuma:{u:par(1,1),v:par(2,4)},ejemploEscalar:{k:fr(2),u:par(1,1)},
+    inicio:{u:par(0,0),v:par(1,1),k:fr(2)},
+    evalua:function(p){const r=fCuad(p[0]),ok=fEq(r,p[1]);return{ok:ok,valor:r,porque:'x² = '+fD(r)+(ok?' = ':' ≠ ')+fD(p[1])+' = y'};},
+    llevar:function(p){if(fEq(fCuad(p[0]),p[1]))return p;const x=fRedondear(p[0],2);return[x,fCuad(x)];},
+    mover:function(p,dx,dy){
+      let x=p[0];
+      if(!fIsZ(dx))x=fAdd(x,dx);
+      else if(fSgn(dy)>0)x=fSgn(x)>=0?fAdd(x,dy):fSub(x,dy);
+      else if(fSgn(dy)<0){const m=fAbs(dy);x=fCmp(fAbs(x),m)<=0?fr(0):(fSgn(x)>0?fSub(x,m):fAdd(x,m));}
+      return[x,fCuad(x)];
+    },
+    argumento:'<p>W contiene al vector cero, pero no es cerrado bajo la suma ni bajo la multiplicación por escalares. Si u = (a, a²) y v = (b, b²), entonces u + v = (a + b, a² + b²) y (a + b)² = a² + 2ab + b², de modo que u + v ∈ W solo si ab = 0. Además, ku = (ka, ka²) y (ka)² = k²a², que coincide con ka² solo cuando a = 0, k = 0 o k = 1.</p>'}),
+  conjRegion({id:'semiplano',nombre:'Semiplano y ≥ 0',desc:'W = {(x, y) ∈ ℝ² : y ≥ 0}',verbal:'Semiplano superior, con su borde.',
+    dibujo:{tipo:'semiplano'},
+    estatus:false,contieneCero:true,cerradaSuma:true,cerradaEscalar:false,
+    ejemploSuma:null,ejemploEscalar:{k:fr(-1),u:par(0,1)},
+    inicio:{u:par(1,1),v:par(-2,1),k:fr(2)},
+    evalua:function(p){const ok=fSgn(p[1])>=0;return{ok:ok,valor:p[1],porque:'y = '+fD(p[1])+(ok?' ≥ 0':' < 0')};},
+    llevar:function(p){return[p[0],fNoNeg(p[1])];},
+    argumento:'<p>W contiene al vector cero y es cerrado bajo la suma: si las segundas coordenadas de u y de v son mayores o iguales que cero, también lo es la de u + v. No es cerrado bajo la multiplicación por escalares: si la segunda coordenada de u es positiva y k &lt; 0, entonces ku ∉ W.</p>'}),
+  conjRegion({id:'enteros',nombre:'Coordenadas enteras',desc:'W = {(x, y) ∈ ℝ² : x, y son números enteros}',verbal:'Puntos del plano con ambas coordenadas enteras.',
+    dibujo:{tipo:'enteros'},
+    estatus:false,contieneCero:true,cerradaSuma:true,cerradaEscalar:false,
+    ejemploSuma:null,ejemploEscalar:{k:fr(1,2),u:par(1,0)},
+    inicio:{u:par(1,2),v:par(-2,1),k:fr(2)},
+    evalua:function(p){const a=p[0].d===1n,b=p[1].d===1n;let t;
+      if(a&&b)t='x = '+fD(p[0])+', y = '+fD(p[1])+' son números enteros';
+      else if(!a&&!b)t='ni x = '+fD(p[0])+' ni y = '+fD(p[1])+' son números enteros';
+      else t=(a?'y = '+fD(p[1]):'x = '+fD(p[0]))+' no es un número entero';
+      return{ok:a&&b,valor:null,porque:t};},
+    llevar:function(p){return[fRedondear(p[0],1),fRedondear(p[1],1)];},
+    mover:function(p,dx,dy){return[fRedondear(fAdd(p[0],fr(fSgn(dx))),1),fRedondear(fAdd(p[1],fr(fSgn(dy))),1)];},
+    argumento:'<p>W contiene al vector cero y es cerrado bajo la suma: la suma de dos números enteros es un número entero. No es cerrado bajo la multiplicación por escalares, porque los escalares son números reales cualesquiera: con k = 1/2, por ejemplo, una coordenada impar deja de ser entera.</p>'})
+];
+
+function pertenece(c,p){return c.evalua(p).ok;}
+
+/* ---------- análisis de una configuración (u, v, k) ---------- */
+function analizar(c,u,v,k){
+  const E=function(p){const e=c.evalua(p);return{p:p,ok:e.ok,porque:e.porque,valor:e.valor};};
+  const ku=vScale(k,u);
+  const r={cero:E(CERO2),u:E(u),v:E(v),suma:E(vAdd(u,v)),ku:E(ku),kuv:E(vAdd(ku,v)),k:k};
+  r.aplicaSuma=r.u.ok&&r.v.ok;
+  r.aplicaEscalar=r.u.ok;
+  r.fallaSuma=r.aplicaSuma&&!r.suma.ok;
+  r.fallaEscalar=r.aplicaEscalar&&!r.ku.ok;
+  r.fallaCriterio=r.aplicaSuma&&!r.kuv.ok;
+  return r;
+}
+
+/* ---------- redacción de contraejemplos (texto plano) ---------- */
+function textoSuma(c,u,v){const s=vAdd(u,v);return'u = '+vStr(u)+' ∈ W y v = '+vStr(v)+' ∈ W, pero u + v = '+vStr(s)+' ∉ W porque '+c.evalua(s).porque+'.';}
+function textoEscalar(c,k,u){const s=vScale(k,u);return'u = '+vStr(u)+' ∈ W y k = '+fD(k)+', pero ku = '+kTxt(k)+vStr(u)+' = '+vStr(s)+' ∉ W porque '+c.evalua(s).porque+'.';}
+function textoCriterio(c,k,u,v){const s=vAdd(vScale(k,u),v);return'u = '+vStr(u)+' ∈ W, v = '+vStr(v)+' ∈ W y k = '+fD(k)+', pero ku + v = '+vStr(s)+' ∉ W porque '+c.evalua(s).porque+'.';}
+
+/* ---------- búsqueda determinista y exacta de contraejemplos ---------- */
+/* Vectores de W candidatos: imagen por «llevar» de la rejilla de medios en [−3, 3]², sin repetidos,
+   ordenados: primero los de coordenadas enteras, luego por |x| + |y|, luego x e y decrecientes. */
+function candidatos(c){
+  const lista=[],vistos={};
+  for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
+    const p=c.llevar([fr(i,2),fr(j,2)]),key=fStr(p[0])+';'+fStr(p[1]);
+    if(!vistos[key]&&pertenece(c,p)){vistos[key]=true;lista.push(p);}
+  }
+  const ent=function(p){return(p[0].d===1n&&p[1].d===1n)?0:1;};
+  lista.sort(function(p,q){
+    if(ent(p)!==ent(q))return ent(p)-ent(q);
+    let t=fCmp(fAdd(fAbs(p[0]),fAbs(p[1])),fAdd(fAbs(q[0]),fAbs(q[1])));if(t)return t;
+    t=fCmp(q[0],p[0]);if(t)return t;
+    return fCmp(q[1],p[1]);
+  });
+  return lista;
+}
+const ESCALARES_BUSQUEDA=[fr(-1),fr(2),fr(1,2),fr(3),fr(-2),fr(1,3)];
+function buscarContraejemplo(c){
+  const L=candidatos(c),n=L.length;let suma=null,escalar=null;
+  for(let s=1;s<=2*n-3&&!suma;s++){
+    for(let i=Math.max(0,s-n+1);2*i<s&&!suma;i++){
+      const j=s-i,r=vAdd(L[i],L[j]);
+      if(!pertenece(c,r))suma={u:L[i],v:L[j],resultado:r};
+    }
+  }
+  for(let i=0;i<n&&!suma;i++){const r=vAdd(L[i],L[i]);if(!pertenece(c,r))suma={u:L[i],v:L[i],resultado:r};}
+  for(let a=0;a<ESCALARES_BUSQUEDA.length&&!escalar;a++){
+    for(let i=0;i<n&&!escalar;i++){
+      const r=vScale(ESCALARES_BUSQUEDA[a],L[i]);
+      if(!pertenece(c,r))escalar={k:ESCALARES_BUSQUEDA[a],u:L[i],resultado:r};
+    }
+  }
+  return{cero:pertenece(c,CERO2),suma:suma,escalar:escalar,revisados:n};
+}
+
+/* ---------- vector de W al azar (rng inyectable para las pruebas) ---------- */
+function alAzar(c,rng){rng=rng||Math.random;const e=function(){return fr(Math.floor(rng()*17)-8,2);};return c.llevar([e(),e()]);}
+
+/* ---------- escala del dibujo ---------- */
+function pasoBonito(bruto){if(!(bruto>1))return 1;const p=Math.pow(10,Math.floor(Math.log10(bruto)));const ms=[1,2,5,10];for(let i=0;i<4;i++){if(ms[i]*p>=bruto*(1-1e-12))return ms[i]*p;}return 10*p;}
+function rangoPara(alcance,puntos){
+  let m=alcance||0;
+  puntos.forEach(function(p){p.forEach(function(x){const a=Math.abs(fNum(x));if(isFinite(a)&&a>m)m=a;});});
+  return Math.max(5,m*1.22);
+}
+function fmtMarca(x){
+  const a=Math.abs(x);if(a<100000)return String(Math.round(x)).replace('-','−');
+  const e=Math.floor(Math.log10(a)+1e-9),m=Math.round(x/Math.pow(10,e)*100)/100;
+  const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
+  return(String(m)+'·10'+String(e).split('').map(function(ch){return sup[+ch];}).join('')).replace('-','−');
+}
+
+/* ============================================================
+   INTERFAZ
+   ============================================================ */
+const estado={i:0,conjetura:null,u:null,v:null,k:null,valido:true,activo:'u',hallados:{},revelado:false,busqueda:null,aciertos:0,intentos:0,contados:{},rotulos:[],vivo:'',arrastre:null,rangoFijo:null,calc:null};
+let cv,ctx,anchoL=300,altoL=300,origenX=150,origenY=150,escala=30;
+const COLOR={u:'#000080',v:'#1B701B',suma:'#B22222',ku:'#6A1B9A',kuv:'#8F5000',W:'#3F6E8C'};
+const TRAZO={u:null,v:null,suma:[9,5],ku:[2,5],kuv:[11,4,2,4]};
+const ROTULO={u:'u',v:'v',suma:'u + v',ku:'ku',kuv:'ku + v'};
+function el(id){return document.getElementById(id);}
+function conjActual(){return CATALOGO[estado.i];}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function cargarConjunto(i){
+  const n=CATALOGO.length;estado.i=((i%n)+n)%n;
+  const c=conjActual();
+  estado.conjetura=null;estado.hallados={};estado.revelado=false;estado.busqueda=null;estado.rangoFijo=null;
+  estado.u=c.inicio.u.slice();estado.v=c.inicio.v.slice();estado.k=c.inicio.k;estado.valido=true;
+  el('selConjunto').value=String(estado.i);
+  el('descConjunto').innerHTML=esc(c.desc)+'<small>'+esc(c.verbal)+'</small>';
+  ['conjSi','conjNo'].forEach(function(id){el(id).disabled=false;el(id).setAttribute('aria-pressed','false');});
+  el('conjEstado').textContent='Responda antes de explorar. La conjetura queda registrada y se contrasta en el cierre.';
+  el('exploracion').disabled=true;
+  el('notaExplora').hidden=false;
+  el('aviso').innerHTML='';
+  escribirCampos();
+  actualizar(false);
+}
+function fijarConjetura(si){
+  if(estado.conjetura!==null)return;
+  estado.conjetura=si;
+  el('conjSi').setAttribute('aria-pressed',si?'true':'false');
+  el('conjNo').setAttribute('aria-pressed',si?'false':'true');
+  el('conjSi').disabled=true;el('conjNo').disabled=true;
+  el('conjEstado').textContent='Conjetura registrada: «'+(si?'Sí es subespacio':'No es subespacio')+'». Explore ahora con los vectores u, v y el escalar k.';
+  el('exploracion').disabled=false;
+  el('notaExplora').hidden=true;
+  actualizar(true);
+}
+function escribirCampos(cual){
+  const poner=function(id,f){const e=el(id);e.value=fStr(f);e.classList.remove('invalid');};
+  if(!cual||cual==='u'){poner('ux',estado.u[0]);poner('uy',estado.u[1]);}
+  if(!cual||cual==='v'){poner('vx',estado.v[0]);poner('vy',estado.v[1]);}
+  if(!cual||cual==='k'){poner('kCampo',estado.k);sincronizarDeslizador();}
+}
+function sincronizarDeslizador(){
+  const d=el('kDesliza');
+  if(estado.k){const x=fNum(estado.k);if(isFinite(x))d.value=String(Math.max(-3,Math.min(3,x)));d.setAttribute('aria-valuetext','k = '+fD(estado.k));}
+}
+function leer(){
+  const r=readVecInputs(['ux','uy','vx','vy','kCampo']);
+  if(!r.ok){
+    estado.valido=false;
+    el('aviso').innerHTML='<div class="msg-box err">Hay '+(r.faltan.length===1?'un campo vacío o con un valor no admitido':r.faltan.length+' campos vacíos o con valores no admitidos')+' (marcado'+(r.faltan.length===1?'':'s')+' con borde rojo). El cálculo queda bloqueado hasta que lo corrija.</div>';
+    return false;
+  }
+  estado.u=[r.vec[0],r.vec[1]];estado.v=[r.vec[2],r.vec[3]];estado.k=r.vec[4];estado.valido=true;
+  el('aviso').innerHTML='';
+  sincronizarDeslizador();
+  return true;
+}
+function revelar(){
+  if(estado.revelado)return;
+  estado.revelado=true;
+  /* cada conjunto cuenta una sola vez: la primera conjetura que se contrasta */
+  const id=conjActual().id;
+  if(!estado.contados[id]){estado.contados[id]=true;estado.intentos++;if(estado.conjetura===conjActual().estatus)estado.aciertos++;}
+}
+function registrar(calc){
+  const c=conjActual(),h=estado.hallados;
+  if(calc.fallaSuma&&!h.suma)h.suma=textoSuma(c,calc.u.p,calc.v.p);
+  if(calc.fallaEscalar&&!h.escalar)h.escalar=textoEscalar(c,calc.k,calc.u.p);
+  if(calc.fallaCriterio&&!h.criterio)h.criterio=textoCriterio(c,calc.k,calc.u.p,calc.v.p);
+  if(h.suma||h.escalar||h.criterio||!calc.cero.ok)revelar();
+}
+function actualizar(desdeCampos){
+  if(desdeCampos)leer();
+  const c=conjActual();
+  estado.calc=estado.valido?analizar(c,estado.u,estado.v,estado.k):null;
+  if(estado.conjetura!==null&&estado.calc)registrar(estado.calc);
+  pintarComprobaciones();pintarCierre();pintarLeyenda();dibujar();anunciar();
+}
+
+/* ---------- paneles ---------- */
+function marca(ok){return ok?'<span class="material-si">∈ W ✓</span>':'<span class="material-no">∉ W ✗</span>';}
+function filaPertenencia(clave,nombre,e,traza){
+  return'<li><span class="material-traza '+traza+'" style="color:'+COLOR[clave]+'" aria-hidden="true"></span><span class="val">'+nombre+' = '+esc(vStr(e.p))+'</span> '+marca(e.ok)+' porque '+esc(e.porque)+'.</li>';
+}
+function comprobacion(preg,aplica,ok,textoSi,textoNo,textoNa){
+  if(!aplica)return'<div class="material-comprobacion noaplica"><span class="preg">'+preg+'</span> <span class="material-na">No aplica</span> — '+textoNa+'</div>';
+  return'<div class="material-comprobacion '+(ok?'cumple':'falla')+'"><span class="preg">'+preg+'</span> '+(ok?'<span class="material-si">Sí ✓</span>':'<span class="material-no">No ✗</span>')+' — '+(ok?textoSi:textoNo)+'</div>';
+}
+function pintarComprobaciones(){
+  const caja=el('comprobaciones'),c=conjActual(),r=estado.calc;
+  if(estado.conjetura===null){caja.innerHTML='<p class="material-vacio">Observe la representación de W y registre su conjetura. Después aparecerán aquí los vectores u, v, u + v, ku y ku + v, con la indicación de si cada uno pertenece a W.</p>';return;}
+  if(!r){caja.innerHTML='<div class="msg-box err">Cálculo bloqueado: corrija los campos marcados para continuar.</div>';return;}
+  const kt=esc(kTxt(r.k));
+  let h='<h2 class="material-sub">Pertenencia a W</h2><ul class="material-filas">';
+  h+='<li><span class="val">0 = (0, 0)</span> '+marca(r.cero.ok)+' porque '+esc(r.cero.porque)+'.</li>';
+  h+=filaPertenencia('u','u',r.u,'');
+  h+=filaPertenencia('v','v',r.v,'');
+  h+=filaPertenencia('suma','u + v',r.suma,'t2');
+  h+=filaPertenencia('ku','ku = '+kt+esc(vStr(r.u.p)),r.ku,'t3');
+  h+=filaPertenencia('kuv','ku + v',r.kuv,'t4');
+  h+='</ul><h2 class="material-sub">Comprobaciones</h2>';
+  h+=comprobacion('¿0 ∈ W?',true,r.cero.ok,'W contiene al vector cero; en particular, W ≠ ∅.','Todo subespacio vectorial contiene al vector cero: esto basta para concluir que W no es subespacio vectorial de ℝ².','');
+  const faltaU=!r.u.ok,faltaV=!r.v.ok;
+  const req=(faltaU&&faltaV)?'ni u ni v pertenecen a W':(faltaU?'u no pertenece a W':'v no pertenece a W');
+  h+=comprobacion('¿u + v ∈ W?',r.aplicaSuma,r.suma.ok,'con estos vectores, la suma permanece en W.','la suma de dos vectores de W se sale de W.','la comprobación requiere u ∈ W y v ∈ W, y '+req+'. Use «Llevar a W».');
+  h+=comprobacion('¿ku ∈ W?',r.aplicaEscalar,r.ku.ok,'con k = '+esc(fD(r.k))+', el múltiplo ku permanece en W.','el múltiplo de un vector de W se sale de W.','la comprobación requiere u ∈ W. Use «Llevar u a W».');
+  h+=comprobacion('¿ku + v ∈ W?',r.aplicaSuma,r.kuv.ok,'con estos valores se cumple la condición del criterio.','no se cumple la condición ku + v ∈ W del criterio.','la comprobación requiere u ∈ W y v ∈ W, y '+req+'.');
+  const hl=estado.hallados;
+  if(hl.suma||hl.escalar||hl.criterio){
+    h+='<h2 class="material-sub">Contraejemplos registrados</h2><div class="material-registro" id="registro">';
+    if(hl.suma)h+='<p><strong>Suma.</strong> '+esc(hl.suma)+'</p>';
+    if(hl.escalar)h+='<p><strong>Multiplicación por un escalar.</strong> '+esc(hl.escalar)+'</p>';
+    if(hl.criterio)h+='<p><strong>Condición ku + v ∈ W.</strong> '+esc(hl.criterio)+'</p>';
+    h+='</div>';
+  }else if(r.cero.ok){
+    h+='<p class="material-nota" id="pista">Hasta ahora no se ha registrado ningún contraejemplo. Eso no demuestra que W sea subespacio: pruebe con otros vectores u, v ∈ W y otros valores de k. Si no logra salir de W, presione «Buscar contraejemplo».</p>';
+  }
+  caja.innerHTML=h;
+}
+function pintarCierre(){
+  const caja=el('cierre'),c=conjActual();
+  if(!estado.revelado){
+    caja.innerHTML='<p class="material-vacio">'+(estado.conjetura===null
+      ?'El cierre se muestra después de registrar la conjetura, cuando aparezca un contraejemplo o cuando presione «Buscar contraejemplo».'
+      :'Todavía no hay veredicto. Encuentre un contraejemplo con sus propios vectores o presione «Buscar contraejemplo».')+'</p>';
+    return;
+  }
+  const acierto=estado.conjetura===c.estatus;
+  let h='<div class="material-veredicto '+(c.estatus?'li':'ld')+'" id="veredicto"><h2>'+(c.estatus?'W es un subespacio vectorial de ℝ²: W ≺ ℝ²':'W no es un subespacio vectorial de ℝ²')+'</h2>';
+  h+='<p>'+esc(c.desc)+'</p>';
+  h+='<p id="contraste">Su conjetura fue «'+(estado.conjetura?'Sí es subespacio':'No es subespacio')+'»: <strong>'+(acierto?'coincide':'no coincide')+'</strong> con el veredicto. Conjeturas acertadas en esta sesión: '+estado.aciertos+' de '+estado.intentos+' (cada conjunto cuenta una sola vez, con la primera conjetura contrastada).</p></div>';
+  const b=estado.busqueda;
+  if(c.estatus){
+    h+='<div class="result-block"><div class="rb-title">Por qué no hay manera de salirse de W</div>';
+    if(b)h+='<p id="resBusqueda">La búsqueda revisó '+b.revisados+' vector'+(b.revisados===1?'':'es')+' de W con todas sus sumas y sus múltiplos por '+ESCALARES_BUSQUEDA.map(fD).join(', ')+', y no halló ningún contraejemplo. No puede haberlo:</p>';
+    h+=c.argumento+'<p>Como W ≠ ∅ y ku + v ∈ W para cada u, v ∈ W y todo k ∈ ℝ, el criterio garantiza que <strong>W ≺ ℝ²</strong>.</p></div>';
+  }else{
+    h+='<div class="result-block"><div class="rb-title">Por qué W no es subespacio</div>';
+    if(!c.contieneCero)h+='<p><strong>Vector cero.</strong> (0, 0) ∉ W porque '+esc(c.evalua(CERO2).porque)+'. Todo subespacio vectorial contiene al vector cero.</p>';
+    if(b){
+      h+='<div id="resBusqueda">';
+      h+='<p><strong>Suma.</strong> '+(b.suma?esc(textoSuma(c,b.suma.u,b.suma.v)):'No se halló ningún contraejemplo, y no puede haberlo: W es cerrado bajo la suma.')+'</p>';
+      h+='<p><strong>Multiplicación por un escalar.</strong> '+(b.escalar?esc(textoEscalar(c,b.escalar.k,b.escalar.u)):'No se halló ningún contraejemplo, y no puede haberlo: W es cerrado bajo la multiplicación por escalares.')+'</p>';
+      h+='</div>';
+    }else{
+      h+='<p>Los contraejemplos que usted encontró están registrados en el panel de comprobaciones. Presione «Buscar contraejemplo» para ver uno por cada operación que falla.</p>';
+    }
+    h+=c.argumento+'</div>';
+  }
+  h+='<div class="material-criterio"><div class="rb-title">Criterio de subespacio</div>Sea V un espacio vectorial y sea W ⊆ V, con W ≠ ∅. Entonces W ≺ V si y solo si para cada u, v ∈ W y para todo k ∈ ℝ se cumple que ku + v ∈ W.</div>';
+  caja.innerHTML=h;
+}
+/* Región aria-live breve: solo cambia (y solo se anuncia) cuando cambia alguna pertenencia o el veredicto */
+function resumenVivo(){
+  const r=estado.calc,c=conjActual();
+  if(estado.conjetura===null)return'';
+  if(!r)return'Cálculo bloqueado: hay campos vacíos o con valores no admitidos.';
+  const m=function(e){return e.ok?'pertenece a W':'no pertenece a W';};
+  let t='u '+m(r.u)+'; v '+m(r.v)+'; u + v '+m(r.suma)+'; ku '+m(r.ku)+'; ku + v '+m(r.kuv)+'.';
+  const h=estado.hallados,n=(h.suma?1:0)+(h.escalar?1:0)+(h.criterio?1:0);
+  if(n)t+=' Contraejemplos registrados: '+n+'.';
+  if(estado.revelado)t+=' Veredicto: '+(c.estatus?'W es un subespacio vectorial de ℝ².':'W no es un subespacio vectorial de ℝ².');
+  return t;
+}
+function anunciar(){const t=resumenVivo();if(t!==estado.vivo){estado.vivo=t;el('resumenVivo').textContent=t;}}
+function mostrarGuias(){return el('chkGuias').checked;}
+function pintarLeyenda(){
+  const r=estado.calc,caja=el('leyenda');
+  if(estado.conjetura===null||!r){caja.innerHTML='<span style="color:'+COLOR.W+'">W: región sombreada o línea gruesa</span>';return;}
+  const claves=mostrarGuias()?['u','v','suma','ku','kuv']:['u','v','suma'];
+  caja.innerHTML=claves.map(function(k){return'<span style="color:'+COLOR[k]+'">'+ROTULO[k]+' '+(r[k].ok?'∈ W ✓':'∉ W ✗')+'</span>';}).join('');
+}
+
+/* ---------- lienzo ---------- */
+function aPantalla(x,y){return[origenX+x*escala,origenY-y*escala];}
+function aMundo(sx,sy){return[(sx-origenX)/escala,(origenY-sy)/escala];}
+function redimensionar(){
+  const r=el('lienzoMarco').getBoundingClientRect();
+  anchoL=Math.max(50,r.width);altoL=Math.max(50,r.height);
+  const dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(anchoL*dpr);cv.height=Math.round(altoL*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  origenX=anchoL/2;origenY=altoL/2;
+}
+function fijarEscala(){
+  const c=conjActual(),r=estado.calc;let R;
+  if(estado.rangoFijo)R=estado.rangoFijo;
+  else{
+    const ps=[];
+    if(r&&estado.conjetura!==null){ps.push(r.u.p,r.v.p,r.suma.p);if(mostrarGuias())ps.push(r.ku.p,r.kuv.p);}
+    R=rangoPara(c.alcance,ps);
+  }
+  estado.rango=R;
+  escala=Math.min(anchoL,altoL)/(2*R);
+}
+function rejillaYEjes(){
+  const paso=pasoBonito(30/escala),pasoRot=pasoBonito(52/escala);
+  const [x0,y1]=aMundo(0,0),[x1,y0]=aMundo(anchoL,altoL);
+  ctx.save();
+  ctx.strokeStyle='rgba(0,0,0,0.07)';ctx.lineWidth=1;
+  for(let i=Math.ceil(x0/paso);i<=Math.floor(x1/paso);i++){const x=origenX+i*paso*escala;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,altoL);ctx.stroke();}
+  for(let j=Math.ceil(y0/paso);j<=Math.floor(y1/paso);j++){const y=origenY-j*paso*escala;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(anchoL,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(0,0,0,0.66)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,origenY);ctx.lineTo(anchoL,origenY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(origenX,0);ctx.lineTo(origenX,altoL);ctx.stroke();
+  ctx.fillStyle='#555';ctx.font='500 11px "DejaVu Sans Mono",Consolas,monospace';
+  ctx.textAlign='center';
+  for(let i=Math.ceil(x0/pasoRot);i<=Math.floor(x1/pasoRot);i++){if(i===0)continue;const x=origenX+i*pasoRot*escala;if(x<16||x>anchoL-16)continue;ctx.fillText(fmtMarca(i*pasoRot),x,origenY+14);}
+  ctx.textAlign='right';
+  for(let j=Math.ceil(y0/pasoRot);j<=Math.floor(y1/pasoRot);j++){if(j===0)continue;const y=origenY-j*pasoRot*escala;if(y<10||y>altoL-8)continue;ctx.fillText(fmtMarca(j*pasoRot),origenX-6,y+4);}
+  ctx.font='italic 13px Georgia,serif';ctx.textAlign='left';ctx.fillText('x',anchoL-14,origenY-7);ctx.fillText('y',origenX+7,13);
+  ctx.restore();
+}
+function dibujarW(){
+  const c=conjActual(),d=c.dibujo,relleno='rgba(63,110,140,0.20)';
+  const R=estado.rango,L=4*Math.max(anchoL,altoL)/escala;
+  let nota='';
+  ctx.save();ctx.strokeStyle=COLOR.W;ctx.fillStyle=relleno;ctx.lineWidth=3.5;ctx.lineCap='round';
+  const seg=function(x1,y1,x2,y2){const A=aPantalla(x1,y1),B=aPantalla(x2,y2);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();};
+  if(d.tipo==='recta'){
+    const n=Math.hypot(d.a,d.b),px=d.a*d.c/(n*n),py=d.b*d.c/(n*n),dx=-d.b/n,dy=d.a/n;
+    seg(px-L*dx,py-L*dy,px+L*dx,py+L*dy);
+  }else if(d.tipo==='punto'){
+    ctx.fillStyle=COLOR.W;ctx.beginPath();ctx.arc(origenX,origenY,6,0,2*Math.PI);ctx.fill();
+    ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(origenX,origenY,11,0,2*Math.PI);ctx.stroke();
+  }else if(d.tipo==='todo'){
+    ctx.fillRect(0,0,anchoL,altoL);ctx.lineWidth=5;ctx.strokeRect(2.5,2.5,anchoL-5,altoL-5);
+  }else if(d.tipo==='cuadrante'){
+    ctx.fillRect(origenX,0,anchoL-origenX,origenY);seg(0,0,L,0);seg(0,0,0,L);
+  }else if(d.tipo==='ejes'){
+    seg(-L,0,L,0);seg(0,-L,0,L);
+  }else if(d.tipo==='xy'){
+    ctx.fillRect(origenX,0,anchoL-origenX,origenY);ctx.fillRect(0,origenY,origenX,altoL-origenY);seg(-L,0,L,0);seg(0,-L,0,L);
+  }else if(d.tipo==='disco'){
+    const rad=Math.max(2.5,2*escala);ctx.beginPath();ctx.arc(origenX,origenY,rad,0,2*Math.PI);ctx.fill();ctx.lineWidth=2.5;ctx.stroke();
+  }else if(d.tipo==='parabola'){
+    ctx.beginPath();let primero=true;
+    for(let sx=-2;sx<=anchoL+2;sx+=2){const x=(sx-origenX)/escala,sy=origenY-x*x*escala;if(sy<-50){primero=true;continue;}if(primero){ctx.moveTo(sx,sy);primero=false;}else ctx.lineTo(sx,sy);}
+    ctx.stroke();
+  }else if(d.tipo==='semiplano'){
+    ctx.fillRect(0,0,anchoL,origenY);seg(-L,0,L,0);
+  }else if(d.tipo==='enteros'){
+    const paso=pasoBonito(9/escala),w=aMundo(0,0),z=aMundo(anchoL,altoL);
+    ctx.fillStyle=COLOR.W;
+    for(let i=Math.ceil(w[0]/paso);i<=Math.floor(z[0]/paso);i++)for(let j=Math.ceil(z[1]/paso);j<=Math.floor(w[1]/paso);j++){
+      ctx.beginPath();ctx.arc(origenX+i*paso*escala,origenY-j*paso*escala,2.2,0,2*Math.PI);ctx.fill();}
+    if(paso>1)nota='A esta escala solo se dibuja un punto de W cada '+fmtMarca(paso)+' unidades.';
+  }
+  ctx.restore();
+  el('notaEscala').textContent=nota;
+}
+/* Rótulos: se dibujan al final, cada uno en la primera posición candidata alrededor de su punta
+   que no pise ningún rótulo ya colocado ni la punta de ningún vector. */
+let pendientes=[],puntas=[];
+function rotular(txt,x,y,color,giroBase){pendientes.push({txt:txt,x:x,y:y,color:color,giro:giroBase||0});puntas.push([x,y]);}
+function solape(a,b){const w=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),h=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);return(w>0&&h>0)?w*h:0;}
+function colocarRotulos(){
+  const puestos=[];
+  ctx.save();ctx.font='700 12.5px "Segoe UI","DejaVu Sans",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const giros=[0,0.7,-0.7,1.4,-1.4,2.1,-2.1,2.8,-2.8,Math.PI],factores=[1,1.7,2.5,3.4,4.4];
+  pendientes.forEach(function(q){
+    const w=ctx.measureText(q.txt).width+8,h=19;let mejor=null;
+    for(let f=0;f<factores.length&&!(mejor&&mejor.costo===0);f++){
+      for(let g=0;g<giros.length;g++){
+        const a=q.giro+giros[g];
+        let cx=q.x+Math.cos(a)*(10+w/2)*factores[f],cy=q.y+Math.sin(a)*(10+h/2)*factores[f];
+        cx=Math.max(w/2+2,Math.min(anchoL-w/2-2,cx));cy=Math.max(h/2+2,Math.min(altoL-h/2-2,cy));
+        const r={x0:cx-w/2,y0:cy-h/2,x1:cx+w/2,y1:cy+h/2};let costo=0;
+        puestos.forEach(function(o){costo+=solape(r,o);});
+        puntas.forEach(function(t){costo+=solape(r,{x0:t[0]-5,y0:t[1]-5,x1:t[0]+5,y1:t[1]+5});});
+        if(!mejor||costo<mejor.costo)mejor={r:r,cx:cx,cy:cy,costo:costo,lejos:f>0};
+        if(costo===0)break;
+      }
+    }
+    puestos.push(mejor.r);
+    if(mejor.lejos){ctx.strokeStyle=q.color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(mejor.cx,mejor.cy);ctx.stroke();}
+    ctx.fillStyle='rgba(255,255,255,0.92)';ctx.fillRect(mejor.r.x0,mejor.r.y0,w,h);
+    ctx.strokeStyle=q.color;ctx.lineWidth=1;ctx.strokeRect(mejor.r.x0+0.5,mejor.r.y0+0.5,w-1,h-1);
+    ctx.fillStyle=q.color;ctx.fillText(q.txt,mejor.cx,mejor.cy);
+  });
+  ctx.restore();
+  estado.rotulos=puestos;pendientes=[];puntas=[];
+}
+function flecha(p,clave,rot,giro,resaltado){
+  const n=vNum(p);if(!isFinite(n[0])||!isFinite(n[1]))return;
+  const A=aPantalla(0,0),B=aPantalla(n[0],n[1]),dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy),color=COLOR[clave];
+  ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineCap='round';
+  if(len<4){
+    ctx.beginPath();ctx.arc(B[0],B[1],resaltado?6:4.5,0,2*Math.PI);ctx.fill();
+    ctx.restore();rotular(rot,B[0],B[1],color,giro);return;
+  }
+  const ang=Math.atan2(dy,dx),cab=Math.min(13,len*0.35);
+  ctx.lineWidth=resaltado?3.6:2.4;
+  if(TRAZO[clave])ctx.setLineDash(TRAZO[clave]);
+  ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0]-cab*0.8*Math.cos(ang),B[1]-cab*0.8*Math.sin(ang));ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(B[0],B[1]);ctx.lineTo(B[0]-cab*Math.cos(ang-0.38),B[1]-cab*Math.sin(ang-0.38));ctx.lineTo(B[0]-cab*Math.cos(ang+0.38),B[1]-cab*Math.sin(ang+0.38));ctx.closePath();ctx.fill();
+  if(resaltado){ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(B[0],B[1],8,0,2*Math.PI);ctx.stroke();}
+  ctx.restore();
+  rotular(rot,B[0],B[1],color,ang+giro);
+}
+function guia(p,q){
+  const a=vNum(p),b=vNum(q);if(!a.concat(b).every(isFinite))return;
+  const A=aPantalla(a[0],a[1]),B=aPantalla(b[0],b[1]);
+  ctx.save();ctx.strokeStyle='rgba(0,0,0,0.66)';ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.restore();
+}
+function dibujar(){
+  if(!ctx)return;
+  fijarEscala();
+  ctx.clearRect(0,0,anchoL,altoL);pendientes=[];puntas=[];estado.rotulos=[];
+  dibujarW();rejillaYEjes();
+  const r=estado.calc,c=conjActual();
+  let desc='Plano cartesiano. '+c.desc+'. '+c.verbal;
+  if(r&&estado.conjetura!==null){
+    const g=mostrarGuias(),m=function(e){return e.ok?'∈ W':'∉ W';};
+    guia(r.u.p,r.suma.p);guia(r.v.p,r.suma.p);
+    if(g){guia(r.ku.p,r.kuv.p);guia(r.v.p,r.kuv.p);flecha(r.kuv.p,'kuv','ku + v '+m(r.kuv),0.9,false);flecha(r.ku.p,'ku','ku '+m(r.ku),-0.9,false);}
+    flecha(r.suma.p,'suma','u + v '+m(r.suma),-0.5,false);
+    flecha(r.v.p,'v','v '+m(r.v),0.6,estado.activo==='v');
+    flecha(r.u.p,'u','u '+m(r.u),-0.6,estado.activo==='u');
+    pendientes.reverse();colocarRotulos();
+    desc+=' u = '+vStr(r.u.p)+' '+m(r.u)+'; v = '+vStr(r.v.p)+' '+m(r.v)+'; u + v = '+vStr(r.suma.p)+' '+m(r.suma)+'; k = '+fD(r.k)+'; ku = '+vStr(r.ku.p)+' '+m(r.ku)+'; ku + v = '+vStr(r.kuv.p)+' '+m(r.kuv)+'. Vector activo: '+estado.activo+'.';
+  }else if(estado.conjetura===null){desc+=' Registre su conjetura para colocar los vectores.';}
+  cv.setAttribute('aria-label',desc);
+}
+function puntaCercana(mx,my){
+  if(!estado.calc||estado.conjetura===null)return null;
+  const d=function(p){const n=vNum(p),s=aPantalla(n[0],n[1]);return Math.hypot(s[0]-mx,s[1]-my);};
+  const du=d(estado.u),dv=d(estado.v),tol=22;
+  if(du>tol&&dv>tol)return null;
+  if(du<=tol&&dv<=tol&&Math.abs(du-dv)<3)return estado.activo;
+  return du<=dv?'u':'v';
+}
+function fijarActivo(n){
+  estado.activo=n;
+  el('selU').setAttribute('aria-pressed',n==='u'?'true':'false');
+  el('selV').setAttribute('aria-pressed',n==='v'?'true':'false');
+  dibujar();
+}
+function ponerVector(n,p){estado[n]=p;escribirCampos(n);actualizar(false);}
+function eventosLienzo(){
+  cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',function(e){
+    const r=cv.getBoundingClientRect(),nm=puntaCercana(e.clientX-r.left,e.clientY-r.top);
+    if(nm&&estado.valido){estado.arrastre=nm;estado.rangoFijo=estado.rango;try{cv.setPointerCapture(e.pointerId);}catch(err){}cv.focus();fijarActivo(nm);}
+  });
+  cv.addEventListener('pointermove',function(e){
+    const r=cv.getBoundingClientRect(),w=aMundo(e.clientX-r.left,e.clientY-r.top);
+    el('coordLee').textContent='('+w[0].toFixed(1).replace('-','−')+', '+w[1].toFixed(1).replace('-','−')+')';
+    if(!estado.arrastre)return;
+    const a=Math.round(w[0]*2),b=Math.round(w[1]*2);if(!isFinite(a)||!isFinite(b))return;
+    let p=[fr(a,2),fr(b,2)];
+    if(el('chkMantener').checked)p=conjActual().llevar(p);
+    ponerVector(estado.arrastre,p);
+  });
+  const soltar=function(){if(estado.arrastre){estado.arrastre=null;estado.rangoFijo=null;dibujar();}};
+  cv.addEventListener('pointerup',soltar);cv.addEventListener('pointercancel',soltar);
+  cv.addEventListener('pointerleave',function(){el('coordLee').textContent='';});
+  cv.addEventListener('keydown',function(e){
+    const t=e.key;
+    if(estado.conjetura===null||!estado.valido)return;
+    if(t==='u'||t==='U'||t==='v'||t==='V'){e.preventDefault();fijarActivo(t.toLowerCase());return;}
+    if(t==='+'||t==='-'||t==='−'){e.preventDefault();estado.k=(t==='+')?fAdd(estado.k,fr(1,4)):fSub(estado.k,fr(1,4));escribirCampos('k');actualizar(false);return;}
+    let dx=fr(0),dy=fr(0);
+    if(t==='ArrowRight')dx=MEDIO;else if(t==='ArrowLeft')dx=fNeg(MEDIO);else if(t==='ArrowUp')dy=MEDIO;else if(t==='ArrowDown')dy=fNeg(MEDIO);else return;
+    e.preventDefault();
+    const p=estado[estado.activo];
+    ponerVector(estado.activo,el('chkMantener').checked?conjActual().mover(p,dx,dy):[fAdd(p[0],dx),fAdd(p[1],dy)]);
+  });
+}
+function llevarVector(n){
+  const ids=n==='u'?['ux','uy']:['vx','vy'],a=parseFrac(el(ids[0]).value),b=parseFrac(el(ids[1]).value);
+  if(a===null||b===null){actualizar(true);return;}
+  const p=conjActual().llevar([a,b]);
+  el(ids[0]).value=fStr(p[0]);el(ids[1]).value=fStr(p[1]);
+  actualizar(true);
+}
+function eventos(){
+  el('selConjunto').addEventListener('change',function(){cargarConjunto(parseInt(this.value,10));});
+  el('btnAnt').addEventListener('click',function(){cargarConjunto(estado.i-1);});
+  el('btnSig').addEventListener('click',function(){cargarConjunto(estado.i+1);});
+  el('conjSi').addEventListener('click',function(){fijarConjetura(true);});
+  el('conjNo').addEventListener('click',function(){fijarConjetura(false);});
+  ['ux','uy','vx','vy','kCampo'].forEach(function(id){el(id).addEventListener('input',function(){actualizar(true);});});
+  el('kDesliza').addEventListener('input',function(){
+    const x=Math.round(parseFloat(this.value)*4);if(!isFinite(x))return;
+    el('kCampo').value=fStr(fr(x,4));actualizar(true);
+  });
+  el('btnLlevarU').addEventListener('click',function(){llevarVector('u');});
+  el('btnLlevarV').addEventListener('click',function(){llevarVector('v');});
+  el('btnAzar').addEventListener('click',function(){
+    const c=conjActual(),u=alAzar(c),v=alAzar(c);
+    el('ux').value=fStr(u[0]);el('uy').value=fStr(u[1]);el('vx').value=fStr(v[0]);el('vy').value=fStr(v[1]);
+    actualizar(true);
+  });
+  el('btnBuscar').addEventListener('click',function(){
+    estado.busqueda=buscarContraejemplo(conjActual());revelar();
+    pintarComprobaciones();pintarCierre();anunciar();
+    const suave=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    el('panelCierre').scrollIntoView({block:'nearest',behavior:suave?'smooth':'auto'});
+  });
+  el('selU').addEventListener('click',function(){fijarActivo('u');});
+  el('selV').addEventListener('click',function(){fijarActivo('v');});
+  el('chkGuias').addEventListener('change',function(){pintarLeyenda();dibujar();});
+  const alCambiar=function(){redimensionar();dibujar();};
+  window.addEventListener('resize',alCambiar);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(alCambiar).observe(el('lienzoMarco'));
+  eventosLienzo();
+}
+function iniciar(){
+  cv=el('cv');ctx=cv.getContext('2d');
+  const s=el('selConjunto');
+  CATALOGO.forEach(function(c,i){const o=document.createElement('option');o.value=String(i);o.textContent=(i+1)+'. '+c.nombre;s.appendChild(o);});
+  redimensionar();eventos();cargarConjunto(0);
+}
+if(typeof document!=='undefined'){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material 5.5 — Proceso de Gram–Schmidt Paso a Paso | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
+<style>
+  /* ============================================================
+     DESIGN SYSTEM — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+     Sin CDN, sin Google Fonts, sin recursos externos: funciona con doble clic.
+     ============================================================ */
+  :root{--brick:#B22222;--brick-light:#D4443E;--navy:#000080;--navy-light:#1a1aad;--forest:#1B701B;--forest-light:#228B22;--gmitblue:#5A8AA8;--gmitblue-light:#7BA9C4;--gmitblue-pale:rgba(90,138,168,0.12);
+    --bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;
+    --highlight:#FF8C00;--highlight-edge:#8F5000;
+    --shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.10);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);
+    --font-display:Georgia,'Times New Roman','Liberation Serif',serif;
+    --font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;
+    --font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+  /* ---------- CABECERA ---------- */
+  .material-header{background:linear-gradient(135deg,var(--navy) 0%,#3F6E8C 100%);color:#fff;padding:1.1rem 1.5rem;position:relative;overflow:hidden;}
+  .material-header-inner{max-width:1340px;margin:0 auto;display:flex;align-items:center;gap:1rem;}
+  .material-icon{width:46px;height:46px;background:rgba(255,255,255,0.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);}
+  .material-header h1{font-family:var(--font-display);font-size:clamp(1rem,2.3vw,1.45rem);font-weight:700;line-height:1.25;}
+  .material-subtitle{font-size:0.8rem;margin-top:0.15rem;}
+  .material-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.65rem;font-weight:700;padding:0.2em 0.6em;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:0.5rem;vertical-align:middle;}
+  /* ---------- DISPOSICIÓN Y PANELES ---------- */
+  .material-container{max-width:1340px;margin:0 auto;padding:1.2rem 1rem 2rem;display:grid;grid-template-columns:330px 1fr;gap:1.2rem;align-items:start;}
+  @media(max-width:900px){.material-container{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1rem;}
+  .panel-head{padding:0.75rem 1rem;font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.5rem;background:var(--surface-alt);flex-wrap:wrap;}
+  .panel-body{padding:0.9rem 1rem;}
+  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.7rem 0.9rem;font-size:0.82rem;line-height:1.6;color:var(--text-secondary);margin-bottom:0.8rem;}
+  .context-box strong{color:var(--navy);}
+  .frac-hint{font-size:0.7rem;color:var(--text-muted);margin:0.4rem 0;padding:0.3rem 0.5rem;background:var(--surface-alt);border-radius:4px;border:1px dashed var(--border);line-height:1.5;}
+  .frac-hint code,.mono{font-family:var(--font-mono);}
+  /* ---------- CONTROLES ---------- */
+  .control-label{display:block;font-size:0.76rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;}
+  .vec-row{display:flex;align-items:center;gap:0.4rem;margin-bottom:0.45rem;flex-wrap:wrap;}
+  .vec-name{font-family:var(--font-mono);font-weight:700;min-width:1.4rem;}
+  .vec-row input{width:62px;padding:0.3rem 0.35rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;background:#fff;}
+  .vec-row input.invalid{border-color:var(--brick);box-shadow:0 0 0 3px rgba(178,34,34,0.12);background:rgba(178,34,34,0.04);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.5rem 0.9rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.82rem;font-weight:600;cursor:pointer;transition:var(--transition);}
+  .btn-primary{background:var(--forest);color:#fff;}.btn-primary:hover{background:var(--forest-light);}
+  .btn-secondary{background:var(--gmitblue-pale);color:var(--navy);border:1px solid rgba(90,138,168,0.35);}.btn-secondary:hover{background:rgba(90,138,168,0.22);}
+  .btn-accent{background:var(--brick);color:#fff;}.btn-accent:hover{background:var(--brick-light);}
+  .btn-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;}
+  .preset-btn{padding:0.3rem 0.6rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:0.75rem;cursor:pointer;color:var(--text);}
+  .preset-btn:hover,.preset-btn.active{border-color:var(--navy);background:var(--navy);color:#fff;}
+  /* ---------- RESULTADOS ---------- */
+  .result-block{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;margin-bottom:0.6rem;font-size:0.85rem;line-height:1.7;}
+  .result-block .rb-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.2rem;}
+  .result-block .val{font-family:var(--font-mono);color:var(--navy);font-weight:600;}
+  .msg-ok{color:var(--forest);font-weight:600;}.msg-warn{color:var(--highlight-edge);font-weight:600;}.msg-err{color:var(--brick);font-weight:600;}
+  .msg-box{padding:0.5rem 0.8rem;border-radius:var(--radius-sm);font-size:0.82rem;margin-top:0.5rem;}
+  .msg-box.err{background:rgba(178,34,34,0.08);border:1px solid rgba(178,34,34,0.3);color:var(--brick);}
+  .msg-box.info{background:var(--gmitblue-pale);border:1px solid rgba(90,138,168,0.3);color:var(--navy);}
+  .steps{font-family:var(--font-mono);font-size:0.8rem;line-height:1.8;white-space:pre-wrap;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  /* ---------- PIE ---------- */
+  .material-footer{max-width:1340px;margin:0 auto;padding:1rem 1rem 2rem;text-align:center;font-size:0.75rem;color:var(--text-muted);line-height:1.6;}
+  @media(max-width:600px){.material-header{padding:0.9rem 1rem;}.material-container{padding:0.9rem 0.7rem;gap:0.9rem;}.panel-body{padding:0.75rem;}.vec-row input{width:54px;}}
+
+  /* ---------- CSS propio del material 5.5 ---------- */
+  .material-presets{display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.7rem;}
+  .material-remove{width:26px;height:26px;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);border-radius:4px;font-size:0.9rem;line-height:1;cursor:pointer;}
+  .material-remove:hover{background:rgba(178,34,34,0.1);color:var(--brick);border-color:var(--brick);}
+  .material-size{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.82rem;margin-bottom:0.7rem;}
+  .material-size select{padding:0.3rem 0.45rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;background:#fff;}
+  .material-veredicto{border:2px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;margin-bottom:1rem;background:var(--surface);font-size:0.88rem;line-height:1.7;overflow-wrap:anywhere;}
+  .material-veredicto.ok{border-color:var(--forest);background:#F3F9F3;}
+  .material-veredicto.alto{border-color:var(--brick);background:#FCF4F4;}
+  .material-veredicto h2{font-family:var(--font-display);font-size:1.08rem;margin-bottom:0.25rem;}
+  .material-veredicto.ok h2{color:var(--forest);}.material-veredicto.alto h2{color:var(--brick);}
+  .material-veredicto .mono{color:var(--navy);font-weight:600;}
+  .material-paso{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:0.7rem;}
+  .material-paso.sel{border-color:var(--navy);box-shadow:inset 4px 0 0 var(--navy);}
+  .material-paso.alto{border-color:var(--brick);}
+  .material-paso-cab{display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0.7rem;background:var(--surface-alt);border-bottom:1px solid var(--border);font-size:0.84rem;font-weight:600;flex-wrap:wrap;}
+  .material-paso-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#fff;background:var(--navy);flex-shrink:0;}
+  .material-paso.alto .material-paso-num{background:var(--brick);}
+  .material-paso-tit{flex:1 1 12rem;}
+  .material-paso-ver{margin-left:auto;min-height:24px;padding:0.2rem 0.6rem;border:1px solid rgba(90,138,168,0.5);border-radius:999px;background:var(--surface);color:var(--navy);font-size:0.72rem;font-weight:600;cursor:pointer;font-family:var(--font-body);}
+  .material-paso-ver[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .material-paso-cuerpo{padding:0.5rem 0.75rem;}
+  .material-linea{font-family:var(--font-mono);font-size:0.82rem;line-height:1.75;padding:0.2rem 0;overflow-wrap:anywhere;border-bottom:1px dotted var(--border);}
+  .material-linea:last-child{border-bottom:none;}
+  .material-linea .et{display:block;font-family:var(--font-body);font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);}
+  .material-linea .res{color:var(--navy);font-weight:700;}
+  .material-nota{font-size:0.82rem;line-height:1.65;color:var(--text-secondary);margin-top:0.4rem;overflow-wrap:anywhere;}
+  .material-nota.alto{color:var(--brick);font-weight:600;}
+  .material-vacio{color:var(--text-muted);font-size:0.85rem;}
+  .material-lienzo-wrap{position:relative;width:100%;aspect-ratio:4/3;max-height:520px;background:#fff;overflow:hidden;}
+  .material-lienzo-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .material-lienzo-wrap canvas.tres{cursor:grab;}
+  .material-nav{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;padding:0.55rem 0.8rem;border-top:1px solid var(--border);background:var(--surface-alt);}
+  .material-nav .btn{padding:0.4rem 0.75rem;font-size:0.78rem;}
+  .material-nav .btn[aria-disabled="true"]{color:var(--text-muted);background:var(--surface-alt);border-color:var(--border);cursor:not-allowed;}
+  .btn-primary:hover{background:#145A14;}.btn-accent:hover{background:#961C1C;}
+  .material-nav .btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .material-nav-ind{font-size:0.8rem;font-weight:700;color:var(--navy);min-width:6.5rem;text-align:center;}
+  .material-ayuda{font-size:0.72rem;color:var(--text-muted);padding:0.4rem 0.8rem;border-top:1px solid var(--border);line-height:1.55;}
+  .material-leyenda{list-style:none;padding:0.5rem 0.8rem;border-top:1px solid var(--border);font-size:0.78rem;line-height:1.7;overflow-wrap:anywhere;}
+  .material-leyenda li{display:flex;gap:0.5rem;align-items:baseline;}
+  .material-leyenda svg{flex-shrink:0;width:34px;height:10px;}
+  .material-leyenda .mono{color:var(--text);}
+  .material-verif{font-family:var(--font-mono);font-size:0.8rem;line-height:1.75;padding:0.25rem 0;border-bottom:1px dotted var(--border);overflow-wrap:anywhere;}
+  .material-verif .marca{color:var(--forest);font-weight:700;font-family:var(--font-body);}
+  .material-verif .marca.mal{color:var(--brick);}
+  .material-columna{min-width:0;}
+  .panel-head h2{font:inherit;color:inherit;}
+  [hidden]{display:none !important;}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important;}}
+</style>
+</head>
+<body>
+<header class="material-header">
+  <div class="material-header-inner">
+    <div class="material-icon" aria-hidden="true">⟂</div>
+    <div>
+      <h1><span class="material-badge">Cap 5</span>Proceso de Gram–Schmidt Paso a Paso</h1>
+      <div class="material-subtitle">Material interactivo 5.5 · Espacios vectoriales</div>
+    </div>
+  </div>
+</header>
+
+<main class="material-container">
+  <section class="panel" aria-labelledby="tit-entrada">
+    <div class="panel-head"><h2 id="tit-entrada">Base de partida</h2></div>
+    <div class="panel-body">
+      <div class="context-box">
+        Escriba una base <span class="mono">B = {v₁, v₂, …, v<sub>m</sub>}</span> de un subespacio
+        <span class="mono">W</span> de ℝⁿ. El material construye, con aritmética exacta, los vectores
+        <strong>u₁ = v₁/‖v₁‖</strong>,
+        <strong>v<sub>r</sub>′ = v<sub>r</sub> − Σ (v<sub>r</sub>·u<sub>i</sub>)u<sub>i</sub></strong> y
+        <strong>u<sub>r</sub> = v<sub>r</sub>′/‖v<sub>r</sub>′‖</strong>,
+        que forman una base ortonormal de <span class="mono">W</span>.
+        Si los vectores escritos no son l.i., el proceso se detiene y lo indica.
+      </div>
+      <span class="control-label" id="et-ejemplos">Conjuntos de ejemplo</span>
+      <div class="material-presets" id="presets" role="group" aria-labelledby="et-ejemplos"></div>
+      <div class="material-size">
+        <label for="selDim">Espacio:</label>
+        <select id="selDim"></select>
+      </div>
+      <span class="control-label">Vectores</span>
+      <div id="entradas"></div>
+      <div class="frac-hint">Admite enteros, decimales y fracciones: <code>3</code>, <code>-1.5</code>, <code>2,5</code>, <code>1/2</code>, <code>-3/4</code>. Toda la aritmética es exacta; los valores irracionales se muestran con radicales y, al lado, su aproximación decimal.</div>
+      <div id="avisoEntrada" aria-live="polite"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btnAdd" type="button">+ Vector</button>
+        <button class="btn btn-primary" id="btnCalcular" type="button">Aplicar el proceso</button>
+        <button class="btn btn-accent" id="btnLimpiar" type="button">Limpiar</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="material-columna">
+    <div id="resumen" aria-live="polite">
+      <div class="material-veredicto"><p class="material-vacio">Escriba los vectores, o elija un conjunto de ejemplo, y presione «Aplicar el proceso». Se mostrará cada paso con sus productos punto, las componentes que se restan, el vector v<sub>r</sub>′, su norma y el vector unitario u<sub>r</sub>.</p></div>
+    </div>
+
+    <section class="panel" id="panelDibujo" aria-labelledby="tit-dibujo" hidden>
+      <div class="panel-head"><h2 id="tit-dibujo">Dibujo del paso seleccionado</h2></div>
+      <div id="zonaLienzo">
+        <div class="material-lienzo-wrap">
+          <canvas id="lienzo2" tabindex="0" role="img" aria-label="Plano cartesiano con los vectores del paso seleccionado."></canvas>
+          <canvas id="lienzo3" class="tres" tabindex="0" role="img" aria-label="Vista tridimensional con los vectores del paso seleccionado." hidden></canvas>
+        </div>
+        <div class="material-nav">
+          <button class="btn btn-secondary" id="btnAnt" type="button">Paso anterior</button>
+          <span class="material-nav-ind" id="indPaso" aria-live="polite">Paso 1 de 1</span>
+          <button class="btn btn-secondary" id="btnSig" type="button">Paso siguiente</button>
+          <button class="btn btn-secondary" id="btnAnimar" type="button">Animar este paso</button>
+        </div>
+        <div class="material-nav" role="group" aria-label="Encuadre del dibujo">
+          <button class="btn btn-secondary" id="btnEncTodo" type="button" aria-pressed="true">Encuadre: todos los vectores</button>
+          <button class="btn btn-secondary" id="btnEncUnit" type="button" aria-pressed="false">Encuadre: vectores unitarios</button>
+          <button class="btn btn-secondary" id="btnEncDados" type="button" aria-pressed="false">Encuadre: vectores dados</button>
+        </div>
+        <p class="material-ayuda" id="ayudaLienzo"></p>
+        <p class="material-ayuda" id="estadoAnim" aria-live="polite"></p>
+        <ul class="material-leyenda" id="leyenda" aria-label="Elementos del dibujo"></ul>
+      </div>
+      <div class="panel-body" id="sinDibujo" hidden>
+        <p class="material-nota">En ℝ⁴ no hay dibujo: los vectores no pueden representarse fielmente en el plano ni en el espacio. Se muestra solo el cálculo.</p>
+      </div>
+    </section>
+
+    <div id="salida" aria-live="polite"></div>
+  </div>
+</main>
+
+<footer class="material-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 5.5 · Proceso de Gram–Schmidt Paso a Paso<br>
+  Capítulo 5 · Espacios vectoriales
+</footer>
+
+<script>
+/* ============================================================
+   BLOQUE COMPARTIDO — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+   Capítulo 4 · Geometría vectorial
+   Se pega íntegro dentro del <script> de cada material (sin dependencias).
+   Secciones:
+     1. Aritmética racional exacta (BigInt)      fr, fAdd, fSub, fMul, fDiv, fNeg, fAbs, fIsZ, fSgn, fEq, fCmp, fStr, fD, fParen, fNum, parseFrac
+     2. Radicales exactos                          sqrtExact, sqrtStr, fracSqrtStr
+     3. Vectores de fracciones                     vAdd, vSub, vScale, vDot, vNorm2, vCross, vIsZero, vEq, vParallel, vStr
+     4. Validación de entradas                     validateInput, readVecInputs
+     5. Motor de lienzo 3D (proyección ortográfica) Canvas3D
+   ============================================================ */
+
+/* ---------- 1. Aritmética racional exacta ---------- */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(d===0n)throw new Error('denominador cero');if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fDiv(a,b){if(b.n===0n)throw new Error('división por cero');return fMul(a,{n:b.d,d:b.n});}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fSgn(a){return a.n>0n?1:(a.n<0n?-1:0);}
+function fEq(a,b){return a.n===b.n&&a.d===b.d;}
+function fCmp(a,b){const l=a.n*b.d,r=b.n*a.d;return l<r?-1:(l>r?1:0);}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Con signo menos tipográfico; entre paréntesis cuando es negativo, para que 8·(−3) no se lea 8·−3 */
+function fD(f){return fStr(f).replace('-','−');}
+function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
+function fNum(f){return Number(f.n)/Number(f.d);}
+/* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+/* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
+function parseFrac(s){
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
+  return null;
+}
+
+/* ---------- 2. Radicales exactos ---------- */
+/* Raíz cuadrada entera exacta (BigInt) y descomposición n = a²·b con b libre de cuadrados */
+function bsqrt(n){if(n<0n)throw new Error('raíz de negativo');if(n<2n)return n;/* Newton en BigInt: sin pasar por Number, válido para enteros enormes */let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const y=(x+n/x)>>1n;if(y>=x)break;x=y;}while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x;}
+function sqrtExact(n){ /* n BigInt ≥ 0 → {a,b} con √n = a√b */
+  n=BigInt(n);let a=1n,b=n;
+  /* primero, ¿es cuadrado perfecto? (exacto y rápido para cualquier tamaño) */
+  const r0=bsqrt(b);if(r0*r0===b)return{a:r0,b:1n};
+  /* división de prueba acotada: b queda libre de cuadrados salvo factores primos > 10^5;
+     el resultado a√b sigue siendo exacto, solo puede quedar sin simplificar del todo */
+  for(let p=2n;p*p<=b&&p<=100000n;p++){while(b%(p*p)===0n){b/=p*p;a*=p;}}
+  const r1=bsqrt(b);if(r1*r1===b){a*=r1;b=1n;}
+  return{a,b};
+}
+/* Cadena exacta de √f para f fracción ≥ 0: p. ej. √(8/9) → "2√2/3"; devuelve también si es racional */
+function fracSqrtStr(f){
+  if(f.n<0n)throw new Error('raíz de negativo');
+  if(f.n===0n)return{str:'0',exact:true,rational:true};
+  /* √(n/d) = √(n·d)/d */
+  const nd=f.n*f.d;const {a,b}=sqrtExact(nd);
+  const num=fr(a,f.d); /* a/d */
+  if(b===1n)return{str:fD(num),exact:true,rational:true};
+  /* forma a√b/d */
+  const coef=(num.n===1n)?'':(''+num.n);
+  const str=coef+'√'+b+(num.d===1n?'':'/'+num.d);
+  return{str,exact:true,rational:false};
+}
+/* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+
+/* ---------- 3. Vectores de fracciones ---------- */
+function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
+function vSub(u,v){return u.map((x,i)=>fSub(x,v[i]));}
+function vScale(k,u){return u.map(x=>fMul(k,x));}
+function vDot(u,v){return u.reduce((s,x,i)=>fAdd(s,fMul(x,v[i])),fr(0));}
+function vNorm2(u){return vDot(u,u);}
+function vNormNum(u){return Math.sqrt(fNum(vNorm2(u)));}
+function vCross(u,v){return[fSub(fMul(u[1],v[2]),fMul(u[2],v[1])),fSub(fMul(u[2],v[0]),fMul(u[0],v[2])),fSub(fMul(u[0],v[1]),fMul(u[1],v[0]))];}
+function vIsZero(u){return u.every(fIsZ);}
+function vEq(u,v){return u.every((x,i)=>fEq(x,v[i]));}
+/* Paralelos según el capítulo: u = t v o v = t u. Con el vector cero siempre es cierto. */
+function vParallel(u,v){
+  if(vIsZero(u)||vIsZero(v))return true;
+  if(u.length===3){return vIsZero(vCross(u,v));}
+  if(u.length===2){return fIsZ(fSub(fMul(u[0],v[1]),fMul(u[1],v[0])));}
+  /* general: todos los menores 2x2 nulos */
+  for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++)if(!fIsZ(fSub(fMul(u[i],v[j]),fMul(u[j],v[i]))))return false;
+  return true;
+}
+function vStr(u){return'('+u.map(fD).join(', ')+')';}
+function vNum(u){return u.map(fNum);}
+/* Ángulo en grados (solo si ambos no nulos); devuelve null en otro caso */
+function vAngleDeg(u,v){if(vIsZero(u)||vIsZero(v))return null;const d=vDot(u,v);if(fIsZ(d))return 90;if(vParallel(u,v))return fSgn(d)>0?0:180;const c=Math.max(-1,Math.min(1,fNum(d)/(vNormNum(u)*vNormNum(v))));return Math.acos(c)*180/Math.PI;}
+
+/* ---------- 4. Validación de entradas ---------- */
+/* Marca el campo como inválido si el texto no es un número admitido (vacío y "-" se consideran «en edición») */
+function validateInput(el){const v=parseFrac(el.value);const t=el.value.trim();el.classList.toggle('invalid',v===null&&t!==''&&t!=='-');return v;}
+/* Lee n campos por id; devuelve {vec, ok, faltan:[ids]} — no se calcula nada si ok es false */
+function readVecInputs(ids){const vec=[],faltan=[];ids.forEach(id=>{const el=document.getElementById(id);const v=parseFrac(el.value);if(v===null){faltan.push(id);el.classList.add('invalid');}else{el.classList.remove('invalid');vec.push(v);}});return{vec,ok:faltan.length===0,faltan};}
+
+/* ---------- 5. Motor de lienzo 3D (proyección ortográfica, sin librerías) ---------- */
+/* Uso:
+     const c3 = new Canvas3D(canvasEl, {range: 6});
+     c3.onDraw = (g) => { g.axes(); g.grid(); g.arrow([0,0,0],[3,2,1],'#B22222','u'); g.point([1,2,3],'#000080','P'); g.plane(Q,u,w,'rgba(...)'); g.polyline(pts, color, dash); };
+     c3.draw();  // el arrastre con ratón/teclado (flechas) rota; rueda o +/- hace zoom; el propio motor vuelve a llamar onDraw.
+   Convención: z hacia arriba en pantalla; la cámara gira alrededor del origen (ángulos theta azimutal, phi de elevación).
+*/
+class Canvas3D{
+  constructor(canvas,opts){
+    this.cv=canvas;this.ctx=canvas.getContext('2d');
+    opts=opts||{};
+    this.theta=(opts.theta!==undefined)?opts.theta:-0.6;  /* azimut (rad) */
+    this.phi=(opts.phi!==undefined)?opts.phi:0.45;        /* elevación (rad) */
+    this.range=opts.range||6;                             /* semiancho visible en unidades */
+    this.axisLen=opts.axisLen||this.range;
+    this.gridStep=opts.gridStep||1;
+    this.onDraw=null;
+    this.font=opts.font||"'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";
+    this._drag=null;
+    const el=canvas;
+    el.style.touchAction='none';
+    el.addEventListener('pointerdown',e=>{this._drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',e=>{if(!this._drag)return;const dx=e.clientX-this._drag.x,dy=e.clientY-this._drag.y;this.theta-=dx*0.008;this.phi=Math.max(-1.5,Math.min(1.5,this.phi+dy*0.008));this._drag={x:e.clientX,y:e.clientY};this.draw();});
+    el.addEventListener('pointerup',()=>{this._drag=null;});
+    el.addEventListener('pointercancel',()=>{this._drag=null;});
+    el.addEventListener('wheel',e=>{e.preventDefault();this.range=Math.max(1,Math.min(60,this.range*(e.deltaY>0?1.1:0.9)));this.draw();},{passive:false});
+    /* teclado: flechas rotan, + y − acercan/alejan, 0 reinicia */
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+    if(!el.hasAttribute('role'))el.setAttribute('role','img');
+    el.addEventListener('keydown',e=>{
+      const k=e.key;let h=true;
+      if(k==='ArrowLeft')this.theta+=0.1;else if(k==='ArrowRight')this.theta-=0.1;
+      else if(k==='ArrowUp')this.phi=Math.min(1.5,this.phi+0.1);else if(k==='ArrowDown')this.phi=Math.max(-1.5,this.phi-0.1);
+      else if(k==='+'||k==='=')this.range=Math.max(1,this.range*0.9);else if(k==='-'||k==='_')this.range=Math.min(60,this.range*1.1);
+      else if(k==='0'){this.theta=-0.6;this.phi=0.45;}
+      else h=false;
+      if(h){e.preventDefault();this.draw();}
+    });
+    this._ro=null;
+    if(typeof ResizeObserver!=='undefined'){this._ro=new ResizeObserver(()=>this.draw());this._ro.observe(el);}
+  }
+  /* proyección: rotación por theta alrededor de z, luego elevación phi; ortográfica */
+  proj(p){
+    const [x,y,z]=p;const ct=Math.cos(this.theta),st=Math.sin(this.theta),cp=Math.cos(this.phi),sp=Math.sin(this.phi);
+    const x1=x*ct-y*st, y1=x*st+y*ct;           /* giro alrededor de z */
+    const X=x1;                                   /* horizontal de pantalla */
+    const Y=z*cp - y1*sp;                         /* vertical de pantalla (z arriba) */
+    const depth=y1*cp + z*sp;                     /* hacia el observador (mayor = más cerca) */
+    return{X,Y,depth};
+  }
+  toScreen(p){const q=this.proj(p);const W=this.W,H=this.H;const s=Math.min(W,H)/(2*this.range);return[W/2+q.X*s,H/2-q.Y*s,q.depth];}
+  _prep(){
+    const cv=this.cv;const rect=cv.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+    const W=Math.max(50,Math.round(rect.width)),H=Math.max(50,Math.round(rect.height));
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+    this.W=W;this.H=H;this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx.clearRect(0,0,W,H);
+  }
+  draw(){this._prep();if(this.onDraw)this.onDraw(this);}
+  /* --- primitivas --- */
+  line(p,q,color,width,dash){const c=this.ctx;const [x1,y1]=this.toScreen(p),[x2,y2]=this.toScreen(q);c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+  polyline(pts,color,width,dash,close){const c=this.ctx;c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});if(close)c.closePath();c.stroke();c.restore();}
+  polygon(pts,fill,stroke){const c=this.ctx;c.save();c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}c.restore();}
+  text(p,label,color,dx,dy,font){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color||'#1E1E1E';c.font=font||('bold 13px '+this.font);c.textAlign='center';c.textBaseline='middle';c.fillText(label,x+(dx||0),y+(dy||0));c.restore();}
+  point(p,color,label,r){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color;c.beginPath();c.arc(x,y,r||4.5,0,2*Math.PI);c.fill();c.restore();if(label)this.text(p,label,color,12,-10);}
+  arrow(from,to,color,label,width,dash){
+    const c=this.ctx;const [x1,y1]=this.toScreen(from),[x2,y2]=this.toScreen(to);
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<0.5){this.point(from,color,label,3);return;}
+    const ang=Math.atan2(dy,dx),head=Math.min(12,len*0.35);
+    c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=width||2.5;c.lineCap='round';if(dash)c.setLineDash(dash);
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-head*Math.cos(ang),y2-head*Math.sin(ang));c.stroke();
+    c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.4),y2-head*Math.sin(ang-0.4));c.lineTo(x2-head*Math.cos(ang+0.4),y2-head*Math.sin(ang+0.4));c.closePath();c.fill();c.restore();
+    if(label)this.text(to,label,color,14*Math.cos(ang-0.6)+0,14*Math.sin(ang-0.6)-4);
+  }
+  axes(len){len=len||this.axisLen||this.range;const col='#8a8a8a';
+    this.line([-len,0,0],[len,0,0],col,1);this.line([0,-len,0],[0,len,0],col,1);this.line([0,0,-len],[0,0,len],col,1);
+    this.arrow([0,0,0],[len,0,0],col,'',1.2);this.arrow([0,0,0],[0,len,0],col,'',1.2);this.arrow([0,0,0],[0,0,len],col,'',1.2);
+    const f='italic 13px '+this.font;this.text([len,0,0],'x','#555',10,8,f);this.text([0,len,0],'y','#555',10,8,f);this.text([0,0,len],'z','#555',10,-8,f);
+    /* marcas unitarias */
+    /* marcas cada «paso» unidades, nunca más de ~12 por semieje (evita miles de primitivas con rangos grandes) */
+    const st=this.niceStep(len);const c=this.ctx;c.save();c.fillStyle='#9a9a9a';for(let i=-Math.floor(len/st)*st;i<=len;i+=st){if(i===0)continue;[[i,0,0],[0,i,0],[0,0,i]].forEach(p=>{const[x,y]=this.toScreen(p);c.beginPath();c.arc(x,y,1.5,0,2*Math.PI);c.fill();});}c.restore();
+  }
+  /* paso «bonito» (1, 2, 5, 10, …) tal que haya como máximo unas 12 divisiones por semieje */
+  niceStep(len){if(!(len>12))return 1;const raw=len/12,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,5,10]){if(m*p>=raw)return m*p;}return 10*p;}
+  grid(n,step){n=n||Math.floor(this.axisLen||this.range);step=step||this.niceStep(n);const col='rgba(0,0,0,0.07)';const m=Math.floor(n/step)*step;for(let i=-m;i<=m+1e-9;i+=step){this.line([i,-m,0],[i,m,0],col,1);this.line([-m,i,0],[m,i,0],col,1);}}
+  /* paralelogramo determinado por u y v desde el origen o desde base */
+  parallelogram(u,v,fill,stroke,base){base=base||[0,0,0];const a=base,b=[base[0]+u[0],base[1]+u[1],base[2]+u[2]],d=[base[0]+v[0],base[1]+v[1],base[2]+v[2]],c=[b[0]+v[0],b[1]+v[1],b[2]+v[2]];this.polygon([a,b,c,d],fill,stroke);}
+  /* paralelepípedo u, v, w: seis caras ordenadas por profundidad */
+  parallelepiped(u,v,w,fill,stroke){
+    const P=(a,b,c)=>[a*u[0]+b*v[0]+c*w[0],a*u[1]+b*v[1]+c*w[1],a*u[2]+b*v[2]+c*w[2]];
+    const faces=[[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]];
+    faces.map(f=>({f,d:f.reduce((s,p)=>s+this.proj(p).depth,0)/4})).sort((a,b)=>a.d-b.d).forEach(o=>this.polygon(o.f,fill,stroke));
+  }
+  /* trozo de plano X = Q + s u + r w, con s, r en [-k, k] */
+  plane(Q,u,w,fill,stroke,k){k=k||2;const P=(s,r)=>[Q[0]+s*u[0]+r*w[0],Q[1]+s*u[1]+r*w[1],Q[2]+s*u[2]+r*w[2]];this.polygon([P(-k,-k),P(k,-k),P(k,k),P(-k,k)],fill,stroke);}
+  /* recta X = P + t v, t en [-k, k] */
+  lineParam(P,v,color,width,k){k=k||6;const A=[P[0]-k*v[0],P[1]-k*v[1],P[2]-k*v[2]],B=[P[0]+k*v[0],P[1]+k*v[1],P[2]+k*v[2]];this.line(A,B,color,width||2);}
+}
+
+/* ============================================================
+   MATERIAL 5.5 — Proceso de Gram–Schmidt Paso a Paso
+   Cálculo exacto: cada u_r se guarda como (1/√q_r)·w_r, con w_r vector de
+   enteros sin factor común y q_r = w_r·w_r entero positivo. Así v·u_i,
+   (v·u_i)u_i = ((v·w_i)/q_i) w_i y v_r′ son siempre racionales exactos.
+   Los Number solo se usan para dibujar y para el «≈ decimal».
+   ============================================================ */
+
+/* ---------- A. Utilidades de presentación ---------- */
+const SUBI=['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];
+const SUPI={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const PRIMA='′';
+function sb(i){return SUBI[i];}
+function nomV(r){return 'v'+sb(r);}
+function nomVp(r){return 'v'+sb(r)+PRIMA;}
+function nomU(r){return 'u'+sb(r);}
+function nomEspacio(n){return 'ℝ'+({2:'²',3:'³',4:'⁴'})[n];}
+/* Number aproximado de una fracción, sin desbordar con BigInt enormes */
+function numSeguro(f){
+  let n=f.n,d=f.d;
+  const ex=Math.max(babs(n).toString(2).length,d.toString(2).length)-1000;
+  if(ex>0){n>>=BigInt(ex);d>>=BigInt(ex);if(d===0n)return n<0n?-Infinity:Infinity;}
+  return Number(n)/Number(d);
+}
+function vNumSeguro(u){return u.map(numSeguro);}
+/* Decimal para mostrar después de «≈»: tres decimales o notación científica si el valor es muy pequeño o muy grande */
+function decStr(x,k){
+  k=(k===undefined)?3:k;
+  if(x===0)return'0';
+  if(!isFinite(x))return x>0?'∞':'−∞';
+  const ax=Math.abs(x);let s;
+  if(ax<0.001||ax>=1e15){
+    let e=Math.floor(Math.log10(ax));let ms=(ax/Math.pow(10,e)).toFixed(2);
+    if(parseFloat(ms)>=10){e+=1;ms=(ax/Math.pow(10,e)).toFixed(2);}
+    if(ms.indexOf('.')>=0)ms=ms.replace(/\.?0+$/,'');
+    s=ms+'×10'+String(e).split('').map(ch=>SUPI[ch]).join('');
+  }else{
+    s=ax.toFixed(k);if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');
+  }
+  return(x<0?'−':'')+s;
+}
+
+/* ---------- B. Números de la forma c√b (c fracción, b entero ≥ 1) ---------- */
+function radStr(R){
+  if(fIsZ(R.c))return'0';
+  if(R.b===1n)return fD(R.c);
+  const n=babs(R.c.n),d=R.c.d;
+  return(R.c.n<0n?'−':'')+(n===1n?'':n)+'√'+R.b+(d===1n?'':'/'+d);
+}
+function radNum(R){
+  if(fIsZ(R.c))return 0;
+  if(R.b===1n)return numSeguro(R.c);
+  const x=Math.sqrt(numSeguro(fMul(fMul(R.c,R.c),fr(R.b))));
+  return R.c.n<0n?-x:x;
+}
+/* a/(s√b) escrito sin racionalizar, como en el capítulo: «4/√11», «1/(2√2)» */
+/* Si el radicando divide al numerador, el radical sube: 3/√3 = √3, 28/√14 = 2√14 */
+function capStr(a,s,b){
+  const k=fDiv(a,fr(s));
+  if(fIsZ(k))return'0';
+  if(b===1n)return fD(k);
+  if(babs(k.n)%b===0n)return radStr({c:fr(k.n/b,k.d),b});
+  return(k.n<0n?'−':'')+babs(k.n)+'/'+(k.d===1n?'√'+b:'('+k.d+'√'+b+')');
+}
+/* √q = a√b con b libre de cuadrados también cuando queda un factor primo mayor que 10⁵ al cuadrado
+   (sqrtExact solo divide hasta 10⁵). Completo para radicandos cuyo resto, quitados los primos ≤ 10⁵,
+   es menor que 10¹⁸; más allá el resultado sigue siendo exacto, aunque puede quedar sin simplificar. */
+function raizCompleta(q){
+  let {a,b}=sqrtExact(q);
+  if(b<10000000000n)return{a,b};
+  let R=b;
+  for(let p=2n;p<=100000n&&p*p<=R;p++){while(R%p===0n)R/=p;}
+  if(R<10000000000n)return{a,b};            /* R es 1 o primo */
+  const cuad=()=>{const r=bsqrt(R);if(r*r===R&&R>1n){a*=r;b/=R;R=1n;return true;}return false;};
+  if(cuad())return{a,b};
+  if(R>=10n**15n&&R<10n**18n){               /* tres primos > 10⁵: el menor no pasa de 10⁶ */
+    for(let p=100001n;p<=1000000n;p+=2n){
+      if(R%p===0n){R/=p;if(R%p===0n){R/=p;a*=p;b/=p*p;}else cuad();break;}
+    }
+  }
+  return{a,b};
+}
+
+/* ---------- C. Núcleo: proceso de Gram–Schmidt exacto ---------- */
+/* vp racional no nulo → vp = c·w con c > 0 racional y w de enteros sin factor común */
+function primitivo(vp){
+  let L=1n;vp.forEach(x=>{L=(L/gcd(L,x.d))*x.d;});
+  const ints=vp.map(x=>x.n*(L/x.d));
+  let g=0n;ints.forEach(z=>{if(z!==0n)g=(g===0n)?babs(z):gcd(g,z);});
+  return{c:fr(g,L),w:ints.map(z=>fr(z/g))};
+}
+/* vs: lista de m vectores de ℝⁿ (fracciones). Devuelve
+   {n, m, estado:'ok'|'v1cero'|'ld', falla, pasos:[…], verif} */
+function gsCalcular(vs){
+  const n=vs[0].length,m=vs.length;
+  const res={n,m,vs,estado:'ok',falla:null,pasos:[],verif:null};
+  if(vIsZero(vs[0])){res.estado='v1cero';res.falla=1;return res;}
+  const cero=vs[0].map(()=>fr(0));
+  for(let r=1;r<=m;r++){
+    const v=vs[r-1];
+    const paso={r,v,productos:[],suma:cero,vp:null,cero:false,vNulo:vIsZero(v)};
+    let suma=cero;
+    for(let i=1;i<r;i++){
+      const U=res.pasos[i-1];
+      const a=vDot(v,U.w);                       /* v·w_i, de modo que v·u_i = a/√q_i */
+      const coef=fDiv(a,fr(U.q));                /* (v·u_i)u_i = (a/q_i) w_i */
+      const proy=vScale(coef,U.w);
+      suma=vAdd(suma,proy);
+      paso.productos.push({i,a,coef,proy,valor:{c:fDiv(a,fr(U.s*U.b)),b:U.b},cap:capStr(a,U.s,U.b)});
+    }
+    const vp=vSub(v,suma);
+    paso.suma=suma;paso.vp=vp;
+    if(vIsZero(vp)){                             /* igualdad exacta, sin umbrales */
+      paso.cero=true;res.estado='ld';res.falla=r;res.pasos.push(paso);break;
+    }
+    const P=primitivo(vp);
+    const q=vNorm2(P.w).n;                       /* entero positivo */
+    const rz=raizCompleta(q);                    /* √q = s√b */
+    paso.n2=vNorm2(vp);                          /* ‖v_r′‖² */
+    paso.c=P.c;paso.w=P.w;paso.q=q;paso.s=rz.a;paso.b=rz.b;
+    paso.norma={c:fMul(P.c,fr(rz.a)),b:rz.b};    /* ‖v_r′‖ = c·s·√b */
+    paso.u=P.w.map(x=>({c:fDiv(x,fr(rz.a*rz.b)),b:rz.b}));  /* componentes racionalizadas */
+    paso.racional=(rz.b===1n);
+    res.pasos.push(paso);
+  }
+  if(res.estado==='ok')res.verif=gsVerificar(res.pasos);
+  return res;
+}
+/* Verificación exacta a partir de las componentes c√b que se muestran:
+   u_i·u_j = (Σ c_ik c_jk)·√(b_i b_j), nulo exactamente cuando la suma racional es cero;
+   ‖u_i‖² = b_i·Σ c_ik². */
+function gsVerificar(pasos){
+  const pares=[],normas=[];
+  for(let i=0;i<pasos.length;i++){
+    const A=pasos[i];
+    const n2=fMul(fr(A.b),A.u.reduce((s,x)=>fAdd(s,fMul(x.c,x.c)),fr(0)));
+    normas.push({i:i+1,n2,ok:fEq(n2,fr(1))});
+    for(let j=i+1;j<pasos.length;j++){
+      const B=pasos[j];
+      const sc=A.u.reduce((s,x,k)=>fAdd(s,fMul(x.c,B.u[k].c)),fr(0));
+      pares.push({i:i+1,j:j+1,sc,ww:vDot(A.w,B.w),ok:fIsZ(sc)});
+    }
+  }
+  return{pares,normas,ok:pares.every(p=>p.ok)&&normas.every(p=>p.ok)};
+}
+
+/* ---------- D. Cadenas que ve el estudiante ---------- */
+function factorStr(P){ /* 1/√q simplificado: «1/√11», «1/(2√2)», «1/3» o «» si vale 1 */
+  if(P.b===1n)return P.s===1n?'':'1/'+P.s;
+  return'1/'+(P.s===1n?'√'+P.b:'('+P.s+'√'+P.b+')');
+}
+function uForma(P){const f=factorStr(P);return(f===''?'':'('+f+')')+vStr(P.w);}
+function cadenasPaso(P){
+  const C={r:P.r,v:vStr(P.v),productos:[],suma:vStr(P.suma),vp:vStr(P.vp),cero:P.cero};
+  P.productos.forEach(p=>{
+    const irr=(p.valor.b!==1n&&!fIsZ(p.valor.c));
+    C.productos.push({i:p.i,cap:p.cap,rac:radStr(p.valor),dec:irr?decStr(radNum(p.valor)):null,coef:fD(p.coef),proy:vStr(p.proy)});
+  });
+  if(P.cero)return C;
+  C.n2=fD(P.n2);
+  /* ‖v_r′‖² = c²·q escrito sobre el cuadrado del denominador común, como al sumar los cuadrados: √(187/121) */
+  const num2=P.c.n*P.c.n*P.q,den2=P.c.d*P.c.d;
+  C.raiz='√'+(den2===1n?(''+num2):'('+num2+'/'+den2+')');
+  C.norma=radStr(P.norma);
+  C.normaDec=P.racional?null:decStr(radNum(P.norma));
+  const N=P.norma.c.n,D=P.norma.c.d;
+  C.inv=P.racional?fD(fr(D,N)):((D%P.b===0n)?radStr({c:fr(D/P.b,N),b:P.b}):(D+'/'+(N===1n?'√'+P.b:'('+N+'√'+P.b+')')));   /* 1/‖v_r′‖ */
+  C.factor=factorStr(P);
+  C.w=vStr(P.w);
+  C.u=P.u.map(radStr);
+  C.uDec=P.racional?null:P.u.map(x=>decStr(radNum(x)));
+  C.uVec='('+C.u.join(', ')+')';
+  C.uDecVec=P.racional?null:'('+C.uDec.join(', ')+')';
+  return C;
+}
+/* Líneas de la tarjeta del paso r: [{et, txt, res}] (texto plano) */
+function lineasPaso(P,pasos){
+  const C=cadenasPaso(P),r=P.r,L=[];
+  const cadena=a=>a.filter((x,i)=>i===0||x!==a[i-1]).join(' = ');
+  P.productos.forEach((p,k)=>{
+    const c=C.productos[k],U=pasos[p.i-1];
+    L.push({et:'Producto punto con '+nomU(p.i),
+      txt:cadena([nomV(r)+'·'+nomU(p.i),C.v+'·'+uForma(U),c.cap,c.rac])+(c.dec?' ≈ '+c.dec:'')});
+    L.push({et:'Componente en la dirección de '+nomU(p.i),
+      txt:cadena(['('+nomV(r)+'·'+nomU(p.i)+')'+nomU(p.i),'('+c.coef+')'+vStr(U.w),c.proy])});
+  });
+  if(r>1){
+    const resta=P.productos.map(p=>' − ('+nomV(r)+'·'+nomU(p.i)+')'+nomU(p.i)).join('');
+    const nums=C.productos.map(c=>' − '+c.proy).join('');
+    L.push({et:'Vector '+nomVp(r),txt:nomVp(r)+' = '+nomV(r)+resta+' = '+C.v+nums+' = '+C.vp,res:true});
+  }
+  if(P.cero)return L;
+  const nm=(r===1)?nomV(1):nomVp(r);
+  L.push({et:'Norma',txt:cadena(['‖'+nm+'‖',C.raiz,C.norma])+(C.normaDec?' ≈ '+C.normaDec:'')});
+  const partes=[nomU(r),nm+'/‖'+nm+'‖'];
+  if(C.inv!=='1')partes.push('('+C.inv+')'+C.vp);
+  if(!P.racional&&!fEq(P.c,fr(1)))partes.push('('+C.factor+')'+C.w);
+  partes.push(C.uVec);
+  L.push({et:'Vector unitario '+nomU(r),txt:cadena(partes)+(C.uDecVec?' ≈ '+C.uDecVec:''),res:true});
+  return L;
+}
+
+/* ---------- E. Conjuntos de ejemplo (propios; la etiqueta se comprueba en las pruebas) ---------- */
+const EJEMPLOS=[
+  {id:'r2rac',n:2,nombre:'ℝ² · resultados racionales',vs:[['3','4'],['-1','7']],espera:'ok',racional:true},
+  {id:'r2rad',n:2,nombre:'ℝ² · con radicales',vs:[['2','1'],['1','2']],espera:'ok',racional:false},
+  {id:'r2fr',n:2,nombre:'ℝ² · con fracciones',vs:[['1/2','1'],['3','-1/2']],espera:'ok',racional:false},
+  {id:'r2ld',n:2,nombre:'ℝ² · conjunto l.d.',vs:[['2','-1'],['-4','2']],espera:'ld',falla:2},
+  {id:'r3rac',n:3,nombre:'ℝ³ · resultados racionales',vs:[['1','2','2'],['1','0','1'],['0','1','-1']],espera:'ok',racional:true},
+  {id:'r3rad',n:3,nombre:'ℝ³ · con radicales',vs:[['1','1','1'],['1','0','2'],['0','1','3']],espera:'ok',racional:false},
+  {id:'r3pl',n:3,nombre:'ℝ³ · base de un plano',vs:[['1','2','0'],['0','1','-1']],espera:'ok',racional:false},
+  {id:'r3ld',n:3,nombre:'ℝ³ · conjunto l.d. (v₃ = v₁ + v₂)',vs:[['1','0','1'],['0','1','1'],['1','1','2']],espera:'ld',falla:3},
+  {id:'r4dos',n:4,nombre:'ℝ⁴ · dos vectores',vs:[['1','0','1','2'],['2','1','0','1']],espera:'ok',racional:false},
+  {id:'r4cuatro',n:4,nombre:'ℝ⁴ · cuatro vectores',vs:[['1','1','0','0'],['0','1','1','0'],['0','0','1','1'],['1','0','0','2']],espera:'ok',racional:false}
+];
+
+/* ---------- F. Interfaz ---------- */
+const COL={v:'#000080',proy:'#8F5000',vp:'#B22222',u:'#1B701B',gris:'#6B6B6B'};
+const TRAZO={v:[7,5],proy:[2,4]};
+let NUM=null;
+let dimN=2,campos=[['',''],['','']],ALM=[0,1,2,3].map(()=>['','','','']),RES=null,SEL=1,ENC='todo',zoom2=1,c3=null,ANIM={activo:false,t:2,raf:0};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function reducirMov(){return!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
+
+function construirEntradas(){
+  const cont=$('entradas');cont.innerHTML='';
+  campos.forEach((fila,i)=>{
+    const row=document.createElement('div');row.className='vec-row';
+    const nm=document.createElement('span');nm.className='vec-name';nm.textContent=nomV(i+1)+' =';row.appendChild(nm);
+    fila.forEach((val,j)=>{
+      const inp=document.createElement('input');inp.type='text';inp.id='v'+(i+1)+'_'+(j+1);inp.value=val;
+      inp.setAttribute('inputmode','text');inp.setAttribute('autocomplete','off');inp.maxLength=24;
+      inp.setAttribute('aria-label','Componente '+(j+1)+' de '+nomV(i+1));
+      inp.addEventListener('input',()=>{campos[i][j]=inp.value;ALM[i][j]=inp.value;validateInput(inp);datosCambiaron();});
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calcular();}});
+      row.appendChild(inp);
+    });
+    if(campos.length>1){
+      const b=document.createElement('button');b.type='button';b.className='material-remove';b.textContent='×';
+      b.setAttribute('aria-label','Quitar '+nomV(i+1));
+      b.addEventListener('click',()=>{campos.splice(i,1);ALM.splice(i,1);ALM.push(['','','','']);construirEntradas();datosCambiaron();});
+      row.appendChild(b);
+    }
+    cont.appendChild(row);
+  });
+  $('btnAdd').disabled=campos.length>=dimN;
+  $('btnAdd').title=campos.length>=dimN?('En '+nomEspacio(dimN)+' una base tiene a lo sumo '+dimN+' vectores'):'';
+}
+function marcarPreset(id){document.querySelectorAll('#presets .preset-btn').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');});}
+function datosCambiaron(){
+  marcarPreset(null);$('avisoEntrada').innerHTML='';
+  if(RES){
+    detenerAnim();RES=null;NUM=null;$('panelDibujo').hidden=true;$('salida').innerHTML='';
+    $('resumen').innerHTML='<div class="material-veredicto"><p class="material-vacio">Los datos cambiaron. Presione «Aplicar el proceso» para calcular de nuevo.</p></div>';
+  }
+}
+function cargarEjemplo(e){
+  dimN=e.n;$('selDim').value=String(e.n);campos=e.vs.map(f=>f.slice());ALM=[0,1,2,3].map(i=>[0,1,2,3].map(j=>(e.vs[i]&&e.vs[i][j]!==undefined)?e.vs[i][j]:''));construirEntradas();
+  calcular();marcarPreset(e.id);
+}
+function leerVectores(){
+  const vs=[],malos=[];
+  campos.forEach((fila,i)=>{
+    const ids=fila.map((_,j)=>'v'+(i+1)+'_'+(j+1));
+    const r=readVecInputs(ids);
+    if(r.ok)vs.push(r.vec);else r.faltan.forEach(id=>{const p=id.slice(1).split('_');malos.push('componente '+p[1]+' de '+nomV(+p[0]));});
+  });
+  return{vs,malos};
+}
+function calcular(){
+  detenerAnim();
+  const L=leerVectores();
+  if(L.malos.length){
+    RES=null;NUM=null;$('panelDibujo').hidden=true;$('salida').innerHTML='';
+    $('avisoEntrada').innerHTML='<div class="msg-box err" role="alert">No se puede calcular: revise '+esc(L.malos.join('; '))+'. Cada campo debe contener un entero, un decimal o una fracción <span class="mono">a/b</span> con b ≠ 0.</div>';
+    $('resumen').innerHTML='<div class="material-veredicto alto"><h2>Entrada no válida</h2><p>Hay campos vacíos o con un valor que no es un número. El cálculo queda bloqueado hasta que se corrijan.</p></div>';
+    const prim=document.querySelector('#entradas input.invalid');if(prim)prim.focus();
+    return;
+  }
+  $('avisoEntrada').innerHTML='';
+  NUM=null;RES=gsCalcular(L.vs);SEL=1;ENC='todo';zoom2=1;
+  mostrarResultado();
+}
+
+function listaV(m){const a=[];for(let i=1;i<=m;i++)a.push(nomV(i));return'{'+a.join(', ')+'}';}
+function listaU(m){const a=[];for(let i=1;i<=m;i++)a.push(nomU(i));return'{'+a.join(', ')+'}';}
+function mostrarResultado(){
+  const R=RES;let h='';
+  /* --- resumen --- */
+  if(R.estado==='v1cero'){
+    h='<div class="material-veredicto alto"><h2>El proceso no puede comenzar</h2>'+
+      '<p><span class="mono">v₁ = '+esc(vStr(R.vs[0]))+'</span> es el vector cero. Como <span class="mono">‖v₁‖ = 0</span>, el cociente <span class="mono">v₁/‖v₁‖</span> no está definido y no existe <span class="mono">u₁</span>.</p>'+
+      '<p>Una base no contiene al vector cero, de modo que '+esc(listaV(R.m))+' no es una base. El proceso parte de una base de <span class="mono">W</span>: sustituya <span class="mono">v₁</span> por un vector no nulo.</p></div>';
+  }else if(R.estado==='ld'){
+    const r=R.falla;
+    h='<div class="material-veredicto alto"><h2>El proceso se detiene en el paso '+r+'</h2>'+
+      '<p>Se obtuvo <span class="mono">'+nomVp(r)+' = '+esc(vStr(R.pasos[r-1].vp))+'</span>, el vector cero (igualdad exacta). Entonces <span class="mono">'+nomV(r)+'</span> es combinación lineal de los vectores anteriores, el conjunto '+esc(listaV(R.m))+' es l.d. y no es una base.</p>'+
+      '<p>No existe <span class="mono">'+nomU(r)+'</span> y el cálculo no continúa'+(r<R.m?'; los vectores posteriores a '+nomV(r)+' no se procesan':'')+'.</p></div>';
+  }else{
+    const us=R.pasos.map(P=>{const C=cadenasPaso(P);return'<div><span class="mono">'+nomU(P.r)+' = '+esc(C.uVec)+(C.uDecVec?' ≈ '+esc(C.uDecVec):'')+'</span></div>';}).join('');
+    h='<div class="material-veredicto ok"><h2>Base ortonormal obtenida</h2>'+
+      '<p><span class="mono">B′ = '+esc(listaU(R.m))+'</span> es una base ortonormal de <span class="mono">W = Cl'+esc(listaV(R.m))+'</span>, subespacio de '+nomEspacio(R.n)+' con <span class="mono">dim W = '+R.m+'</span>.</p>'+us+'</div>';
+  }
+  $('resumen').innerHTML=h;
+  /* --- tarjetas --- */
+  let s='';
+  if(R.pasos.length){
+    s+='<section class="panel" aria-labelledby="tit-pasos"><div class="panel-head"><h2 id="tit-pasos">Cálculo paso a paso</h2></div><div class="panel-body">';
+    R.pasos.forEach(P=>{
+      const r=P.r;
+      const tit=(r===1)?'Se normaliza '+nomV(1):(P.cero?'Se resta a '+nomV(r)+' su componente en '+(r===2?'la dirección de '+nomU(1):'las direcciones anteriores'):'Se resta a '+nomV(r)+' su componente en '+(r===2?'la dirección de '+nomU(1):'las direcciones de '+Array.from({length:r-1},(_,k)=>nomU(k+1)).join(', '))+' y se normaliza');
+      s+='<div class="material-paso'+(P.cero?' alto':'')+'" id="paso'+r+'" data-r="'+r+'"><div class="material-paso-cab"><span class="material-paso-num" aria-hidden="true">'+r+'</span><span class="material-paso-tit">Paso '+r+'. '+esc(tit)+'</span>'+
+        (R.n<=3?'<button type="button" class="material-paso-ver" data-r="'+r+'" aria-pressed="false">Ver en el dibujo</button>':'')+'</div><div class="material-paso-cuerpo">';
+      s+='<div class="material-linea"><span class="et">Dato</span>'+esc(nomV(r)+' = '+vStr(P.v))+'</div>';
+      lineasPaso(P,R.pasos).forEach(l=>{s+='<div class="material-linea"><span class="et">'+esc(l.et)+'</span><span'+(l.res?' class="res"':'')+'>'+esc(l.txt)+'</span></div>';});
+      if(P.cero){
+        const comb=P.productos.map(p=>{const t=radStr(p.valor);return'('+t+')'+nomU(p.i);}).join(' + ');
+        s+='<p class="material-nota alto">'+esc(nomVp(r))+' = 0: el proceso se detiene.</p>'+
+           '<p class="material-nota">'+(P.vNulo?esc(nomV(r))+' es el vector cero, que es combinación lineal de cualquier conjunto de vectores. ':'')+
+           'De '+esc(nomVp(r))+' = 0 se obtiene <span class="mono">'+esc(nomV(r)+' = '+comb)+'</span>, de modo que <span class="mono">'+esc(nomV(r))+' ∈ Cl'+esc(listaU(r-1))+' = Cl'+esc(listaV(r-1))+'</span>. '+
+           'Así, '+esc(nomV(r))+' es combinación lineal de los vectores anteriores y el conjunto es l.d.: no es una base, como exige la hipótesis del proceso. Como <span class="mono">‖'+esc(nomVp(r))+'‖ = 0</span>, el vector '+esc(nomU(r))+' no está definido.</p>';
+      }
+      s+='</div></div>';
+    });
+    s+='</div></section>';
+  }
+  /* --- verificación --- */
+  if(R.estado==='ok'){
+    const V=R.verif;
+    s+='<section class="panel" aria-labelledby="tit-verif"><div class="panel-head"><h2 id="tit-verif">Verificación exacta</h2></div><div class="panel-body">';
+    V.normas.forEach(o=>{
+      const P=R.pasos[o.i-1];
+      const sum=P.w.map(x=>fParen(x)+'²').join(' + ');
+      s+='<div class="material-verif">'+esc('‖'+nomU(o.i)+'‖² = (1/'+P.q+')·['+sum+'] = (1/'+P.q+')·'+vNorm2(P.w).n+' = '+fD(o.n2)+', de modo que ‖'+nomU(o.i)+'‖ = 1')+' <span class="marca'+(o.ok?'':' mal')+'">'+(o.ok?'✓ unitario':'✗ no es unitario')+'</span></div>';
+    });
+    V.pares.forEach(o=>{
+      const A=R.pasos[o.i-1],B=R.pasos[o.j-1];
+      const fa=factorStr(A),fb=factorStr(B),pre=(fa===''?'':'('+fa+')')+(fb===''?'':'('+fb+')');
+      const sum=A.w.map((x,k)=>fParen(x)+'·'+fParen(B.w[k])).join(' + ');
+      s+='<div class="material-verif">'+esc(nomU(o.i)+'·'+nomU(o.j)+' = '+pre+(pre?'·':'')+'['+sum+'] = '+pre+(pre?'·':'')+fParen(o.ww)+' = '+radStr({c:o.sc,b:1n}))+' <span class="marca'+(o.ok?'':' mal')+'">'+(o.ok?'✓ '+nomU(o.i)+' ⊥ '+nomU(o.j):'✗ no son ortogonales')+'</span></div>';
+    });
+    if(R.m===1)s+='<p class="material-nota">Con un solo vector no hay pares que comparar: basta que u₁ sea unitario.</p>';
+    s+='<p class="material-nota">'+(V.ok?'Los vectores de <span class="mono">B′ = '+esc(listaU(R.m))+'</span> son unitarios y ortogonales entre sí.':'La verificación no se cumple.')+
+       ' Además, <span class="mono">Cl'+esc(listaU(R.m))+' = Cl'+esc(listaV(R.m))+' = W</span>: cada '+(R.m>1?'<span class="mono">u<sub>r</sub></span> es combinación lineal de <span class="mono">v₁, …, v<sub>r</sub></span> y cada <span class="mono">v<sub>r</sub></span> lo es de <span class="mono">u₁, …, u<sub>r</sub></span>':'<span class="mono">u₁</span> es un múltiplo no nulo de <span class="mono">v₁</span>')+'.</p>';
+    s+='</div></section>';
+  }
+  $('salida').innerHTML=s;
+  document.querySelectorAll('.material-paso-ver').forEach(b=>b.addEventListener('click',()=>seleccionar(+b.dataset.r)));
+  /* --- dibujo --- */
+  const hayDib=R.pasos.length>0;
+  $('panelDibujo').hidden=!hayDib;
+  if(hayDib){
+    const con=R.n<=3;
+    $('zonaLienzo').hidden=!con;$('sinDibujo').hidden=con;
+    if(con){
+      $('lienzo2').hidden=(R.n!==2);$('lienzo3').hidden=(R.n!==3);
+      $('ayudaLienzo').textContent=(R.n===2)
+        ?'Dibujo a escala real: cada vector unitario mide 1 (la circunferencia punteada tiene radio 1). Con el lienzo enfocado, las flechas ← y → (o las teclas A y S) cambian de paso; + y − (o la rueda) acercan o alejan; 0 restablece el encuadre.'
+        :'Dibujo a escala real: cada vector unitario mide 1. Arrastre para girar la vista; con el lienzo enfocado, las flechas giran, + y − acercan o alejan, 0 restablece la vista y las teclas A y S cambian de paso.';
+      prepararNumeros();aplicarEncuadre();seleccionar(1);
+    }
+  }
+}
+
+/* ---------- G. Dibujo ---------- */
+function prepararNumeros(){
+  const R=RES;let mx=0,mn=Infinity;
+  const nor=a=>Math.hypot.apply(null,a);
+  NUM=R.pasos.map(P=>{
+    const o={v:vNumSeguro(P.v),suma:vNumSeguro(P.suma),vp:vNumSeguro(P.vp),proys:P.productos.map(p=>vNumSeguro(p.proy)),u:P.cero?null:P.u.map(radNum)};
+    [o.v,o.suma,o.vp].forEach(a=>{const t=nor(a);if(t>0){mx=Math.max(mx,t);mn=Math.min(mn,t);}});
+    return o;
+  });
+  if(!isFinite(mx)||!(mx>0)){mx=1;mn=1;}
+  NUM.rangoDados=mx*1.22;                       /* caben todos los vectores dados y sus componentes */
+  NUM.rangoTodo=Math.max(mx,1)*1.22;            /* además caben los unitarios */
+  NUM.rangoMin=Math.min(0.5,mn*0.4);            /* acercamiento máximo: el menor vector llena el lienzo */
+  NUM.rangoMax=Math.max(mx,1)*60;               /* alejamiento máximo, relativo a los datos (sin tope fijo) */
+}
+function rangoBase(){return ENC==='unit'?1.6:(ENC==='dados'?NUM.rangoDados:NUM.rangoTodo);}
+function acotarRango(x){return Math.max(NUM.rangoMin,Math.min(NUM.rangoMax,x));}
+function rango2(){return acotarRango(rangoBase()*zoom2);}
+function zoomPor(f){ /* f < 1 acerca; f > 1 aleja. Vale para los dos lienzos */
+  if(!RES||!NUM||!RES.pasos.length)return;
+  if(RES.n===2){zoom2=acotarRango(rango2()*f)/rangoBase();}
+  else if(c3){c3.range=acotarRango(c3.range*f);c3.axisLen=c3.range;}
+  redibujar();
+}
+function aplicarEncuadre(){
+  $('btnEncTodo').setAttribute('aria-pressed',ENC==='todo'?'true':'false');
+  $('btnEncUnit').setAttribute('aria-pressed',ENC==='unit'?'true':'false');
+  $('btnEncDados').setAttribute('aria-pressed',ENC==='dados'?'true':'false');
+  zoom2=1;
+  if(c3&&NUM){c3.range=rangoBase();c3.axisLen=c3.range;}
+}
+function seleccionar(r){
+  if(!RES||RES.n>3||!RES.pasos.length)return;
+  detenerAnim();
+  SEL=Math.max(1,Math.min(RES.pasos.length,r));
+  document.querySelectorAll('.material-paso').forEach(d=>{const on=(+d.dataset.r===SEL);d.classList.toggle('sel',on);const b=d.querySelector('.material-paso-ver');if(b){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'En el dibujo':'Ver en el dibujo';}});
+  $('indPaso').textContent='Paso '+SEL+' de '+RES.pasos.length;
+  $('btnAnt').setAttribute('aria-disabled',SEL<=1?'true':'false');$('btnSig').setAttribute('aria-disabled',SEL>=RES.pasos.length?'true':'false');
+  $('estadoAnim').textContent='';
+  actualizarLeyenda();redibujar();
+}
+function muestraTrazo(color,dash,ancho){
+  return'<svg viewBox="0 0 34 10" aria-hidden="true" focusable="false"><line x1="1" y1="5" x2="33" y2="5" stroke="'+color+'" stroke-width="'+ancho+'"'+(dash?' stroke-dasharray="'+dash.join(' ')+'"':'')+'/></svg>';
+}
+function actualizarLeyenda(){
+  const P=RES.pasos[SEL-1],C=cadenasPaso(P),r=SEL;let h='',desc=[];
+  const item=(svg,txt)=>{h+='<li>'+svg+'<span>'+txt+'</span></li>';};
+  item(muestraTrazo(COL.v,TRAZO.v,2),'<span class="mono">'+esc(nomV(r)+' = '+C.v)+'</span> — vector dado, trazo discontinuo');
+  desc.push(nomV(r)+' = '+C.v);
+  if(r>1){
+    item(muestraTrazo(COL.proy,TRAZO.proy,2.5),'<span class="mono">'+esc((r===2?'('+nomV(2)+'·u₁)u₁':'Σ ('+nomV(r)+'·uᵢ)uᵢ')+' = '+C.suma)+'</span> — componente que se resta, trazo punteado');
+    desc.push('componente restada '+C.suma);
+    item(muestraTrazo(COL.vp,null,2.5),'<span class="mono">'+esc(nomVp(r)+' = '+C.vp)+'</span> — '+(P.cero?'es el vector cero: se marca como un punto en el origen':'lo que queda de '+esc(nomV(r))+', trazo continuo'));
+    desc.push(nomVp(r)+' = '+C.vp);
+  }
+  if(!P.cero){
+    item(muestraTrazo(COL.u,null,4),'<span class="mono">'+esc(nomU(r)+' = '+C.uVec+(C.uDecVec?' ≈ '+C.uDecVec:''))+'</span> — vector unitario, trazo grueso');
+    desc.push(nomU(r)+' = '+C.uVec+', de norma 1');
+  }
+  if(r>1)item(muestraTrazo(COL.u,null,3),'<span class="mono">'+esc(Array.from({length:r-1},(_,k)=>nomU(k+1)).join(', '))+'</span> — vectores unitarios ya construidos');
+  $('leyenda').innerHTML=h;
+  const cv=(RES.n===2)?$('lienzo2'):$('lienzo3');
+  cv.setAttribute('aria-label',(RES.n===2?'Plano cartesiano':'Vista tridimensional')+'. Paso '+r+' de '+RES.pasos.length+': '+desc.join('; ')+'.');
+}
+/* Lista de flechas del paso seleccionado; t ∈ [0,2]: de 0 a 1 se resta la proyección, de 1 a 2 se normaliza */
+function escena(){
+  const P=RES.pasos[SEL-1],N=NUM[SEL-1],r=SEL,t=ANIM.activo?ANIM.t:2,out=[];
+  const esc_=(k,a)=>a.map(x=>k*x),res=(a,b)=>a.map((x,i)=>x-b[i]);
+  for(let i=1;i<r;i++)out.push({a:NUM[i-1].u,color:COL.u,et:nomU(i),ancho:3,lado:-1});
+  out.push({a:N.v,color:COL.v,et:nomV(r),ancho:2,dash:TRAZO.v,lado:-1});
+  if(r>1){
+    const k=Math.min(t,1);
+    if(N.proys.length>1&&k>=1)N.proys.forEach((p,j)=>out.push({a:p,color:COL.proy,et:'',ancho:1.2,dash:TRAZO.proy,lado:1}));
+    out.push({a:esc_(k,N.suma),color:COL.proy,et:(k>=1?(r===2?'('+nomV(2)+'·u₁)u₁':'Σ('+nomV(r)+'·uᵢ)uᵢ'):''),ancho:2.5,dash:TRAZO.proy,lado:1});
+    out.push({de:esc_(k,N.suma),a:N.v,color:COL.gris,et:'',ancho:1,dash:[3,3],segmento:true});
+  }
+  if(P.cero){
+    if(t<1)out.push({a:res(N.v,esc_(t,N.suma)),color:COL.vp,et:'',ancho:2.5,lado:-1});
+    else out.push({punto:true,a:N.vp.map(()=>0),color:COL.vp,et:nomVp(r)+' = 0'});
+    return out;
+  }
+  if(t<1){out.push({a:res(N.v,esc_(t,N.suma)),color:COL.vp,et:'',ancho:2.5,lado:-1});return out;}
+  if(r>1)out.push({a:N.vp,color:COL.vp,et:nomVp(r),ancho:2.5,lado:1});
+  const f=Math.min(1,t-1),nv=Math.hypot.apply(null,N.vp);
+  const fin=(f>=1)?N.u:esc_((1-f)+f/nv,N.vp);
+  out.push({a:fin,color:COL.u,et:(f>=1?nomU(r):''),ancho:4,lado:-1});
+  return out;
+}
+function flechaPantalla(c,x1,y1,x2,y2,o){
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  c.save();c.strokeStyle=o.color;c.fillStyle=o.color;c.lineWidth=o.ancho||2;c.lineCap='butt';
+  if(o.segmento){if(o.dash)c.setLineDash(o.dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();return;}
+  if(len<1.5){c.beginPath();c.arc(x1,y1,3,0,2*Math.PI);c.fill();}
+  else{
+    const ang=Math.atan2(dy,dx),head=Math.min(11+(o.ancho||2),len*0.4);
+    if(o.dash)c.setLineDash(o.dash);
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-head*0.8*Math.cos(ang),y2-head*0.8*Math.sin(ang));c.stroke();
+    c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.38),y2-head*Math.sin(ang-0.38));c.lineTo(x2-head*Math.cos(ang+0.38),y2-head*Math.sin(ang+0.38));c.closePath();c.fill();
+  }
+  c.restore();
+}
+function etiquetaPantalla(c,x1,y1,x2,y2,o,W,H){
+  if(!o.et)return;
+  let dx=x2-x1,dy=y2-y1;const len=Math.hypot(dx,dy);
+  if(len<1e-6){dx=1;dy=-1;}
+  const L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,lado=o.lado||1;
+  let tx=x2+ux*10+(-uy)*lado*13,ty=y2+uy*10+ux*lado*13;
+  if(o.punto){tx=x2+(o.dx||34);ty=y2+(o.dy||16);}
+  c.save();c.font="bold 13px 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";c.textAlign='center';c.textBaseline='middle';
+  const w=c.measureText(o.et).width/2+3;
+  tx=Math.max(w,Math.min(W-w,tx));ty=Math.max(9,Math.min(H-9,ty));
+  c.lineWidth=4;c.strokeStyle='rgba(255,255,255,0.92)';c.lineJoin='round';c.strokeText(o.et,tx,ty);
+  c.fillStyle=o.color;c.fillText(o.et,tx,ty);c.restore();
+}
+/* Coloca el rótulo del punto (v′ = 0) en la diagonal más alejada de las flechas que salen del origen */
+function situarPunto(E,aPantalla){
+  const pt=E.find(o=>o.punto);if(!pt)return;
+  const O=aPantalla(pt.a),angs=[];
+  E.forEach(o=>{if(o.punto||o.segmento)return;const B=aPantalla(o.a),dx=B[0]-O[0],dy=B[1]-O[1];if(Math.hypot(dx,dy)>4)angs.push(Math.atan2(dy,dx));});
+  let mejor=null,mb=-1;
+  [[36,18],[-36,18],[-36,-18],[36,-18]].forEach(c=>{
+    const a=Math.atan2(c[1],c[0]);let m=Math.PI;
+    angs.forEach(b=>{let d=Math.abs(a-b)%(2*Math.PI);if(d>Math.PI)d=2*Math.PI-d;m=Math.min(m,d);});
+    if(m>mb){mb=m;mejor=c;}
+  });
+  pt.dx=mejor[0];pt.dy=mejor[1];
+}
+function pasoBonito(x){ /* 1, 2 o 5 por una potencia de 10, el menor ≥ x */
+  const p=Math.pow(10,Math.floor(Math.log10(x)));
+  for(const m of[1,2,5,10]){if(m*p>=x*0.999)return m*p;}
+  return 10*p;
+}
+function marcaStr(x,paso){
+  const ax=Math.abs(x);
+  if(ax>=1e6||(ax>0&&ax<0.001))return decStr(x);
+  const dec=Math.max(0,Math.min(6,-Math.floor(Math.log10(paso)+1e-9)));
+  return x.toFixed(dec).replace('-','−');
+}
+function hayEscena(n){return!!(RES&&NUM&&RES.n===n&&RES.pasos.length&&NUM.length===RES.pasos.length&&SEL>=1&&SEL<=RES.pasos.length);}
+function dibujar2D(){
+  const cv=$('lienzo2');if(cv.hidden||!hayEscena(2))return;
+  const rect=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  const W=Math.max(50,Math.round(rect.width)),H=Math.max(50,Math.round(rect.height));
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const rango=rango2(),s=Math.min(W,H)/(2*rango);
+  const X=x=>W/2+x*s,Y=y=>H/2-y*s;
+  /* rejilla con paso «bonito»: nunca más de unas 12 líneas por semieje */
+  const paso=pasoBonito(rango/5),xm=W/(2*s),ym=H/(2*s);
+  c.save();c.lineWidth=1;c.font="11px 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";c.fillStyle='#555';
+  for(let k=Math.ceil(-xm/paso);k<=Math.floor(xm/paso);k++){
+    const x=k*paso;c.strokeStyle=k===0?'#8a8a8a':'rgba(0,0,0,0.08)';c.beginPath();c.moveTo(X(x),0);c.lineTo(X(x),H);c.stroke();
+    if(k!==0&&k%2===0){c.textAlign='center';c.textBaseline='top';c.fillText(marcaStr(x,paso),X(x),Y(0)+3);}
+  }
+  for(let k=Math.ceil(-ym/paso);k<=Math.floor(ym/paso);k++){
+    const y=k*paso;c.strokeStyle=k===0?'#8a8a8a':'rgba(0,0,0,0.08)';c.beginPath();c.moveTo(0,Y(y));c.lineTo(W,Y(y));c.stroke();
+    if(k!==0&&k%2===0){c.textAlign='right';c.textBaseline='middle';c.fillText(marcaStr(y,paso),X(0)-4,Y(y));}
+  }
+  c.font="italic 13px 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";c.textAlign='right';c.textBaseline='bottom';c.fillText('x',W-6,Y(0)-4);
+  c.textAlign='left';c.textBaseline='top';c.fillText('y',X(0)+6,4);
+  /* circunferencia de radio 1: referencia de la longitud de los u_i */
+  if(s>=3){c.strokeStyle='#6B6B6B';c.setLineDash([2,4]);c.beginPath();c.arc(X(0),Y(0),s,0,2*Math.PI);c.stroke();}
+  c.restore();
+  const E=escena();situarPunto(E,a=>[X(a[0]),Y(a[1])]);
+  E.forEach(o=>{const d=o.de||[0,0];if(o.punto){c.save();c.fillStyle=o.color;c.beginPath();c.arc(X(0),Y(0),5,0,2*Math.PI);c.fill();c.restore();}else flechaPantalla(c,X(d[0]),Y(d[1]),X(o.a[0]),Y(o.a[1]),o);});
+  E.forEach(o=>{const d=o.de||[0,0];etiquetaPantalla(c,X(d[0]),Y(d[1]),X(o.a[0]),Y(o.a[1]),o,W,H);});
+}
+function dibujar3D(g){
+  if(!hayEscena(3))return;
+  const c=g.ctx,r=SEL;
+  g.grid(g.range,pasoBonito(g.range/6));g.axes();
+  if(r===3){const k=Math.max(1.2,g.range*0.55);g.plane([0,0,0],NUM[0].u,NUM[1].u,'rgba(27,112,27,0.09)','rgba(27,112,27,0.35)',k);}
+  const E=escena();situarPunto(E,a=>g.toScreen(a));
+  E.forEach(o=>{const d=o.de||[0,0,0];const A=g.toScreen(d),B=g.toScreen(o.a);
+    if(o.punto){c.save();c.fillStyle=o.color;c.beginPath();c.arc(B[0],B[1],5,0,2*Math.PI);c.fill();c.restore();}
+    else flechaPantalla(c,A[0],A[1],B[0],B[1],o);});
+  E.forEach(o=>{const d=o.de||[0,0,0];const A=g.toScreen(d),B=g.toScreen(o.a);etiquetaPantalla(c,A[0],A[1],B[0],B[1],o,g.W,g.H);});
+}
+function redibujar(){
+  if(!RES||!NUM||RES.n>3||!RES.pasos.length)return;
+  if(RES.n===2)dibujar2D();else if(c3)c3.draw();
+}
+function detenerAnim(){if(ANIM.raf)cancelAnimationFrame(ANIM.raf);ANIM.raf=0;ANIM.activo=false;ANIM.t=2;}
+function animar(){
+  if(!RES||RES.n>3)return;
+  detenerAnim();
+  if(reducirMov()){
+    $('estadoAnim').textContent='Su sistema solicita reducir el movimiento: no se reproduce la animación y el dibujo muestra el resultado final del paso.';
+    redibujar();return;
+  }
+  const P=RES.pasos[SEL-1],r=SEL;
+  const t0=(r===1)?1:0,t1=P.cero?1:2,dur=1300*(t1-t0);
+  let ini=null;ANIM.activo=true;ANIM.t=t0;
+  $('estadoAnim').textContent=(r===1)?'Animación: '+nomV(1)+' se reduce o se alarga hasta medir 1.':'Animación: a '+nomV(r)+' se le resta su componente en '+(r===2?'la dirección de u₁':'las direcciones anteriores')+(P.cero?' y no queda nada.':'; lo que queda se lleva a longitud 1.');
+  const cuadro=ts=>{
+    if(ini===null)ini=ts;
+    const f=Math.min(1,(ts-ini)/dur);
+    ANIM.t=t0+(t1-t0)*f;redibujar();
+    if(f<1)ANIM.raf=requestAnimationFrame(cuadro);
+    else{ANIM.raf=0;ANIM.activo=false;ANIM.t=2;redibujar();$('estadoAnim').textContent='Animación terminada.';}
+  };
+  ANIM.raf=requestAnimationFrame(cuadro);
+}
+
+/* ---------- H. Inicio ---------- */
+function iniciar(){
+  const sel=$('selDim');
+  [2,3,4].forEach(n=>{const o=document.createElement('option');o.value=String(n);o.textContent=nomEspacio(n);sel.appendChild(o);});
+  sel.value='2';
+  sel.addEventListener('change',()=>{
+    const n=+sel.value,antes=dimN,mAntes=campos.length;
+    const m=Math.min(mAntes,n);
+    campos=ALM.slice(0,m).map(f=>f.slice(0,n));       /* los valores no visibles se conservan en ALM */
+    dimN=n;construirEntradas();datosCambiaron();
+    if(n<antes){
+      const quit=[];for(let i=m+1;i<=mAntes;i++)quit.push(nomV(i));
+      const hayOcultos=ALM.some((f,i)=>f.some((x,j)=>x.trim()!==''&&(j>=n||(i>=m&&i<mAntes))));
+      if(hayOcultos)$('avisoEntrada').innerHTML='<div class="msg-box info">Al pasar a '+nomEspacio(n)+' dejan de mostrarse las componentes posteriores a la '+n+'.ª'+(quit.length?' y '+esc(quit.join(', ')):'')+'. Sus valores se conservan: reaparecen al volver a '+nomEspacio(antes)+(quit.length?' (los vectores, con «+ Vector»)':'')+'.</div>';
+    }
+  });
+  const pr=$('presets');
+  EJEMPLOS.forEach(e=>{const b=document.createElement('button');b.type='button';b.className='preset-btn';b.dataset.id=e.id;b.textContent=e.nombre;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>cargarEjemplo(e));pr.appendChild(b);});
+  $('btnAdd').addEventListener('click',()=>{if(campos.length<dimN){campos.push(ALM[campos.length].slice(0,dimN));construirEntradas();datosCambiaron();const f=$('v'+campos.length+'_1');if(f)f.focus();}});
+  $('btnCalcular').addEventListener('click',calcular);
+  $('btnLimpiar').addEventListener('click',()=>{campos=campos.map(f=>f.map(()=>''));ALM=[0,1,2,3].map(()=>['','','','']);construirEntradas();datosCambiaron();$('resumen').innerHTML='<div class="material-veredicto"><p class="material-vacio">Escriba los vectores y presione «Aplicar el proceso».</p></div>';const f=$('v1_1');if(f)f.focus();});
+  $('btnAnt').addEventListener('click',()=>seleccionar(SEL-1));
+  $('btnSig').addEventListener('click',()=>seleccionar(SEL+1));
+  $('btnAnimar').addEventListener('click',animar);
+  $('btnEncTodo').addEventListener('click',()=>{ENC='todo';aplicarEncuadre();redibujar();});
+  $('btnEncUnit').addEventListener('click',()=>{ENC='unit';aplicarEncuadre();redibujar();});
+  $('btnEncDados').addEventListener('click',()=>{ENC='dados';aplicarEncuadre();redibujar();});
+  const l2=$('lienzo2');
+  l2.addEventListener('keydown',e=>{
+    const k=e.key;let h=true;
+    if(k==='ArrowLeft'||k==='a'||k==='A')seleccionar(SEL-1);
+    else if(k==='ArrowRight'||k==='s'||k==='S')seleccionar(SEL+1);
+    else if(k==='+'||k==='=')zoomPor(0.85);
+    else if(k==='-'||k==='_')zoomPor(1/0.85);
+    else if(k==='0')zoom2=1;
+    else h=false;
+    if(h){e.preventDefault();redibujar();}
+  });
+  l2.addEventListener('wheel',e=>{e.preventDefault();zoomPor(e.deltaY>0?1.1:0.9);},{passive:false});
+  const l3=$('lienzo3');
+  /* El motor 3D limita el zoom a un rango fijo de [1, 60], inservible con datos grandes o muy pequeños.
+     Estos oyentes se registran ANTES de crear el motor y detienen la propagación, de modo que el zoom
+     (rueda, +, −, 0) lo gobierna el material con límites relativos a los datos. */
+  l3.addEventListener('wheel',e=>{e.preventDefault();e.stopImmediatePropagation();zoomPor(e.deltaY>0?1.1:0.9);},{passive:false});
+  l3.addEventListener('keydown',e=>{
+    const k=e.key;let h=true;
+    if(k==='a'||k==='A')seleccionar(SEL-1);
+    else if(k==='s'||k==='S')seleccionar(SEL+1);
+    else if(k==='+'||k==='=')zoomPor(0.85);
+    else if(k==='-'||k==='_')zoomPor(1/0.85);
+    else if(k==='0'){if(c3&&NUM){c3.theta=-0.6;c3.phi=0.45;c3.range=rangoBase();c3.axisLen=c3.range;c3.draw();}}
+    else h=false;
+    if(h){e.preventDefault();e.stopImmediatePropagation();}
+  });
+  c3=new Canvas3D(l3,{range:3});
+  c3.onDraw=dibujar3D;
+  if(typeof ResizeObserver!=='undefined'){new ResizeObserver(()=>redibujar()).observe(l2);}
+  window.addEventListener('resize',redibujar);
+  construirEntradas();
+  cargarEjemplo(EJEMPLOS[0]);
+}
+if(typeof document!=='undefined'){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
+}
+</script>
+</body>
+</html>

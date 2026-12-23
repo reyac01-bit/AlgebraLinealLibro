@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material 5.4 — Los Espacios de una Matriz | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
+<style>
+  /* ============================================================
+     DESIGN SYSTEM — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+     Sin CDN, sin Google Fonts, sin recursos externos: funciona con doble clic.
+     ============================================================ */
+  :root{--brick:#B22222;--brick-light:#D4443E;--navy:#000080;--navy-light:#1a1aad;--forest:#1B701B;--forest-light:#228B22;--gmitblue:#5A8AA8;--gmitblue-light:#7BA9C4;--gmitblue-pale:rgba(90,138,168,0.12);
+    --bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;
+    --highlight:#FF8C00;--highlight-edge:#8F5000;
+    --shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.10);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);
+    --font-display:Georgia,'Times New Roman','Liberation Serif',serif;
+    --font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;
+    --font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+  body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+  /* ---------- CABECERA ---------- */
+  .material-header{background:linear-gradient(135deg,var(--navy) 0%,#3F6E8C 100%);color:#fff;padding:1.1rem 1.5rem;position:relative;overflow:hidden;}
+  .material-header-inner{max-width:1340px;margin:0 auto;display:flex;align-items:center;gap:1rem;}
+  .material-icon{width:46px;height:46px;background:rgba(255,255,255,0.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);}
+  .material-header h1{font-family:var(--font-display);font-size:clamp(1rem,2.3vw,1.45rem);font-weight:700;line-height:1.25;}
+  .material-subtitle{font-size:0.8rem;margin-top:0.15rem;}
+  .material-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.65rem;font-weight:700;padding:0.2em 0.6em;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:0.5rem;vertical-align:middle;}
+  /* ---------- DISPOSICIÓN Y PANELES ---------- */
+  .material-container{max-width:1340px;margin:0 auto;padding:1.2rem 1rem 2rem;display:grid;grid-template-columns:330px 1fr;gap:1.2rem;align-items:start;}
+  @media(max-width:900px){.material-container{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1rem;}
+  .panel-head{padding:0.75rem 1rem;font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.5rem;background:var(--surface-alt);flex-wrap:wrap;}
+  .panel-body{padding:0.9rem 1rem;}
+  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.7rem 0.9rem;font-size:0.82rem;line-height:1.6;color:var(--text-secondary);margin-bottom:0.8rem;}
+  .context-box strong{color:var(--navy);}
+  .frac-hint{font-size:0.7rem;color:var(--text-muted);margin:0.4rem 0;padding:0.3rem 0.5rem;background:var(--surface-alt);border-radius:4px;border:1px dashed var(--border);line-height:1.5;}
+  .frac-hint code,.mono{font-family:var(--font-mono);}
+  /* ---------- CONTROLES ---------- */
+  .control-label{display:block;font-size:0.76rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;}
+  .vec-row{display:flex;align-items:center;gap:0.4rem;margin-bottom:0.45rem;flex-wrap:wrap;}
+  .vec-name{font-family:var(--font-mono);font-weight:700;min-width:1.4rem;}
+  .vec-row input{width:62px;padding:0.3rem 0.35rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;background:#fff;}
+  .vec-row input.invalid{border-color:var(--brick);box-shadow:0 0 0 3px rgba(178,34,34,0.12);background:rgba(178,34,34,0.04);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.5rem 0.9rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.82rem;font-weight:600;cursor:pointer;transition:var(--transition);}
+  .btn-primary{background:var(--forest);color:#fff;}.btn-primary:hover{background:var(--forest-light);}
+  .btn-secondary{background:var(--gmitblue-pale);color:var(--navy);border:1px solid rgba(90,138,168,0.35);}.btn-secondary:hover{background:rgba(90,138,168,0.22);}
+  .btn-accent{background:var(--brick);color:#fff;}.btn-accent:hover{background:var(--brick-light);}
+  .btn-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;}
+  .preset-btn{padding:0.3rem 0.6rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:0.75rem;cursor:pointer;color:var(--text);}
+  .preset-btn:hover,.preset-btn.active{border-color:var(--navy);background:var(--navy);color:#fff;}
+  /* ---------- RESULTADOS ---------- */
+  .result-block{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;margin-bottom:0.6rem;font-size:0.85rem;line-height:1.7;}
+  .result-block .rb-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.2rem;}
+  .result-block .val{font-family:var(--font-mono);color:var(--navy);font-weight:600;}
+  .msg-ok{color:var(--forest);font-weight:600;}.msg-warn{color:var(--highlight-edge);font-weight:600;}.msg-err{color:var(--brick);font-weight:600;}
+  .msg-box{padding:0.5rem 0.8rem;border-radius:var(--radius-sm);font-size:0.82rem;margin-top:0.5rem;}
+  .msg-box.err{background:rgba(178,34,34,0.08);border:1px solid rgba(178,34,34,0.3);color:var(--brick);}
+  .msg-box.info{background:var(--gmitblue-pale);border:1px solid rgba(90,138,168,0.3);color:var(--navy);}
+  .steps{font-family:var(--font-mono);font-size:0.8rem;line-height:1.8;white-space:pre-wrap;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  /* ---------- PIE ---------- */
+  .material-footer{max-width:1340px;margin:0 auto;padding:1rem 1rem 2rem;text-align:center;font-size:0.75rem;color:var(--text-muted);line-height:1.6;}
+  @media(max-width:600px){.material-header{padding:0.9rem 1rem;}.material-container{padding:0.9rem 0.7rem;gap:0.9rem;}.panel-body{padding:0.75rem;}.vec-row input{width:54px;}}
+
+  /* ---------- CSS propio del material 4.5 ---------- */
+  .material-presets{display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.7rem;}
+  .material-remove{width:26px;height:26px;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);border-radius:4px;font-size:0.9rem;line-height:1;cursor:pointer;}
+  .material-remove:hover{background:rgba(178,34,34,0.1);color:var(--brick);border-color:var(--brick);}
+  .material-size{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:0.82rem;margin-bottom:0.7rem;}
+  .material-size select{padding:0.3rem 0.45rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;background:#fff;}
+  .material-veredicto{border:2px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;margin-bottom:0.9rem;}
+  .material-veredicto.li{border-color:var(--forest);background:rgba(34,139,34,0.05);}
+  .material-veredicto.ld{border-color:var(--brick);background:rgba(178,34,34,0.05);}
+  .material-veredicto h2{font-family:var(--font-display);font-size:1.1rem;margin-bottom:0.25rem;}
+  .material-veredicto.li h2{color:var(--forest);}.material-veredicto.ld h2{color:var(--brick);}
+  .material-paso{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:0.55rem;}
+  .material-paso-cab{display:flex;align-items:center;gap:0.5rem;padding:0.35rem 0.7rem;background:var(--surface-alt);border-bottom:1px solid var(--border);font-size:0.8rem;font-weight:600;font-family:var(--font-mono);}
+  .material-paso-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#fff;background:var(--navy);flex-shrink:0;}
+  .material-paso-cuerpo{padding:0.45rem 0.7rem;overflow-x:auto;}
+  .material-mat{display:inline-flex;align-items:stretch;vertical-align:middle;}
+  .material-mat-bk{width:6px;}
+  .material-mat-bk.izq{border-left:2px solid var(--navy);border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);border-radius:3px 0 0 3px;}
+  .material-mat-bk.der{border-right:2px solid var(--navy);border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);border-radius:0 3px 3px 0;}
+  .material-mat-grid{display:inline-grid;gap:2px 6px;padding:4px 3px;}
+  .material-celda{font-family:var(--font-mono);font-size:0.8rem;text-align:center;padding:2px 5px;min-width:34px;border-radius:3px;}
+  .material-celda.cero{color:var(--text-muted);}
+  .material-celda.pivote{background:var(--highlight);color:#fff;font-weight:700;}
+  .material-celda.aum{border-left:2px solid var(--navy);margin-left:3px;padding-left:8px;}
+  .material-cols{display:inline-grid;gap:2px 6px;padding:0 3px 0 9px;font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);text-align:center;}
+  .material-cols span{min-width:34px;padding:0 5px;}
+  .material-cols span.aum{margin-left:3px;padding-left:8px;}
+  .material-relacion{font-family:var(--font-mono);font-size:0.92rem;padding:0.6rem 0.8rem;border:1px solid var(--brick);border-radius:var(--radius-sm);background:rgba(178,34,34,0.04);margin-top:0.5rem;line-height:1.9;overflow-x:auto;}
+  .material-tabla{width:100%;border-collapse:collapse;font-size:0.78rem;font-family:var(--font-mono);margin-top:0.5rem;}
+  .material-tabla th,.material-tabla td{border:1px solid var(--border);padding:0.25rem 0.5rem;text-align:left;}
+  .material-tabla th{background:var(--surface-alt);font-weight:700;}
+  .material-sistema{font-family:var(--font-mono);font-size:0.85rem;line-height:1.9;overflow-x:auto;}
+  .material-vacio{color:var(--text-muted);font-size:0.85rem;}
+</style>
+<style>
+  /* ---------- CSS propio del material 5.4 ---------- */
+  .material-container>*{min-width:0;}
+  #salida{overflow-wrap:anywhere;}
+  #salida .material-celda,#salida .material-cab{overflow-wrap:normal;white-space:nowrap;}
+  .material-paso-cab>span{min-width:0;}
+  .material-paso-cab>.material-paso-num,.material-paso-tipo{overflow-wrap:normal;}
+  .result-block,.panel-body{min-width:0;}
+  .material-celda.pivote{background:var(--highlight);color:#1E1E1E;font-weight:700;border:1px solid var(--highlight-edge);}
+  .material-celda.col-base{background:rgba(90,138,168,0.22);font-weight:700;color:var(--navy);}
+  .material-celda.expr{white-space:nowrap;min-width:0;}
+  .material-mat-rejilla{display:inline-grid;width:max-content;gap:2px 6px;align-items:stretch;}
+  .material-mat-rejilla .material-mat-bk{margin:-2px 0;}
+  .material-mat-rejilla .material-celda{margin:2px 0;}
+  .material-cab{font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);text-align:center;padding:0 5px 1px;}
+  .material-cab.col-base{color:var(--navy);font-weight:700;border-bottom:2px solid var(--navy);}
+  .panel-head>span:first-child{flex:1 1 auto;min-width:0;}
+  .material-modo{border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.45rem 0.6rem;margin-bottom:0.7rem;}
+  .material-modo legend{font-size:0.76rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;padding:0 0.3rem;}
+  .material-modo label{display:flex;align-items:flex-start;gap:0.4rem;font-size:0.84rem;padding:0.15rem 0;cursor:pointer;}
+  .material-modo input{margin-top:0.3rem;}
+  .material-rejilla{overflow-x:auto;padding:2px;}
+  .material-rejilla .vec-row{flex-wrap:nowrap;}
+  .material-rejilla .vec-name{min-width:1.7rem;font-size:0.82rem;}
+  .material-rejilla .vec-row input{width:50px;flex-shrink:0;}
+  .material-conjetura{border:1px dashed var(--gmitblue);border-radius:var(--radius-sm);padding:0.55rem 0.7rem;margin-top:0.7rem;background:var(--surface-alt);}
+  .material-conjetura p{font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.4rem;}
+  .material-conjetura .vec-row label{font-family:var(--font-mono);font-size:0.84rem;min-width:7.2rem;}
+  .material-paso.intercambio{border-left:6px solid var(--gmitblue);}
+  .material-paso.escalamiento{border-left:6px solid var(--forest);}
+  .material-paso.eliminacion{border-left:6px solid var(--brick);}
+  .material-paso-cab{flex-wrap:wrap;}
+  .material-paso-tipo{margin-left:auto;font-family:var(--font-body);font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-secondary);}
+  .material-linea{display:flex;align-items:center;flex-wrap:wrap;gap:0.35rem 0.45rem;font-family:var(--font-mono);font-size:0.86rem;margin:0.45rem 0;}
+  .material-desplaza{overflow-x:auto;padding-bottom:2px;max-width:100%;}
+  .material-desplaza>.material-linea{flex-wrap:nowrap;width:max-content;}
+  .material-desplaza>.material-linea>*{flex-shrink:0;white-space:nowrap;}
+  .material-desplaza.una-linea{white-space:nowrap;}
+  .material-desplaza[tabindex],.material-resumen[tabindex],.material-paso-cuerpo[tabindex],.material-sistema[tabindex]{border-bottom:2px dotted var(--gmitblue);}
+  .material-resumen{overflow-wrap:anywhere;}
+  .btn-primary:hover{background:#155A15;}
+  .btn-accent:hover{background:#951C1C;}
+  .preset-btn.active{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--navy);font-weight:700;}
+  .material-texto{font-size:0.85rem;margin:0.4rem 0;}
+  .material-resumen{font-family:var(--font-mono);font-size:0.9rem;line-height:1.9;overflow-x:auto;}
+  .material-veredicto.neutro{border-color:var(--navy);background:var(--gmitblue-pale);}
+  .material-veredicto.neutro h2{color:var(--navy);}
+  .material-contraste{margin-top:0.5rem;padding-top:0.45rem;border-top:1px dashed var(--border);font-size:0.85rem;}
+  .material-leyenda{font-size:0.76rem;color:var(--text-secondary);margin-top:0.35rem;}
+  .material-leyenda .material-celda{display:inline-block;min-width:0;font-size:0.72rem;}
+  @media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;scroll-behavior:auto !important;}}
+</style>
+</head>
+<body>
+<header class="material-header">
+  <div class="material-header-inner">
+    <div class="material-icon" aria-hidden="true">▦</div>
+    <div>
+      <h1><span class="material-badge">Cap 5</span>Los Espacios de una Matriz</h1>
+      <div class="material-subtitle">Material interactivo 5.4 · Espacios vectoriales</div>
+    </div>
+  </div>
+</header>
+
+<main class="material-container">
+  <section class="panel" aria-labelledby="tit-entrada">
+    <h2 class="panel-head" id="tit-entrada">Datos</h2>
+    <div class="panel-body">
+      <div class="context-box" id="contexto"></div>
+      <fieldset class="material-modo">
+        <legend>Modo de trabajo</legend>
+        <label><input type="radio" name="modo" id="modoMatriz" value="matriz" checked> <span>Espacios de una matriz <span class="mono">A</span></span></label>
+        <label><input type="radio" name="modo" id="modoVectores" value="vectores"> <span>Vectores como filas: base de <span class="mono">Cl{v₁, …, v<sub>k</sub>}</span></span></label>
+      </fieldset>
+      <span class="control-label" id="rotPresets">Ejemplos</span>
+      <div class="material-presets" id="presets" role="group" aria-labelledby="rotPresets"></div>
+      <div class="material-size">
+        <label for="selFilas" id="rotFilas">Filas m:</label>
+        <select id="selFilas"></select>
+        <label for="selCols" id="rotCols">Columnas n:</label>
+        <select id="selCols"></select>
+      </div>
+      <span class="control-label" id="rotEntradas">Matriz A</span>
+      <div class="material-rejilla" id="entradas" role="group" aria-labelledby="rotEntradas"></div>
+      <div class="frac-hint">Admite enteros, decimales y fracciones: <code>3</code>, <code>-1.5</code>, <code>1/2</code>, <code>-3/4</code>. Toda la aritmética es exacta.</div>
+      <div class="material-conjetura" id="conjetura"></div>
+      <div id="avisoEntrada" aria-live="polite"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnCalcular" type="button">Reducir y leer</button>
+        <button class="btn btn-accent" id="btnLimpiar" type="button">Limpiar</button>
+      </div>
+    </div>
+  </section>
+
+  <div>
+    <div id="anuncio" class="sr-only" role="status" aria-live="polite"></div>
+    <div id="salida"></div>
+  </div>
+</main>
+
+<footer class="material-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 5.4 · Los Espacios de una Matriz<br>
+  Capítulo 5 · Espacios vectoriales
+</footer>
+
+<script>
+/* ============================================================
+   BLOQUE COMPARTIDO — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+   Capítulo 4 · Geometría vectorial
+   Se pega íntegro dentro del <script> de cada material (sin dependencias).
+   Secciones:
+     1. Aritmética racional exacta (BigInt)      fr, fAdd, fSub, fMul, fDiv, fNeg, fAbs, fIsZ, fSgn, fEq, fCmp, fStr, fD, fParen, fNum, parseFrac
+     2. Radicales exactos                          sqrtExact, sqrtStr, fracSqrtStr
+     3. Vectores de fracciones                     vAdd, vSub, vScale, vDot, vNorm2, vCross, vIsZero, vEq, vParallel, vStr
+     4. Validación de entradas                     validateInput, readVecInputs
+     5. Motor de lienzo 3D (proyección ortográfica) Canvas3D
+   ============================================================ */
+
+/* ---------- 1. Aritmética racional exacta ---------- */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(d===0n)throw new Error('denominador cero');if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fDiv(a,b){if(b.n===0n)throw new Error('división por cero');return fMul(a,{n:b.d,d:b.n});}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fSgn(a){return a.n>0n?1:(a.n<0n?-1:0);}
+function fEq(a,b){return a.n===b.n&&a.d===b.d;}
+function fCmp(a,b){const l=a.n*b.d,r=b.n*a.d;return l<r?-1:(l>r?1:0);}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Con signo menos tipográfico; entre paréntesis cuando es negativo, para que 8·(−3) no se lea 8·−3 */
+function fD(f){return fStr(f).replace('-','−');}
+function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
+function fNum(f){return Number(f.n)/Number(f.d);}
+/* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−');}
+/* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
+function parseFrac(s){
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
+  return null;
+}
+
+/* ---------- 2. Radicales exactos ---------- */
+/* Raíz cuadrada entera exacta (BigInt) y descomposición n = a²·b con b libre de cuadrados */
+function bsqrt(n){if(n<0n)throw new Error('raíz de negativo');if(n<2n)return n;/* Newton en BigInt: sin pasar por Number, válido para enteros enormes */let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const y=(x+n/x)>>1n;if(y>=x)break;x=y;}while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x;}
+function sqrtExact(n){ /* n BigInt ≥ 0 → {a,b} con √n = a√b */
+  n=BigInt(n);let a=1n,b=n;
+  /* primero, ¿es cuadrado perfecto? (exacto y rápido para cualquier tamaño) */
+  const r0=bsqrt(b);if(r0*r0===b)return{a:r0,b:1n};
+  /* división de prueba acotada: b queda libre de cuadrados salvo factores primos > 10^5;
+     el resultado a√b sigue siendo exacto, solo puede quedar sin simplificar del todo */
+  for(let p=2n;p*p<=b&&p<=100000n;p++){while(b%(p*p)===0n){b/=p*p;a*=p;}}
+  const r1=bsqrt(b);if(r1*r1===b){a*=r1;b=1n;}
+  return{a,b};
+}
+/* Cadena exacta de √f para f fracción ≥ 0: p. ej. √(8/9) → "2√2/3"; devuelve también si es racional */
+function fracSqrtStr(f){
+  if(f.n<0n)throw new Error('raíz de negativo');
+  if(f.n===0n)return{str:'0',exact:true,rational:true};
+  /* √(n/d) = √(n·d)/d */
+  const nd=f.n*f.d;const {a,b}=sqrtExact(nd);
+  const num=fr(a,f.d); /* a/d */
+  if(b===1n)return{str:fD(num),exact:true,rational:true};
+  /* forma a√b/d */
+  const coef=(num.n===1n)?'':(''+num.n);
+  const str=coef+'√'+b+(num.d===1n?'':'/'+num.d);
+  return{str,exact:true,rational:false};
+}
+/* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s;}
+
+/* ---------- 3. Vectores de fracciones ---------- */
+function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
+function vSub(u,v){return u.map((x,i)=>fSub(x,v[i]));}
+function vScale(k,u){return u.map(x=>fMul(k,x));}
+function vDot(u,v){return u.reduce((s,x,i)=>fAdd(s,fMul(x,v[i])),fr(0));}
+function vNorm2(u){return vDot(u,u);}
+function vNormNum(u){return Math.sqrt(fNum(vNorm2(u)));}
+function vCross(u,v){return[fSub(fMul(u[1],v[2]),fMul(u[2],v[1])),fSub(fMul(u[2],v[0]),fMul(u[0],v[2])),fSub(fMul(u[0],v[1]),fMul(u[1],v[0]))];}
+function vIsZero(u){return u.every(fIsZ);}
+function vEq(u,v){return u.every((x,i)=>fEq(x,v[i]));}
+/* Paralelos según el capítulo: u = t v o v = t u. Con el vector cero siempre es cierto. */
+function vParallel(u,v){
+  if(vIsZero(u)||vIsZero(v))return true;
+  if(u.length===3){return vIsZero(vCross(u,v));}
+  if(u.length===2){return fIsZ(fSub(fMul(u[0],v[1]),fMul(u[1],v[0])));}
+  /* general: todos los menores 2x2 nulos */
+  for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++)if(!fIsZ(fSub(fMul(u[i],v[j]),fMul(u[j],v[i]))))return false;
+  return true;
+}
+function vStr(u){return'('+u.map(fD).join(', ')+')';}
+function vNum(u){return u.map(fNum);}
+/* Ángulo en grados (solo si ambos no nulos); devuelve null en otro caso */
+function vAngleDeg(u,v){if(vIsZero(u)||vIsZero(v))return null;const d=vDot(u,v);if(fIsZ(d))return 90;if(vParallel(u,v))return fSgn(d)>0?0:180;const c=Math.max(-1,Math.min(1,fNum(d)/(vNormNum(u)*vNormNum(v))));return Math.acos(c)*180/Math.PI;}
+
+/* ---------- 4. Validación de entradas ---------- */
+/* Marca el campo como inválido si el texto no es un número admitido (vacío y "-" se consideran «en edición») */
+function validateInput(el){const v=parseFrac(el.value);const t=el.value.trim();el.classList.toggle('invalid',v===null&&t!==''&&t!=='-');return v;}
+/* Lee n campos por id; devuelve {vec, ok, faltan:[ids]} — no se calcula nada si ok es false */
+function readVecInputs(ids){const vec=[],faltan=[];ids.forEach(id=>{const el=document.getElementById(id);const v=parseFrac(el.value);if(v===null){faltan.push(id);el.classList.add('invalid');}else{el.classList.remove('invalid');vec.push(v);}});return{vec,ok:faltan.length===0,faltan};}
+
+/* ---------- 5. Motor de lienzo 3D (proyección ortográfica, sin librerías) ---------- */
+/* Uso:
+     const c3 = new Canvas3D(canvasEl, {range: 6});
+     c3.onDraw = (g) => { g.axes(); g.grid(); g.arrow([0,0,0],[3,2,1],'#B22222','u'); g.point([1,2,3],'#000080','P'); g.plane(Q,u,w,'rgba(...)'); g.polyline(pts, color, dash); };
+     c3.draw();  // el arrastre con ratón/teclado (flechas) rota; rueda o +/- hace zoom; el propio motor vuelve a llamar onDraw.
+   Convención: z hacia arriba en pantalla; la cámara gira alrededor del origen (ángulos theta azimutal, phi de elevación).
+*/
+class Canvas3D{
+  constructor(canvas,opts){
+    this.cv=canvas;this.ctx=canvas.getContext('2d');
+    opts=opts||{};
+    this.theta=(opts.theta!==undefined)?opts.theta:-0.6;  /* azimut (rad) */
+    this.phi=(opts.phi!==undefined)?opts.phi:0.45;        /* elevación (rad) */
+    this.range=opts.range||6;                             /* semiancho visible en unidades */
+    this.axisLen=opts.axisLen||this.range;
+    this.gridStep=opts.gridStep||1;
+    this.onDraw=null;
+    this.font=opts.font||"'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";
+    this._drag=null;
+    const el=canvas;
+    el.style.touchAction='none';
+    el.addEventListener('pointerdown',e=>{this._drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',e=>{if(!this._drag)return;const dx=e.clientX-this._drag.x,dy=e.clientY-this._drag.y;this.theta-=dx*0.008;this.phi=Math.max(-1.5,Math.min(1.5,this.phi+dy*0.008));this._drag={x:e.clientX,y:e.clientY};this.draw();});
+    el.addEventListener('pointerup',()=>{this._drag=null;});
+    el.addEventListener('pointercancel',()=>{this._drag=null;});
+    el.addEventListener('wheel',e=>{e.preventDefault();this.range=Math.max(1,Math.min(60,this.range*(e.deltaY>0?1.1:0.9)));this.draw();},{passive:false});
+    /* teclado: flechas rotan, + y − acercan/alejan, 0 reinicia */
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+    if(!el.hasAttribute('role'))el.setAttribute('role','img');
+    el.addEventListener('keydown',e=>{
+      const k=e.key;let h=true;
+      if(k==='ArrowLeft')this.theta+=0.1;else if(k==='ArrowRight')this.theta-=0.1;
+      else if(k==='ArrowUp')this.phi=Math.min(1.5,this.phi+0.1);else if(k==='ArrowDown')this.phi=Math.max(-1.5,this.phi-0.1);
+      else if(k==='+'||k==='=')this.range=Math.max(1,this.range*0.9);else if(k==='-'||k==='_')this.range=Math.min(60,this.range*1.1);
+      else if(k==='0'){this.theta=-0.6;this.phi=0.45;}
+      else h=false;
+      if(h){e.preventDefault();this.draw();}
+    });
+    this._ro=null;
+    if(typeof ResizeObserver!=='undefined'){this._ro=new ResizeObserver(()=>this.draw());this._ro.observe(el);}
+  }
+  /* proyección: rotación por theta alrededor de z, luego elevación phi; ortográfica */
+  proj(p){
+    const [x,y,z]=p;const ct=Math.cos(this.theta),st=Math.sin(this.theta),cp=Math.cos(this.phi),sp=Math.sin(this.phi);
+    const x1=x*ct-y*st, y1=x*st+y*ct;           /* giro alrededor de z */
+    const X=x1;                                   /* horizontal de pantalla */
+    const Y=z*cp - y1*sp;                         /* vertical de pantalla (z arriba) */
+    const depth=y1*cp + z*sp;                     /* hacia el observador (mayor = más cerca) */
+    return{X,Y,depth};
+  }
+  toScreen(p){const q=this.proj(p);const W=this.W,H=this.H;const s=Math.min(W,H)/(2*this.range);return[W/2+q.X*s,H/2-q.Y*s,q.depth];}
+  _prep(){
+    const cv=this.cv;const rect=cv.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+    const W=Math.max(50,Math.round(rect.width)),H=Math.max(50,Math.round(rect.height));
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+    this.W=W;this.H=H;this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx.clearRect(0,0,W,H);
+  }
+  draw(){this._prep();if(this.onDraw)this.onDraw(this);}
+  /* --- primitivas --- */
+  line(p,q,color,width,dash){const c=this.ctx;const [x1,y1]=this.toScreen(p),[x2,y2]=this.toScreen(q);c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+  polyline(pts,color,width,dash,close){const c=this.ctx;c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});if(close)c.closePath();c.stroke();c.restore();}
+  polygon(pts,fill,stroke){const c=this.ctx;c.save();c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}c.restore();}
+  text(p,label,color,dx,dy,font){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color||'#1E1E1E';c.font=font||('bold 13px '+this.font);c.textAlign='center';c.textBaseline='middle';c.fillText(label,x+(dx||0),y+(dy||0));c.restore();}
+  point(p,color,label,r){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color;c.beginPath();c.arc(x,y,r||4.5,0,2*Math.PI);c.fill();c.restore();if(label)this.text(p,label,color,12,-10);}
+  arrow(from,to,color,label,width,dash){
+    const c=this.ctx;const [x1,y1]=this.toScreen(from),[x2,y2]=this.toScreen(to);
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<0.5){this.point(from,color,label,3);return;}
+    const ang=Math.atan2(dy,dx),head=Math.min(12,len*0.35);
+    c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=width||2.5;c.lineCap='round';if(dash)c.setLineDash(dash);
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-head*Math.cos(ang),y2-head*Math.sin(ang));c.stroke();
+    c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.4),y2-head*Math.sin(ang-0.4));c.lineTo(x2-head*Math.cos(ang+0.4),y2-head*Math.sin(ang+0.4));c.closePath();c.fill();c.restore();
+    if(label)this.text(to,label,color,14*Math.cos(ang-0.6)+0,14*Math.sin(ang-0.6)-4);
+  }
+  axes(len){len=len||this.axisLen||this.range;const col='#8a8a8a';
+    this.line([-len,0,0],[len,0,0],col,1);this.line([0,-len,0],[0,len,0],col,1);this.line([0,0,-len],[0,0,len],col,1);
+    this.arrow([0,0,0],[len,0,0],col,'',1.2);this.arrow([0,0,0],[0,len,0],col,'',1.2);this.arrow([0,0,0],[0,0,len],col,'',1.2);
+    const f='italic 13px '+this.font;this.text([len,0,0],'x','#555',10,8,f);this.text([0,len,0],'y','#555',10,8,f);this.text([0,0,len],'z','#555',10,-8,f);
+    /* marcas unitarias */
+    /* marcas cada «paso» unidades, nunca más de ~12 por semieje (evita miles de primitivas con rangos grandes) */
+    const st=this.niceStep(len);const c=this.ctx;c.save();c.fillStyle='#9a9a9a';for(let i=-Math.floor(len/st)*st;i<=len;i+=st){if(i===0)continue;[[i,0,0],[0,i,0],[0,0,i]].forEach(p=>{const[x,y]=this.toScreen(p);c.beginPath();c.arc(x,y,1.5,0,2*Math.PI);c.fill();});}c.restore();
+  }
+  /* paso «bonito» (1, 2, 5, 10, …) tal que haya como máximo unas 12 divisiones por semieje */
+  niceStep(len){if(!(len>12))return 1;const raw=len/12,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,5,10]){if(m*p>=raw)return m*p;}return 10*p;}
+  grid(n,step){n=n||Math.floor(this.axisLen||this.range);step=step||this.niceStep(n);const col='rgba(0,0,0,0.07)';const m=Math.floor(n/step)*step;for(let i=-m;i<=m+1e-9;i+=step){this.line([i,-m,0],[i,m,0],col,1);this.line([-m,i,0],[m,i,0],col,1);}}
+  /* paralelogramo determinado por u y v desde el origen o desde base */
+  parallelogram(u,v,fill,stroke,base){base=base||[0,0,0];const a=base,b=[base[0]+u[0],base[1]+u[1],base[2]+u[2]],d=[base[0]+v[0],base[1]+v[1],base[2]+v[2]],c=[b[0]+v[0],b[1]+v[1],b[2]+v[2]];this.polygon([a,b,c,d],fill,stroke);}
+  /* paralelepípedo u, v, w: seis caras ordenadas por profundidad */
+  parallelepiped(u,v,w,fill,stroke){
+    const P=(a,b,c)=>[a*u[0]+b*v[0]+c*w[0],a*u[1]+b*v[1]+c*w[1],a*u[2]+b*v[2]+c*w[2]];
+    const faces=[[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]];
+    faces.map(f=>({f,d:f.reduce((s,p)=>s+this.proj(p).depth,0)/4})).sort((a,b)=>a.d-b.d).forEach(o=>this.polygon(o.f,fill,stroke));
+  }
+  /* trozo de plano X = Q + s u + r w, con s, r en [-k, k] */
+  plane(Q,u,w,fill,stroke,k){k=k||2;const P=(s,r)=>[Q[0]+s*u[0]+r*w[0],Q[1]+s*u[1]+r*w[1],Q[2]+s*u[2]+r*w[2]];this.polygon([P(-k,-k),P(k,-k),P(k,k),P(-k,k)],fill,stroke);}
+  /* recta X = P + t v, t en [-k, k] */
+  lineParam(P,v,color,width,k){k=k||6;const A=[P[0]-k*v[0],P[1]-k*v[1],P[2]-k*v[2]],B=[P[0]+k*v[0],P[1]+k*v[1],P[2]+k*v[2]];this.line(A,B,color,width||2);}
+}
+
+/* ============================================================
+   Material 5.4 — Los Espacios de una Matriz
+   Una sola reducción de A a su forma escalonada reducida R. De R se leen:
+     · base de F_A: filas no nulas de R;
+     · base de C_A: columnas de A (no de R) situadas donde están las primeras
+       entradas no nulas de las filas no nulas de R;
+     · base de N_A: solución general de AX = O;
+     · Ran(A) + nulidad(A) = n.
+   Modo «vectores como filas»: base de Cl{v₁,…,v_k} con las filas no nulas de R.
+   ============================================================ */
+
+const M_MAX=4, N_MAX=5, K_MAX=6;      /* filas de A, columnas, vectores en el modo de filas */
+const SUB='₀₁₂₃₄₅₆₇₈₉';
+function sub(k){return(''+k).split('').map(c=>SUB[+c]||c).join('');}
+
+/* Cada ejemplo declara su rango r; las pruebas lo comprueban. */
+const PRESETS={
+ matriz:[
+  {nom:'Rango completo, 3 × 3',r:3,a:[['2','1','0'],['1','3','1'],['0','1','4']]},
+  {nom:'Rango deficiente, 3 × 4',r:2,a:[['1','2','0','-1'],['2','4','1','1'],['3','6','1','0']]},
+  {nom:'Columnas repetidas, 3 × 4',r:2,a:[['1','1','2','0'],['0','0','1','1'],['2','2','5','1']]},
+  {nom:'Con fracciones, 2 × 3',r:2,a:[['1/2','1','-3/4'],['2/3','0','1']]},
+  {nom:'Más filas que columnas, 4 × 2',r:2,a:[['1','2'],['3','1'],['0','5'],['2','-1']]},
+  {nom:'Primera columna nula, 3 × 4',r:3,a:[['0','0','1','2'],['0','3','6','0'],['0','1','2','1']]},
+  {nom:'Rango 2, 4 × 5',r:2,a:[['1','0','2','-1','3'],['0','1','1','2','-1'],['1','1','3','1','2'],['2','-1','3','-4','7']]},
+  {nom:'Matriz nula, 2 × 3',r:0,a:[['0','0','0'],['0','0','0']]}
+ ],
+ vectores:[
+  {nom:'Cuatro vectores de ℝ³',r:2,a:[['1','0','2'],['0','1','-1'],['1','1','1'],['2','-1','5']]},
+  {nom:'Tres vectores l.i. de ℝ⁴',r:3,a:[['1','0','1','0'],['0','1','1','0'],['1','1','0','2']]},
+  {nom:'Con el vector cero, ℝ³',r:1,a:[['0','0','0'],['1','2','3'],['2','4','6']]},
+  {nom:'Con fracciones, ℝ²',r:2,a:[['1/2','1'],['1','2'],['3','-1']]}
+ ]
+};
+
+/* ---------- Formato ---------- */
+/* Coeficiente delante de una fila: 1 se omite; −1 es solo el signo; las fracciones van entre paréntesis. */
+function coefFila(k){
+  if(fEq(k,fr(1)))return'';
+  if(fEq(k,fr(-1)))return'−';
+  if(k.d===1n)return fD(k);
+  return(fSgn(k)<0?'−':'')+'('+fD(fAbs(k))+')';
+}
+/* Término c·x de una suma (primero: sin signo de suma delante) */
+function termino(c,simbolo,primero){
+  const neg=fSgn(c)<0, a=fAbs(c);
+  const signo=primero?(neg?'−':''):(neg?' − ':' + ');
+  const coef=fEq(a,fr(1))?'':(a.d===1n?fD(a):'('+fD(a)+')');
+  return signo+coef+simbolo;
+}
+/* Suma de términos c_i·símbolo_i omitiendo los nulos; cadena «0» si todos lo son */
+function sumaTerminos(coefs,simbolos){
+  let s='',primero=true;
+  coefs.forEach((c,i)=>{if(!fIsZ(c)){s+=termino(c,simbolos[i],primero);primero=false;}});
+  return primero?'0':s;
+}
+/* «1, 2 y 4» */
+function listaY(xs){
+  if(xs.length===0)return'';
+  if(xs.length===1)return''+xs[0];
+  return xs.slice(0,-1).join(', ')+' y '+xs[xs.length-1];
+}
+/* Letras de los parámetros: t; s, t; t₁, t₂, … (a partir de tres) */
+function nombresParametros(q){
+  if(q===1)return['t'];
+  if(q===2)return['s','t'];
+  const l=[];for(let i=1;i<=q;i++)l.push('t'+sub(i));return l;
+}
+
+/* ---------- Núcleo ---------- */
+/* Factor de un producto: entre paréntesis si es negativo o fraccionario, para que 1/2·3/4 se lea (1/2)·(3/4) */
+function fFactor(f){return(f.n<0n||f.d!==1n)?'('+fD(f)+')':fD(f);}
+/* Marca y atributo aria-invalid a la vez */
+function marcarInvalido(el,malo){el.classList.toggle('invalid',!!malo);if(malo)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');}
+function clonar(M){return M.map(f=>f.map(x=>({n:x.n,d:x.d})));}
+/* Reducción a la forma escalonada reducida con la convención del capítulo:
+   en cada columna, la fila de trabajo se usa si su entrada no es cero; solo si es cero
+   se intercambia con la primera fila posterior cuya entrada no sea nula.
+   Cada paso guarda tipo, datos de la operación y la matriz que resulta. */
+function reducir(A){
+  const M=clonar(A),m=M.length,n=m?M[0].length:0,pasos=[],colsPivote=[];
+  let p=0;
+  for(let c=0;c<n&&p<m;c++){
+    let r=-1;
+    for(let i=p;i<m;i++)if(!fIsZ(M[i][c])){r=i;break;}
+    if(r<0)continue;
+    if(r!==p){
+      const t=M[p];M[p]=M[r];M[r]=t;
+      pasos.push({tipo:'intercambio',i:p,j:r,k:null,fila:p,col:c,op:'f'+sub(p+1)+' ⟷ f'+sub(r+1),M:clonar(M)});
+    }
+    if(!fEq(M[p][c],fr(1))){
+      const k=fDiv(fr(1),M[p][c]);
+      for(let j=0;j<n;j++)M[p][j]=fMul(k,M[p][j]);
+      pasos.push({tipo:'escalamiento',i:p,j:p,k:k,fila:p,col:c,op:'f'+sub(p+1)+' → '+coefFila(k)+'f'+sub(p+1),M:clonar(M)});
+    }
+    for(let i=0;i<m;i++){
+      if(i===p||fIsZ(M[i][c]))continue;
+      const k=fNeg(M[i][c]);
+      for(let j=0;j<n;j++)M[i][j]=fAdd(M[i][j],fMul(k,M[p][j]));
+      pasos.push({tipo:'eliminacion',i:p,j:i,k:k,fila:p,col:c,op:'f'+sub(i+1)+' → '+coefFila(k)+'f'+sub(p+1)+' + f'+sub(i+1),M:clonar(M)});
+    }
+    colsPivote.push(c);p++;
+  }
+  return{pasos,R:M,rango:p,colsPivote};
+}
+function columna(A,j){return A.map(f=>f[j]);}
+function matPorVec(A,X){return A.map(f=>f.reduce((s,a,j)=>fAdd(s,fMul(a,X[j])),fr(0)));}
+/* Lectura completa de los tres espacios a partir de la única reducción */
+function analizar(A){
+  const m=A.length,n=A[0].length;
+  const red=reducir(A),R=red.R,r=red.rango,cols=red.colsPivote;
+  const resto=[];for(let j=0;j<n;j++)if(cols.indexOf(j)<0)resto.push(j);
+  /* F_A: filas no nulas de R (son las r primeras) */
+  const baseF=R.slice(0,r).map(f=>f.slice());
+  /* C_A: columnas de A en las posiciones cols */
+  const baseC=cols.map(j=>columna(A,j));
+  /* Columnas restantes de A como combinación lineal de las columnas base:
+     A_k = Σ R[i][k]·A_{j_i}; se comprueba con aritmética exacta. */
+  const combinaciones=resto.map(k=>{
+    const coefs=cols.map((j,i)=>R[i][k]);
+    let suma=new Array(m).fill(fr(0));
+    coefs.forEach((c,i)=>{suma=vAdd(suma,vScale(c,baseC[i]));});
+    return{col:k,coefs,suma,ok:vEq(suma,columna(A,k))};
+  });
+  /* N_A: para cada columna restante k_q, la solución V_q con x_{k_q} = 1 y las demás iguales a 0 */
+  const baseN=resto.map(k=>{
+    const V=new Array(n).fill(fr(0));
+    V[k]=fr(1);
+    cols.forEach((j,i)=>{V[j]=fNeg(R[i][k]);});
+    return V;
+  });
+  const verifN=baseN.map(V=>{const AV=matPorVec(A,V);return{V,AV,ok:vIsZero(AV)};});
+  return{m,n,A,R,pasos:red.pasos,r,cols,resto,baseF,baseC,combinaciones,baseN,verifN,nulidad:n-r};
+}
+/* Predicción opcional: cadena vacía (sin predicción), entero no negativo, o inválida */
+function leerPrediccion(txt){
+  const t=(txt==null?'':String(txt)).trim();
+  if(t==='')return{vacia:true,ok:true,valor:null};
+  if(/^\d{1,3}$/.test(t))return{vacia:false,ok:true,valor:parseInt(t,10)};
+  return{vacia:false,ok:false,valor:null};
+}
+
+/* ---------- Dibujo de matrices ---------- */
+/* celdas: matriz de {t: texto, c: clases adicionales} */
+function matHTML(celdas,etiqueta,cab){
+  const nf=celdas.length,nc=nf?celdas[0].length:0,d=cab?1:0;
+  let h='<span class="material-mat material-mat-rejilla" role="img" aria-label="'+etiqueta+'" style="grid-template-columns:6px repeat('+nc+',max-content) 6px;">';
+  if(cab)for(let j=0;j<nc;j++)h+='<span class="material-cab'+(cab[j].c?' '+cab[j].c:'')+'" style="grid-row:1;grid-column:'+(j+2)+';">'+cab[j].t+'</span>';
+  h+='<span class="material-mat-bk izq" style="grid-column:1;grid-row:'+(d+1)+' / span '+nf+';"></span>';
+  for(let i=0;i<nf;i++)for(let j=0;j<nc;j++)h+='<span class="material-celda'+(celdas[i][j].c?' '+celdas[i][j].c:'')+'" style="grid-row:'+(i+d+1)+';grid-column:'+(j+2)+';">'+celdas[i][j].t+'</span>';
+  h+='<span class="material-mat-bk der" style="grid-column:'+(nc+2)+';grid-row:'+(d+1)+' / span '+nf+';"></span></span>';
+  return h;
+}
+function textoMatriz(M){return M.map(f=>f.map(fD).join(', ')).join('; ');}
+/* opciones: pivotes [[i,j],…] (celdas resaltadas), colsBase [j,…] (columnas resaltadas) */
+function dibujarMatriz(M,opc){
+  opc=opc||{};
+  const celdas=M.map((f,i)=>f.map((x,j)=>{
+    let c='';
+    if(opc.pivotes&&opc.pivotes.some(p=>p[0]===i&&p[1]===j))c='pivote';
+    else if(opc.colsBase&&opc.colsBase.indexOf(j)>=0)c='col-base';
+    else if(fIsZ(x))c='cero';
+    return{t:fD(x),c};
+  }));
+  return matHTML(celdas,(opc.nombre||'Matriz')+' de '+M.length+' por '+M[0].length+', por filas: '+textoMatriz(M),opc.cab);
+}
+function colVec(v){return matHTML(v.map(x=>[{t:fD(x),c:fIsZ(x)?'cero':''}]),'Vector columna ('+v.map(fD).join(', ')+')');}
+function colExpr(xs){return matHTML(xs.map(x=>[{t:x,c:'expr'}]),'Vector columna ('+xs.join(', ')+')');}
+/* Cabecera de columnas: texto(j) y, si la columna está en colsBase, marca de subrayado */
+function cabecera(n,texto,colsBase){
+  const c=[];for(let j=0;j<n;j++)c.push({t:texto(j),c:(colsBase&&colsBase.indexOf(j)>=0)?'col-base':''});return c;
+}
+function bloqueMatriz(matriz){return'<div class="material-desplaza">'+matriz+'</div>';}
+function conjuntoHTML(nombre,elems){
+  let h='<div class="material-desplaza"><div class="material-linea"><span>'+nombre+' = {</span>';
+  elems.forEach((e,i)=>{h+=e+(i<elems.length-1?'<span>,</span>':'');});
+  return h+'<span>}</span></div></div>';
+}
+const NOMBRE_TIPO={intercambio:'Intercambio de filas',escalamiento:'Multiplicación de una fila por un escalar',eliminacion:'Suma de un múltiplo de una fila a otra'};
+function panelReduccion(an,nombreA){
+  const n=an.n;
+  let h='<section class="panel"><h2 class="panel-head"><span>Reducción de '+nombreA+' a la forma escalonada reducida R</span>'+
+     '<span style="flex:0 0 auto;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);font-weight:400;">'+
+     an.pasos.length+' '+(an.pasos.length===1?'operación':'operaciones')+'</span></h2><div class="panel-body">';
+  h+='<p class="material-texto" style="color:var(--text-secondary);">Se recorre la matriz columna por columna. Si la entrada de la fila de trabajo es cero, se intercambia con la primera fila posterior cuya entrada en esa columna no es nula; en otro caso no hay intercambio. Después se obtiene un 1 en esa posición y se anulan las demás entradas de la columna.</p>';
+  h+='<div class="result-block"><div class="rb-title">Matriz inicial</div>'+
+     bloqueMatriz(dibujarMatriz(an.A,{nombre:'Matriz A'}))+'</div>';
+  an.pasos.forEach((p,i)=>{
+    h+='<div class="material-paso '+p.tipo+'"><div class="material-paso-cab"><span class="material-paso-num">'+(i+1)+'</span><span>'+p.op+'</span>'+
+       '<span class="material-paso-tipo">'+NOMBRE_TIPO[p.tipo]+'</span></div>'+
+       '<div class="material-paso-cuerpo">'+dibujarMatriz(p.M,{pivotes:[[p.fila,p.col]],nombre:'Matriz tras la operación '+(i+1)})+'</div></div>';
+  });
+  if(an.pasos.length===0)h+='<p class="material-vacio">'+(an.r===0?'La matriz es nula: ya está en forma escalonada reducida.':'La matriz ya está en forma escalonada reducida; no se requiere ninguna operación.')+'</p>';
+  if(an.pasos.length)h+='<p class="material-leyenda">En cada tarjeta, la celda <span class="material-celda pivote">resaltada</span> es la entrada de la fila de trabajo con la que se opera.</p>';
+  h+='<div class="result-block" style="margin-top:0.6rem;"><div class="rb-title">Forma escalonada reducida R</div>'+
+     bloqueMatriz(dibujarMatriz(an.R,{pivotes:an.cols.map((c,i)=>[i,c]),nombre:'Matriz R',cab:cabecera(n,j=>''+(j+1))}));
+  h+='<p class="material-texto">'+(an.r===0
+      ?'R no tiene filas no nulas.'
+      :'R tiene '+an.r+' '+(an.r===1?'fila no nula':'filas no nulas')+'. '+
+       (an.r===1?'La primera entrada no nula de esa fila (resaltada) se encuentra en la columna '+(an.cols[0]+1)+'.'
+                :'Las primeras entradas no nulas de esas filas (resaltadas) se encuentran en las columnas '+listaY(an.cols.map(c=>c+1))+'.'))+'</p>';
+  h+='</div></div></section>';
+  return h;
+}
+
+/* ---------- Estado e interfaz ---------- */
+let modo='matriz';
+let filas=3, cols=4;
+/* La rejilla guarda siempre K_MAX × N_MAX cadenas: al reducir el tamaño no se pierde lo escrito. */
+let rejilla=[];
+let hayResultado=false;
+/* Lo escrito en cada modo se conserva al pasar al otro. */
+const guardado={matriz:null,vectores:null};
+
+function rejillaVacia(){const g=[];for(let i=0;i<K_MAX;i++)g.push(new Array(N_MAX).fill('0'));return g;}
+function nombreFila(i){return modo==='matriz'?'fila '+(i+1):'v'+sub(i+1);}
+function pintarContexto(){
+  document.getElementById('contexto').innerHTML=(modo==='matriz')
+   ?'Escriba una matriz <span class="mono">A ∈ M(m, n, ℝ)</span>. El material la reduce <strong>una sola vez</strong> a su forma escalonada reducida <span class="mono">R</span> y lee en ella una base del espacio de filas <span class="mono">F<sub>A</sub></span>, una base del espacio de columnas <span class="mono">C<sub>A</sub></span> y una base del espacio nulo <span class="mono">N<sub>A</sub></span>, junto con <span class="mono">Ran(A)</span> y <span class="mono">nulidad(A)</span>.'
+   :'Escriba los vectores <span class="mono">v₁, …, v<sub>k</sub> ∈ ℝⁿ</span>. El material forma la matriz <span class="mono">A</span> que los tiene como <strong>filas</strong>, de modo que <span class="mono">F<sub>A</sub> = Cl{v₁, …, v<sub>k</sub>}</span>, la reduce y lee en las filas no nulas de <span class="mono">R</span> una base de ese espacio y su dimensión.';
+  document.getElementById('rotFilas').textContent=modo==='matriz'?'Filas m:':'Vectores k:';
+  document.getElementById('rotCols').textContent=modo==='matriz'?'Columnas n:':'Dimensión n (ℝⁿ):';
+  document.getElementById('rotEntradas').textContent=modo==='matriz'?'Matriz A':'Vectores (uno por fila)';
+  document.getElementById('btnCalcular').textContent=modo==='matriz'?'Reducir y leer':'Reducir y leer la base';
+}
+function pintarSelectores(){
+  const sf=document.getElementById('selFilas'),sc=document.getElementById('selCols');
+  const maxF=modo==='matriz'?M_MAX:K_MAX;
+  if(filas>maxF)filas=maxF;
+  sf.innerHTML='';sc.innerHTML='';
+  for(let k=1;k<=maxF;k++){const o=document.createElement('option');o.value=String(k);o.textContent=String(k);if(k===filas)o.selected=true;sf.appendChild(o);}
+  for(let k=1;k<=N_MAX;k++){const o=document.createElement('option');o.value=String(k);o.textContent=String(k);if(k===cols)o.selected=true;sc.appendChild(o);}
+}
+function pintarPresets(){
+  const g=document.getElementById('presets');g.innerHTML='';
+  PRESETS[modo].forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='preset-btn';b.textContent=p.nom;b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>cargarPreset(i));
+    g.appendChild(b);
+  });
+}
+function cargarPreset(i){
+  const p=PRESETS[modo][i];
+  filas=p.a.length;cols=p.a[0].length;
+  rejilla=rejillaVacia();
+  p.a.forEach((f,a)=>f.forEach((x,b)=>{rejilla[a][b]=x;}));
+  pintarSelectores();pintarEntradas();pintarConjetura();limpiarSalida();
+  document.querySelectorAll('.preset-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-pressed',j===i?'true':'false');});
+}
+function quitarActivo(){document.querySelectorAll('.preset-btn').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});}
+function pintarEntradas(){
+  const caja=document.getElementById('entradas');
+  caja.innerHTML='';
+  for(let i=0;i<filas;i++){
+    const fila=document.createElement('div');fila.className='vec-row';
+    const et=document.createElement('span');et.className='vec-name';et.setAttribute('aria-hidden','true');
+    et.textContent=modo==='matriz'?'f'+sub(i+1):'v'+sub(i+1);
+    fila.appendChild(et);
+    for(let j=0;j<cols;j++){
+      const inp=document.createElement('input');
+      inp.type='text';inp.inputMode='text';inp.autocomplete='off';inp.spellcheck=false;
+      inp.id='e_'+i+'_'+j;inp.value=rejilla[i][j];
+      inp.setAttribute('aria-label',modo==='matriz'?'Entrada de A, fila '+(i+1)+', columna '+(j+1):'v'+sub(i+1)+', coordenada '+(j+1));
+      inp.addEventListener('input',()=>{rejilla[i][j]=inp.value;validateInput(inp);marcarInvalido(inp,inp.classList.contains('invalid'));quitarActivo();alEditar();});
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calcular();}});
+      fila.appendChild(inp);
+    }
+    caja.appendChild(fila);
+  }
+}
+function campoConjetura(id,rotulo,aria){
+  return'<div class="vec-row"><label for="'+id+'">'+rotulo+' =</label>'+
+        '<input type="text" inputmode="numeric" autocomplete="off" id="'+id+'" aria-label="'+aria+'"></div>';
+}
+function pintarConjetura(){
+  const z=document.getElementById('conjetura');
+  if(modo==='matriz'){
+    z.innerHTML='<span class="control-label">Su predicción (opcional)</span>'+
+      '<p>Antes de reducir, observe la matriz y anote los valores que espera obtener. Después de la reducción se contrastan con los calculados.</p>'+
+      campoConjetura('predRango','Ran(A)','Predicción del rango de A')+
+      campoConjetura('predNulidad','nulidad(A)','Predicción de la nulidad de A');
+  }else{
+    z.innerHTML='<span class="control-label">Su predicción (opcional)</span>'+
+      '<p>Antes de reducir, anote la dimensión que espera para el espacio generado.</p>'+
+      campoConjetura('predDim','dim Cl{v₁, …, v'+sub(filas)+'}','Predicción de la dimensión del espacio generado');
+  }
+  z.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input',()=>{marcarInvalido(inp,!leerPrediccion(inp.value).ok);alEditar();});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calcular();}});
+  });
+}
+function textoInicial(){
+  return modo==='matriz'
+   ?'Escriba la matriz, anote si lo desea su predicción y presione «Reducir y leer». Se mostrarán la reducción completa y las bases de los tres espacios.'
+   :'Escriba los vectores y presione «Reducir y leer la base». Se mostrarán la reducción completa y una base del espacio generado.';
+}
+function limpiarSalida(){
+  hayResultado=false;
+  document.getElementById('anuncio').textContent='';
+  document.getElementById('avisoEntrada').innerHTML='';
+  document.getElementById('salida').innerHTML=
+    '<section class="panel"><h2 class="panel-head">Resultado</h2>'+
+    '<div class="panel-body"><p class="material-vacio">'+textoInicial()+'</p></div></section>';
+}
+/* Al modificar un dato después de calcular se retira el resultado, que ya no corresponde a lo escrito. */
+function alEditar(){if(hayResultado)limpiarSalida();}
+function cambiarTamano(){
+  filas=parseInt(document.getElementById('selFilas').value,10);
+  cols=parseInt(document.getElementById('selCols').value,10);
+  quitarActivo();pintarEntradas();
+  if(modo==='vectores')pintarConjetura();
+  limpiarSalida();
+}
+function cambiarModo(nuevo){
+  if(nuevo===modo)return;
+  guardado[modo]={filas:filas,cols:cols,rejilla:rejilla};
+  modo=nuevo;
+  if(guardado[modo]){filas=guardado[modo].filas;cols=guardado[modo].cols;rejilla=guardado[modo].rejilla;}
+  else{filas=3;cols=3;rejilla=rejillaVacia();}
+  pintarContexto();pintarSelectores();pintarPresets();pintarEntradas();pintarConjetura();limpiarSalida();
+}
+function limpiar(){
+  rejilla=rejillaVacia();
+  quitarActivo();pintarEntradas();pintarConjetura();limpiarSalida();
+}
+/* Lectura y validación: si algún campo no es un número admitido, no se calcula. */
+function leerMatriz(){
+  const A=[],malos=[];
+  for(let i=0;i<filas;i++){
+    const f=[];
+    for(let j=0;j<cols;j++){
+      const el=document.getElementById('e_'+i+'_'+j);
+      const x=parseFrac(el.value);
+      if(x===null){malos.push(modo==='matriz'?'fila '+(i+1)+', columna '+(j+1):'v'+sub(i+1)+', coordenada '+(j+1));marcarInvalido(el,true);}
+      else{marcarInvalido(el,false);f.push(x);}
+    }
+    A.push(f);
+  }
+  return{A,ok:malos.length===0,malos};
+}
+function leerConjeturas(){
+  const ids=modo==='matriz'?['predRango','predNulidad']:['predDim'];
+  const res={},malos=[];
+  ids.forEach(id=>{
+    const el=document.getElementById(id);const p=leerPrediccion(el.value);
+    marcarInvalido(el,!p.ok);
+    if(!p.ok)malos.push(id);
+    res[id]=p;
+  });
+  return{res,ok:malos.length===0};
+}
+function contraste(nombre,pred,real){
+  if(pred.vacia)return'';
+  return'<div>Su predicción: <span class="mono">'+nombre+' = '+pred.valor+'</span>. '+
+    (pred.valor===real?'<span class="msg-ok">✓ Coincide con el valor obtenido.</span>'
+                      :'<span class="msg-err">✗ No coincide: el valor obtenido es '+real+'.</span>')+'</div>';
+}
+
+/* ---------- Salida: modo matriz ---------- */
+function salidaMatriz(an,conj){
+  const m=an.m,n=an.n,r=an.r,nul=an.nulidad;
+  const FA='F<sub>A</sub>',CA='C<sub>A</sub>',NA='N<sub>A</sub>';
+  let h='';
+
+  /* Resumen */
+  h+='<section class="material-veredicto neutro" aria-label="Resumen"><h2>Rango '+r+' y nulidad '+nul+'</h2>';
+  h+='<div class="material-resumen">A ∈ M('+m+', '+n+', ℝ)<br>'+
+     'Ran(A) = dim '+FA+' = dim '+CA+' = '+r+'<br>'+
+     'nulidad(A) = dim '+NA+' = '+n+' − '+r+' = '+nul+'<br>'+
+     'Ran(A) + nulidad(A) = '+r+' + '+nul+' = '+n+' = n</div>';
+  h+='<p class="material-texto">La suma del rango y la nulidad es el número de columnas de A.</p>';
+  const c1=contraste('Ran(A)',conj.predRango,r),c2=contraste('nulidad(A)',conj.predNulidad,nul);
+  h+='<div class="material-contraste">'+((c1||c2)?c1+c2:'No anotó una predicción. En el próximo intento, procure anticipar el rango y la nulidad antes de reducir.')+'</div>';
+  h+='</section>';
+
+  /* Reducción */
+  h+=panelReduccion(an,'A');
+
+  /* F_A */
+  h+='<section class="panel"><h2 class="panel-head"><span>Base del espacio de filas '+FA+'</span></h2><div class="panel-body">';
+  if(r===0){
+    h+='<p class="material-texto">Todas las filas de A son nulas, de modo que <span class="mono">'+FA+' = {0}</span>. Por convención, el conjunto vacío es una base de <span class="mono">{0}</span> y <span class="mono">dim '+FA+' = 0</span>.</p>';
+  }else{
+    h+='<p class="material-texto">Como A y R son equivalentes por filas, <span class="mono">'+FA+' = F<sub>R</sub></span>, y las filas no nulas de R forman una base de '+FA+'.</p>';
+    h+='<div class="result-block"><div class="rb-title">Una base de '+FA+'</div><div class="material-desplaza una-linea"><span class="val">B = {'+an.baseF.map(vStr).join(', ')+'}</span></div></div>';
+    h+='<p class="material-texto">Esta base tiene '+r+' '+(r===1?'vector':'vectores')+': <span class="mono">dim '+FA+' = '+r+'</span>.</p>';
+  }
+  h+='</div></section>';
+
+  /* C_A */
+  const Anom=j=>'A'+sub(j+1);
+  h+='<section class="panel"><h2 class="panel-head"><span>Base del espacio de columnas '+CA+'</span></h2><div class="panel-body">';
+  if(r===0){
+    h+='<p class="material-texto">Todas las columnas de A son nulas, de modo que <span class="mono">'+CA+' = {0}</span>, con base el conjunto vacío y <span class="mono">dim '+CA+' = 0</span>.</p>';
+  }else{
+    const pos=an.cols.map(c=>c+1);
+    h+='<p class="material-texto">'+(r===1
+        ?'La primera entrada no nula de la fila no nula de R se encuentra en la columna '+pos[0]+'. La columna '+pos[0]+' de la matriz original A forma una base de '+CA+'.'
+        :'Las primeras entradas no nulas de las filas no nulas de R se encuentran en las columnas '+listaY(pos)+'. Las columnas '+listaY(pos)+' de la matriz original A forman una base de '+CA+'.')+'</p>';
+    h+='<div class="result-block"><div class="rb-title">Matriz A, con las columnas de la base resaltadas y subrayadas</div>'+
+       bloqueMatriz(dibujarMatriz(an.A,{colsBase:an.cols,nombre:'Matriz A',cab:cabecera(n,Anom,an.cols)}))+'</div>';
+    h+='<p class="material-texto">Se toman las columnas de A y no las de R: las operaciones elementales por filas no conservan, en general, el espacio de columnas.</p>';
+    h+='<div class="result-block"><div class="rb-title">Una base de '+CA+'</div>'+conjuntoHTML('B',an.baseC.map(colVec))+'</div>';
+    h+='<p class="material-texto">Esta base tiene '+r+' '+(r===1?'vector':'vectores')+': <span class="mono">dim '+CA+' = '+r+'</span>.</p>';
+  }
+  if(an.combinaciones.length&&r>0){
+    h+='<div class="result-block"><div class="rb-title">Verificación: las demás columnas de A son combinación lineal de las columnas de la base</div>';
+    h+='<p class="material-texto">Los coeficientes se leen en la columna correspondiente de R.</p>';
+    an.combinaciones.forEach(cb=>{
+      const nulos=cb.coefs.every(fIsZ);
+      h+='<div class="material-desplaza"><div class="material-linea"><span>'+Anom(cb.col)+' = '+
+         (nulos?cb.coefs.map((c,i)=>'0'+Anom(an.cols[i])).join(' + '):sumaTerminos(cb.coefs,an.cols.map(Anom)))+' =</span>'+colVec(cb.suma)+
+         (cb.ok?'<span class="msg-ok">✓ coincide con la columna '+(cb.col+1)+' de A</span>':'<span class="msg-err">✗ no coincide con la columna '+(cb.col+1)+' de A</span>')+'</div></div>';
+    });
+    h+='</div>';
+  }
+  h+='</div></section>';
+
+  /* N_A */
+  const xs=[];for(let j=0;j<n;j++)xs.push('x'+sub(j+1));
+  h+='<section class="panel"><h2 class="panel-head"><span>Base del espacio nulo '+NA+'</span></h2><div class="panel-body">';
+  h+='<p class="material-texto"><span class="mono">'+NA+' = {X ∈ ℝ'+(n===1?'':'<sup>'+n+'</sup>')+' : AX = O}</span>. Como A y R son equivalentes por filas, los sistemas <span class="mono">AX = O</span> y <span class="mono">RX = O</span> tienen las mismas soluciones.</p>';
+  if(nul===0){
+    h+='<p class="material-texto">Cada columna de R contiene la primera entrada no nula de una fila, de modo que el sistema <span class="mono">RX = O</span> tiene únicamente la solución trivial <span class="mono">'+(n===1?'x₁ = 0':'x₁ = ⋯ = x'+sub(n)+' = 0')+'</span>.</p>';
+    h+='<div class="result-block"><div class="rb-title">Espacio nulo</div><span class="val">'+NA+' = {0}</span>; su base es el conjunto vacío y <span class="val">nulidad(A) = 0</span>.</div>';
+  }else{
+    const par=nombresParametros(nul);
+    if(r===0){
+      h+='<p class="material-texto">Como R es la matriz nula, todo <span class="mono">X ∈ ℝ'+(n===1?'':'<sup>'+n+'</sup>')+'</span> es solución de <span class="mono">RX = O</span>.</p>';
+    }else{
+      h+='<div class="result-block"><div class="rb-title">Sistema RX = O</div><div class="material-sistema">';
+      for(let i=0;i<r;i++)h+='<div>'+sumaTerminos(an.R[i],xs)+' = 0</div>';
+      h+='</div></div>';
+      h+='<div class="result-block"><div class="rb-title">De estas ecuaciones se obtiene</div><div class="material-sistema">';
+      for(let i=0;i<r;i++){
+        const neg=an.R[i].map((x,j)=>j===an.cols[i]?fr(0):fNeg(x));
+        h+='<div>'+xs[an.cols[i]]+' = '+sumaTerminos(neg,xs)+'</div>';
+      }
+      h+='</div></div>';
+    }
+    h+='<p class="material-texto">'+(nul===1?'Sea ':'Escribimos ')+'<span class="mono">'+
+       listaY(an.resto.map((k,q)=>xs[k]+' = '+par[q]))+'</span>, con <span class="mono">'+par.join(', ')+' ∈ ℝ</span>. Entonces</p>';
+    /* X general: cada coordenada como combinación de los parámetros */
+    const general=[];
+    for(let j=0;j<n;j++)general.push(sumaTerminos(an.baseN.map(V=>V[j]),par));
+    let lin='<div class="material-desplaza"><div class="material-linea"><span>X =</span>'+colExpr(general)+'<span>=</span>';
+    an.baseN.forEach((V,q)=>{lin+=(q?'<span>+</span>':'')+'<span>'+par[q]+'</span>'+colVec(V);});
+    lin+='</div></div>';
+    h+=lin;
+    h+='<p class="material-texto">Los vectores del lado derecho generan a '+NA+' y son linealmente independientes: en la coordenada '+
+       (nul===1?(an.resto[0]+1)+' el vector tiene entrada 1'
+               :'que corresponde a cada parámetro ('+listaY(an.resto.map(k=>k+1))+'), uno de ellos tiene entrada 1 y los demás tienen entrada 0')+'.</p>';
+    h+='<div class="result-block"><div class="rb-title">Una base de '+NA+'</div>'+conjuntoHTML('B',an.baseN.map(colVec))+
+       '<div>Esta base tiene '+nul+' '+(nul===1?'vector':'vectores')+': <span class="val">nulidad(A) = dim '+NA+' = '+nul+'</span>.</div></div>';
+    /* Verificación AX = O */
+    h+='<div class="result-block"><div class="rb-title">Verificación: cada vector de la base cumple AX = O</div>';
+    an.verifN.forEach((v,q)=>{
+      h+='<div class="material-desplaza"><table class="material-tabla"><caption style="text-align:left;caption-side:top;padding:0.2rem 0;">X = ('+v.V.map(fD).join(', ')+')</caption>'+
+         '<tr><th scope="col">Fila de A</th><th scope="col">Producto por X</th><th scope="col">Valor</th></tr>';
+      for(let i=0;i<m;i++){
+        h+='<tr><td>'+(i+1)+'</td><td>'+an.A[i].map((a,j)=>fFactor(a)+'·'+fFactor(v.V[j])).join(' + ')+'</td><td>'+fD(v.AV[i])+'</td></tr>';
+      }
+      h+='</table></div><p class="material-texto '+(v.ok?'msg-ok':'msg-err')+'">'+(v.ok?'✓ AX = O: el vector pertenece a '+NA+'.':'✗ El producto no es el vector cero.')+'</p>';
+    });
+    h+='</div>';
+  }
+  h+='</div></section>';
+  return h;
+}
+
+/* ---------- Salida: modo vectores como filas ---------- */
+function salidaVectores(an,conj){
+  const k=an.m,n=an.n,r=an.r;
+  const Rn='ℝ'+(n===1?'':'<sup>'+n+'</sup>');
+  const cl='Cl{'+(k===1?'v₁':(k===2?'v₁, v₂':'v₁, …, v'+sub(k)))+'}';
+  let h='';
+  h+='<section class="material-veredicto neutro" aria-label="Resumen"><h2>dim '+cl+' = '+r+'</h2>';
+  h+='<div class="material-resumen">'+(r===0?cl+' = {0}; su base es el conjunto vacío'
+       :'Una base de '+cl+': B = {'+an.baseF.map(vStr).join(', ')+'}')+'</div>';
+  const c=contraste('dim '+cl,conj.predDim,r);
+  h+='<div class="material-contraste">'+(c||'No anotó una predicción. En el próximo intento, procure anticipar la dimensión antes de reducir.')+'</div>';
+  h+='</section>';
+
+  h+='<section class="panel"><h2 class="panel-head">Planteamiento</h2><div class="panel-body">';
+  h+='<div class="result-block"><div class="rb-title">Vectores de '+Rn+'</div>'+
+     '<div class="material-desplaza una-linea">'+an.A.map((v,i)=>'<span class="val">v'+sub(i+1)+' = '+vStr(v)+'</span>').join('<br>')+'</div></div>';
+  h+='<p class="material-texto">Se forma la matriz A que tiene a estos vectores como filas. Por la definición del espacio de filas, <span class="mono">F<sub>A</sub> = '+cl+'</span>.</p>';
+  h+='</div></section>';
+
+  h+=panelReduccion(an,'A');
+
+  h+='<section class="panel"><h2 class="panel-head"><span>Base y dimensión de '+cl+'</span></h2><div class="panel-body">';
+  if(r===0){
+    h+='<p class="material-texto">Todos los vectores son el vector cero, de modo que <span class="mono">'+cl+' = {0}</span>. Por convención, el conjunto vacío es una base de <span class="mono">{0}</span> y la dimensión es 0.</p>';
+  }else{
+    h+='<p class="material-texto">Las filas no nulas de R forman una base de <span class="mono">F<sub>A</sub></span> y, por tanto, de <span class="mono">'+cl+'</span>.</p>';
+    h+='<div class="result-block"><div class="rb-title">Una base de '+cl+'</div><div class="material-desplaza una-linea"><span class="val">B = {'+an.baseF.map(vStr).join(', ')+'}</span></div></div>';
+    h+='<p class="material-texto">Como B tiene '+r+' '+(r===1?'vector':'vectores')+', <span class="mono">dim '+cl+' = '+r+'</span>.'+
+       (r<k?' Se partió de '+k+' vectores: el conjunto <span class="mono">{'+(k===2?'v₁, v₂':'v₁, …, v'+sub(k))+'}</span> genera el espacio, pero no es una base de él.':'')+'</p>';
+  }
+  h+='<p class="material-texto" style="color:var(--text-secondary);">Los vectores también pueden colocarse como columnas de una matriz; en ese caso no deben tomarse las columnas de la matriz reducida, pues las operaciones elementales por filas no conservan, en general, el espacio de columnas.</p>';
+  h+='</div></section>';
+  return h;
+}
+
+/* ---------- Cálculo ---------- */
+function calcular(){
+  const lect=leerMatriz(),conj=leerConjeturas();
+  const aviso=document.getElementById('avisoEntrada');
+  if(!lect.ok||!conj.ok){
+    let t='';
+    if(!lect.ok)t+='Hay entradas que no son números admitidos ('+lect.malos.join('; ')+'). Escriba un entero, un decimal o una fracción como <span class="mono">-3/4</span>; el denominador no puede ser cero. ';
+    if(!conj.ok)t+='La predicción debe ser un entero no negativo, o bien dejarse en blanco.';
+    limpiarSalida();
+    aviso.innerHTML='<div class="msg-box err" role="alert">No se realizó el cálculo. '+t+'</div>';
+    return;
+  }
+  aviso.innerHTML='';
+  const an=analizar(lect.A);
+  document.getElementById('salida').innerHTML=(modo==='matriz')?salidaMatriz(an,conj.res):salidaVectores(an,conj.res);
+  hayResultado=true;
+  /* La región viva recibe solo un resumen breve; el detalle queda en los paneles. */
+  document.getElementById('anuncio').textContent=(modo==='matriz')
+    ?'Cálculo terminado. Ran(A) = '+an.r+', nulidad(A) = '+an.nulidad+'; la suma es '+an.n+', el número de columnas. '+an.pasos.length+(an.pasos.length===1?' operación':' operaciones')+' de fila. El detalle se muestra a continuación.'
+    :'Cálculo terminado. La dimensión del espacio generado es '+an.r+'. '+an.pasos.length+(an.pasos.length===1?' operación':' operaciones')+' de fila. El detalle se muestra a continuación.';
+  marcarDesplazables();
+}
+/* Los bloques cuyo contenido no cabe se vuelven enfocables, con nombre accesible, para desplazarlos con el teclado. */
+function marcarDesplazables(){
+  document.querySelectorAll('#salida .material-desplaza,#salida .material-resumen,#salida .material-paso-cuerpo,#salida .material-sistema').forEach(el=>{
+    if(el.scrollWidth>el.clientWidth+1){
+      el.setAttribute('tabindex','0');el.setAttribute('role','group');
+      el.setAttribute('aria-label','Contenido ancho: use las flechas izquierda y derecha para desplazarlo');
+    }else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');}
+  });
+}
+
+/* ---------- Arranque ---------- */
+function iniciar(){
+  rejilla=rejillaVacia();
+  document.getElementById('modoMatriz').addEventListener('change',()=>cambiarModo('matriz'));
+  document.getElementById('modoVectores').addEventListener('change',()=>cambiarModo('vectores'));
+  document.getElementById('selFilas').addEventListener('change',cambiarTamano);
+  document.getElementById('selCols').addEventListener('change',cambiarTamano);
+  document.getElementById('btnCalcular').addEventListener('click',calcular);
+  document.getElementById('btnLimpiar').addEventListener('click',limpiar);
+  window.addEventListener('resize',marcarDesplazables);
+  pintarContexto();pintarSelectores();pintarPresets();pintarConjetura();
+  cargarPreset(1);
+}
+if(typeof document!=='undefined'){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);
+  else iniciar();
+}
+</script>
+</body>
+</html>
