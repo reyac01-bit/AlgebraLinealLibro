@@ -344,26 +344,27 @@ let raw=42/s,e=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].find(n=>e*n>=raw)
 for(let i=-Math.floor(X/step);i<=X/step;i++)seg([i*step,-Y],[i*step,Y],i?'#d5dcea':'#525973');
 for(let i=-Math.floor(Y/step);i<=Y/step;i++)seg([-X,i*step],[X,i*step],i?'#d5dcea':'#525973');
 label('x',w-15,oy-8);label('y',ox+7,15);label('0',ox-15,oy+17);
-let size=step>=1e5||step<.001?step.toExponential(0).replace('e+',' × 10^').replace('e',' × 10^'):dec(step);
+let size=step>=1e5||step<.001?step.toExponential(0).replace('e+',' × 10^').replace('e',' × 10^').replace('-','−'):dec(step);
 $('esc').textContent='Cada cuadro representa '+size+' unidades en ambos ejes. Zoom × '+dec(zoom)+'.';
 function axis(a,col,style=[6,5],o=[0,0],width=1.7){let n=Math.hypot(...a),t=(X+Y+Math.hypot(...o))*2/n;seg(o.map((x,i)=>x-t*a[i]),o.map((x,i)=>x+t*a[i]),col,width,style)}
 return {k,w,h,x,y,s,X,Y,seg,point,label,axis}}
 
 const cases=[
 ['Dos rectas · 4 y −2',3,5,1,-1,2,1],['Simétrica · 8 y −6',1,7,7,1,1,1],['Proyección sobre x',1,0,0,0,0,1],['Matriz nula',0,0,0,0,1,2],['Identidad',1,0,0,1,2,1],['Cizalla',1,1,0,1,1,0],['Giro de 90°',0,-1,1,0,1,1],['Casi paralelos',5,0,0,'5,5',2,1],['Valores irracionales',0,2,1,0,1,1]];
-put('datos',box('¿Vuelve a la misma recta?',opt('preset','Explore un ejemplo',cases.map(a=>a[0]))+'<h3>Matriz A</h3>'+grid('a',2,[3,5,1,-1],'A, fila')+'<h3>Vector v</h3>'+grid('v',2,[2,1],'v, fila')+instructions+'<div id="dirs"></div>'+note('Pruebe una dirección o arrastre en la figura. Compare el sentido y el tamaño de las flechas.')));
+put('datos',box('¿Vuelve a la misma recta?',opt('preset','Explore un ejemplo',cases.map(a=>a[0]))+'<h3>Matriz A</h3>'+grid('a',2,[3,5,1,-1],'A, fila')+'<h3>Vector v</h3>'+grid('v',2,[2,1],'v, fila')+instructions+'<label><input type="checkbox" style="width:1.2rem;min-height:1rem" id="show"> Mostrar las rectas propias</label><div id="dirs"></div>'+note('Arrastre v en la figura o escriba sus coordenadas. Compare el sentido y el tamaño de las flechas. Prediga las rectas propias antes de mostrarlas.')));
 setup('El vector y su imagen','Use las flechas para mover v en pasos de 1/4. Use +, − y 0 para el zoom.');
 $('cv').style.touchAction='none';
 function refresh(){draw=()=>{};put('dirs','');safe(()=>{
-let A=mat('a',2),v=vec('v',2),u=mv(A,v),{h,k,r,list}=roots(A),arr=list.map(l=>direction(A,l)),all=arr[0]===null,ds=all?[[U,Z],[Z,U]]:arr;
+let on=$('show').checked,A=mat('a',2),v=vec('v',2),u=mv(A,v),{h,k,r,list}=roots(A),arr=list.map(l=>direction(A,l)),all=arr[0]===null,ds=all?[[U,Z],[Z,U]]:arr;
 let info=all?'Toda recta por el origen es invariante.':k.n<0?'No hay rectas propias reales.':r?'Rectas propias · '+ds.map((a,i)=>V(a)+' con λ = '+F(list[i])).join(' y '):'Las pendientes corresponden a λ = '+F(h)+' ± '+rad(k)+'. Los botones exactos requieren coordenadas racionales.';
-put('dirs',line(ds.map((a,i)=>btn('dir'+i,all?'Eje '+(i?'y':'x'):'Probar λ = '+F(list[i]))).join('')));
-ds.forEach((a,i)=>click('dir'+i,()=>{let b=a.map(x=>x.n*(a[0].d*a[1].d/x.d)),g=gcd(...b);let vals=b.map(x=>String(x/g));if(vals.some(x=>x.length>16)){put('dirs',msg('La dirección exacta excede el tamaño de entrada.'));return}set('v',vals);zoom=1;refresh()}));
+if(on)put('dirs',line(ds.map((a,i)=>btn('dir'+i,all?'Eje '+(i?'y':'x'):'Probar λ = '+F(list[i]))).join('')));
+if(on)ds.forEach((a,i)=>click('dir'+i,()=>{let b=a.map(x=>x.n*(a[0].d*a[1].d/x.d)),g=gcd(...b);let vals=b.map(x=>String(x/g));if(vals.some(x=>x.length>16)){put('dirs',msg('La dirección exacta excede el tamaño de entrada.'));return}set('v',vals);zoom=1;refresh()}));
 let yes=!vIsZero(v)&&zero(det2(v,u)),l=yes?div(dot(u,v),norm(v)):null;
 let why=vIsZero(v)?'El vector cero no es propio por definición.':!yes?'No es vector propio. Las columnas v y Av son independientes.':'Es vector propio. λ = '+F(l)+'. '+(zero(l)?'Av es cero y carece de dirección.':l.n<0?'El sentido se invierte.':'Se conserva el sentido.');
-put('res',box('Compruebe la relación',math('v = '+V(v)+'<br>Av = '+V(u)+'<br>det[v, Av] = '+F(det2(v,u)))+msg(why,yes)+p(info)+note('Azul continuo · v. Rojo discontinuo · Av. Verde · rectas propias. Si coinciden, se superponen.')));
+put('res',box('Compruebe la relación',math('v = '+V(v)+'<br>Av = '+V(u)+'<br>det[v, Av] = '+F(det2(v,u)))+msg(why,yes)+(on?p(info):'')+note('Azul continuo · v. Rojo discontinuo · Av.'+(on?' Verde · rectas propias.':'')+' Si coinciden, se superponen.')));
 let nv=vNum(v),nu=vNum(u),lines=all?[]:ds.map(vNum);
 if(!r&&k.n>0)lines=[1,-1].map(j=>[D(A[0][1]),D(sub(h,A[0][0]))+j*Math.sqrt(D(k))]);
+if(!on)lines=[];
 if(!$('cv').hasPointerCapture(pointer))span=Math.max(1,...nv.map(Math.abs),...nu.map(Math.abs))*1.32;
 draw=()=>{let {seg,axis,point,label,s,X,Y,x,y,w,h} =plane(),warn=[];
 lines.forEach(a=>axis(a,'#1B701B'));
