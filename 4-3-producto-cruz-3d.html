@@ -472,6 +472,8 @@ function raizAcotada(n){
   if(p>LIM_FACTOR){const s=bsqrt(b);if(s*s===b){a*=s;b=1n;}}
   return{a,b};
 }
+/* Coma decimal y, si la cadena viene en notación científica, «·10^» con menos tipográfico */
+function cient(s){return s.replace('.',',').replace(/-/g,'−').replace('e','·10^');}
 /* Presentación de una norma ‖w‖ = √f: forma exacta y, si es irracional, «≈ decimal» */
 function normTxt(f){
   if(f.n===0n)return '0';
@@ -479,7 +481,8 @@ function normTxt(f){
   const num=fr(a,f.d);
   if(b===1n)return fD(num);               /* racional exacto */
   const val=Math.sqrt(fNum(f));
-  const aprox=((val>=1e7||val<1e-4)?val.toExponential(4):val.toFixed(3).replace(/\.?0+$/,'')).replace('.',',');
+  /* valores pequeños: cifras significativas, para no imprimir «≈ 0» */
+  const aprox=cient((val>=1e7||val<1e-4)?val.toExponential(4):(val<0.0005?val.toPrecision(4):val.toFixed(3)).replace(/\.?0+$/,''));
   if(b>1000000000000n)return '≈ '+aprox;  /* radicando sin forma útil: solo aproximación */
   const coef=(num.n===1n)?'':(''+num.n);
   return coef+'√'+b+(num.d===1n?'':'/'+num.d)+' ≈ '+aprox;
@@ -558,12 +561,15 @@ function pintarMagnitudes(u,v,c){
   const ang=anguloDeg(u,v,c);
   let angTxt;
   if(ang===null)angTxt='no está definido, porque alguno de los vectores es nulo';
-  else if(ang===0||ang===90||ang===180)angTxt=ang+'°';
+  else if(fIsZ(vDot(u,v))||vIsZero(c))angTxt=ang+'°';   /* 0°, 90° y 180° solo por igualdad exacta */
   else{
     /* con dos cifras decimales un ángulo muy pequeño se confundiría con 0°: se usa más precisión */
+    const esp=s=>[0,90,180].indexOf(parseFloat(s))>=0;
     const t=ang.toFixed(2);
-    const red=[0,90,180].indexOf(parseFloat(t))>=0?ang.toPrecision(4):t.replace(/\.?0+$/,'');
-    angTxt='≈ '+red.replace('.',',')+'°';
+    let red=esp(t)?ang.toPrecision(4):t.replace(/\.?0+$/,'');
+    /* un ángulo que no es exactamente 0°, 90° ni 180° no debe mostrarse como tal: se añaden decimales (hasta 10) */
+    if(esp(red)){red=null;for(let k=3;k<=10&&red===null;k++){const s=ang.toFixed(k);if(!esp(s))red=s.replace(/\.?0+$/,'');}}
+    angTxt=(red===null)?'≈ '+parseFloat(ang.toFixed(10))+'° (no exactamente)':'≈ '+cient(red)+'°';
   }
 
   let h='';
