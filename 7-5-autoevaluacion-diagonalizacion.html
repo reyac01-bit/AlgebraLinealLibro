@@ -332,8 +332,8 @@ let s=int(7)-3,t=sg()*pos(),l=s+t,m=s-t,A='A = '+matrix(s,t,t,s),question,why;
 if(kind===0){
 let sign=sg();l=s+sign*t;if(int(4)===0){s=-sign*t;l=0;m=s-sign*t;A='A = '+matrix(s,t,t,s)}
 question='Seleccione todos los vectores propios de A para λ = '+l+'.';
-let a=pos(),b=-pos();
-for(let [x,y] of [[a,sign*a],[b,sign*b],[a,-sign*a],int(2)?[0,0]:[b,-sign*b]]){
+let a=sg()*pos(),b=[-4,-3,-2,-1,1,2,3,4].filter(x=>x!==a)[int(7)];
+for(let [x,y] of [[a,sign*a],[b,sign*b],[-sign*a,a],int(2)?[0,0]:[b,2*sign*b]]){
 let u=BigInt(s)*BigInt(x)+BigInt(t)*BigInt(y),v=BigInt(t)*BigInt(x)+BigInt(s)*BigInt(y),yes=!!(x||y)&&u===BigInt(times(l,x))&&v===BigInt(times(l,y));
 push(pair(x,y),yes,x||y?'Av = '+pair(u,v)+' y λv = '+pair(times(l,x),times(l,y))+(yes?'. Coinciden.':'. Son distintos.'):'El vector cero queda excluido por definición.')}
 why='El espacio propio es la recta generada por (1, '+sign+'). Se admite cualquier múltiplo no nulo, incluso si la imagen es cero.'
@@ -343,22 +343,22 @@ for(let a of [1,2])for(let g of [1,2])push(pair(a,g),a===2&&g===(h?1:2),'El poli
 why=h?'Solo queda libre la primera coordenada. No hay dos vectores propios independientes. En cambio, si la entrada superior derecha fuera cero, cualquier base serviría.':'Toda base del plano es propia. Si se cambia el cero superior derecho por 1, la dimensión baja a uno.'
 }else if(kind===2){
 question='Seleccione todas las parejas que dan A = CDC⁻¹. Cada D se indica por su diagonal.';
-let a=sg()*pos(),b=sg()*pos(),u=[a,a],v=[b,-b],w=[-a,-a];
-for(let [x,y,c,d] of [[u,v,l,m],[v,w,m,l],[u,v,m,l],int(2)?[u,w,l,l]:[v,[2*b,-2*b],m,m]]){
+let a=sg()*pos(),b=sg()*pos(),u=[a,a],v=[b,-b],w=[-a,-a],fmt=(x,y,c,d)=>'C = '+matrix(x[0],y[0],x[1],y[1])+' · D = diag'+pair(c,d),dep=[[u,w],[v,[-b,b]],[v,[2*b,-2*b]],[u,[2*a,2*a]]].flatMap(([x,y])=>[[x,y,l,l],[x,y,m,m],[x,y,l,m],[x,y,m,l]]).filter(o=>fmt(...o).length===fmt(u,v,l,m).length);
+for(let [x,y,c,d] of [[u,v,l,m],[v,u,m,l],[u,v,m,l],dep.length&&int(3)?dep[int(dep.length)]:[v,u,l,m]]){
 let independent=BigInt(x[0])*BigInt(y[1])!==BigInt(x[1])*BigInt(y[0]),ok=(z,j)=>BigInt(s)*BigInt(z[0])+BigInt(t)*BigInt(z[1])===BigInt(j)*BigInt(z[0])&&BigInt(t)*BigInt(z[0])+BigInt(s)*BigInt(z[1])===BigInt(j)*BigInt(z[1]),same=ok(x,c)&&ok(y,d);
-push('C = '+matrix(x[0],y[0],x[1],y[1])+' · D = diag'+pair(c,d),independent&&same,!independent?'Las columnas son proporcionales. Aunque AC = CD, falta la inversa de C.':same?'Las columnas son independientes y los valores están en el orden correcto.':'Los valores no corresponden a las columnas. AC y CD son distintos.')}
+push(fmt(x,y,c,d),independent&&same,!independent?'Las columnas son proporcionales. '+(same?'Aunque AC = CD, falta la inversa de C.':'C no tiene inversa.'):same?'Las columnas son independientes y los valores están en el orden correcto.':'Los valores no corresponden a las columnas. AC y CD son distintos.')}
 why='Las direcciones (1, 1) y (1, −1) tienen valores '+l+' y '+m+', respectivamente. Se pueden reordenar las columnas si se reordena D.'
 }else if(kind===3){
 let [a,b,h]=[[3,4,5],[4,3,5],[5,12,13],[12,5,13]][int(4)],j=sg(),k=sg(),z=sg();
-A='A = D = diag('+s+', '+s+', '+l+')';question='Seleccione todas las Q ortogonales con QᵀAQ = D.';
-for(let [x,y,u,v,w] of [[a*j,b*j,-b*k,a*k,z],[b*k,-a*k,a*j,b*j,-z],[a*j,b*j,b*k,a*k,z],[b*k,-a*k,a*j,-b*j,-z]]){
+A='A = D = diag('+s+', '+s+', '+l+')';question='Seleccione todas las Q ortogonales con QᵗAQ = D.';
+for(let [x,y,u,v,w] of [[a*j,b*j,-b*k,a*k,z],[b*k,-a*k,a*j,b*j,-z],[a*j,b*j,a*k,-b*k,z],[b*k,-a*k,b*j,a*j,-z]]){
 let dot=BigInt(x)*BigInt(u)+BigInt(y)*BigInt(v);
 push('Q = [('+x+'/'+h+', '+u+'/'+h+', 0) · ('+y+'/'+h+', '+v+'/'+h+', 0) · (0, 0, '+w+')] ',dot===0n,'El producto de las dos primeras columnas es '+dot+'/'+times(h,h)+'. '+(dot===0n?'Son ortogonales y unitarias.':'Tener norma uno no basta.'))}
 why='Puede cambiar los signos y usar cualquier base ortonormal del plano propio. La tercera columna es una normal unitaria.'
 }else {
-let mode=int(4),a=mode===3?0:pos()+2,b=mode===3?sg()*pos():sg()*pos(),c=[pos(),0,-pos(),0][mode];
-A=a+'x² + ('+b+')xy + '+a+'y² = '+c;question='Elija el lugar real de esta ecuación.';
-why=a?'En los ejes propios los coeficientes son '+(2*a+b)+'/2 y '+(2*a-b)+'/2. Ambos son positivos. Compare el segundo miembro con cero.':'Como el coeficiente de xy no se anula, la ecuación equivale a xy = 0. Se obtienen los dos ejes.';
+let mode=int(4),a=mode===3?pos():pos()+2,b=mode===3?sg()*(2*a+pos()):sg()*pos(),c=[pos(),0,-pos(),0][mode],one=n=>n===1?'':n,hf=n=>n%2?n+'/2':''+n/2;
+A=one(a)+'x² '+(b<0?'-':'+')+' '+one(Math.abs(b))+'xy + '+one(a)+'y² = '+c;question='Elija el lugar real de esta ecuación.';
+why='En los ejes propios los coeficientes son '+hf(2*a+b)+' y '+hf(2*a-b)+'. '+(mode===3?'Tienen signos opuestos y el segundo miembro es cero. La ecuación se factoriza en dos rectas que se cortan en el origen.':'Ambos son positivos. Compare el segundo miembro con cero.');
 ['Elipse','Punto','Vacío','Rectas secantes'].forEach((v,i)=>push(v,i===mode,['Una elipse real no degenerada requiere dos semiejes positivos.','Solo queda un punto cuando los dos cuadrados positivos deben sumar cero.','El conjunto es vacío cuando no existe una solución real.','Dos factores lineales distintos que se anulan dan dos rectas.'][i]))}
 return {question:question.replaceAll('-','−'),A:A.replaceAll('-','−'),why:why.replaceAll('-','−'),options:shuffle(out)}
 }

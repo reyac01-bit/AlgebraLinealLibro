@@ -325,18 +325,19 @@ const rad=x=>root(x)?F(root(x)):'√('+F(x)+')',half=x=>div(x,T),dec=x=>x.toLoca
 function roots(A){let [[a,b],[c,d]]=A,h=half(add(a,d)),k=sub(sq(h),det2(...A)),r=root(k);return {h,k,r,list:r?(zero(r)?[h]:[add(h,r),sub(h,r)]):[]}}
 function direction(A,l){for(let i=0;i<2;i++){let u=A[i].slice();u[i]=sub(u[i],l);if(!vIsZero(u))return [neg(u[1]),u[0]]}return null}
 
-const examples=[['Ejemplo 7.5 · simétrica',2,1,0,0,1,2,0,0,0,0,5,-2,0,0,-2,5],['Dos valores distintos',3,5,1,-1],['Identidad de orden tres',1,0,0,0,1,0,0,0,1],['Raíz doble · cizalla',1,1,0,1],['Giro de 90°',0,-1,1,0],['Radicales',0,2,1,0],['Valores cercanos',1,0,0,'10001/10000'],['Orden tres · 2, 5 y 7',2,-7,0,5,10,4,0,5,2],['Dos giros',0,-1,0,0,1,0,0,0,0,0,0,-1,0,0,1,0],['Cúbica sin raíz racional',0,0,2,1,0,0,0,1,0],['Orden uno',0]];
+const examples=[['Simétrica de orden cuatro',2,1,0,0,1,2,0,0,0,0,5,-2,0,0,-2,5],['Dos valores distintos',3,5,1,-1],['Identidad de orden tres',1,0,0,0,1,0,0,0,1],['Raíz doble · cizalla',1,1,0,1],['Giro de 90°',0,-1,1,0],['Radicales',0,2,1,0],['Valores cercanos',1,0,0,'10001/10000'],['Orden tres · 2, 5 y 7',2,-7,0,5,10,4,0,5,2],['Dos giros',0,-1,0,0,1,0,0,0,0,0,0,-1,0,0,1,0],['Cúbica sin raíz racional',0,0,2,1,0,0,0,1,0],['Orden uno',0]];
 put('datos',box('Explore una matriz',opt('preset','Ejemplos',examples.map(a=>a[0]))+opt('order','Orden de A',[1,2,3,4])+'<div id="matrix"></div>'+instructions+line(btn('go','Calcular',true))+note('Se trabaja sobre ℝ. Para órdenes 3 y 4 se buscan todas las raíces racionales. Si queda un factor real sin resolver, el diagnóstico puede ser no concluyente. Para orden 2 se incluyen radicales.')+p('Compare la identidad con una cizalla. ¿Basta que se repita una raíz para impedir una base propia?')));
 function load(a){let n=Math.sqrt(a.length);$('order').value=n-1;put('matrix',grid('a',n,a,'A, fila'));run()}
 $('preset').onchange=()=>load(examples[+$('preset').value].slice(1));$('order').onchange=()=>{let n=+$('order').value+1;load(N(n*n,i=>+(i%(n+1)===0)))};
 $('matrix').oninput=()=>put('res',box('Matriz modificada',p('Pulse Calcular para analizar la nueva matriz.')));$('matrix').onkeydown=e=>{if(e.key==='Enter')run()};click('go',run);
 function reduce(A,steps=false){
 let B=A.map(r=>r.slice()),n=B.length,piv=[],log='';
+const f=i=>'f<sub>'+(i+1)+'</sub>',co=x=>eq(x,U)?'':eq(x,neg(U))?'−':(x.d===1n?F(x):(x.n<0n?'−':'')+'('+F(fAbs(x))+')')+' ';
 function show(s){if(steps)log+=p(s)+math(M(B))}
 for(let j=0;j<n;j++){let i=piv.length,k=B.findIndex((r,h)=>h>=i&&!zero(r[j]));if(k<0)continue;
-if(k!==i){[B[k],B[i]]=[B[i],B[k]];show('F'+(i+1)+' ↔ F'+(k+1))}
-let d=B[i][j];if(!eq(d,U)){B[i]=scale(div(U,d),B[i]);show('F'+(i+1)+' ÷ ('+F(d)+')')}
-for(let h=0;h<n;h++)if(h!==i&&!zero(B[h][j])){let t=B[h][j];B[h]=vSub(B[h],scale(t,B[i]));show('F'+(h+1)+' ← F'+(h+1)+' − ('+F(t)+') F'+(i+1))}
+if(k!==i){[B[k],B[i]]=[B[i],B[k]];show(f(i)+' ↔ '+f(k))}
+let d=B[i][j];if(!eq(d,U)){B[i]=scale(div(U,d),B[i]);show(f(i)+' → '+co(div(U,d))+f(i))}
+for(let h=0;h<n;h++)if(h!==i&&!zero(B[h][j])){let t=B[h][j];B[h]=vSub(B[h],scale(t,B[i]));show(f(h)+' → '+co(neg(t))+f(i)+' + '+f(h))}
 piv.push(j)}
 let basis=[];for(let j=0;j<n;j++)if(!piv.includes(j)){let v=N(n,l=>l===j?U:Z);piv.forEach((k,i)=>v[k]=neg(B[i][j]));basis.push(v)}
 return {basis,rank:piv.length,log:log||p('La matriz ya está reducida.')}}
