@@ -3,511 +3,700 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verificador de Transformación Lineal — Álgebra Lineal</title>
+<title>Material 6.1 — ¿Lineal o no? | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
-  :root{--brick:#B22222;--navy:#000080;--forest:#228B22;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#888;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:'Playfair Display',Georgia,serif;--font-body:'Source Sans 3','Segoe UI',sans-serif;--font-mono:'JetBrains Mono','Fira Code',monospace;}
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  /* ============================================================
+     DESIGN SYSTEM — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+     Sin CDN, sin Google Fonts, sin recursos externos: funciona con doble clic.
+     ============================================================ */
+  :root{--brick:#B22222;--brick-light:#D4443E;--navy:#000080;--navy-light:#1a1aad;--forest:#1B701B;--forest-light:#228B22;--gmitblue:#5A8AA8;--gmitblue-light:#7BA9C4;--gmitblue-pale:rgba(90,138,168,0.12);
+    --bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;
+    --highlight:#FF8C00;--highlight-edge:#8F5000;
+    --shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.10);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);
+    --font-display:Georgia,'Times New Roman','Liberation Serif',serif;
+    --font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;
+    --font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
   body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
-  .lab-header{background:linear-gradient(135deg,var(--navy) 0%,var(--gmitblue) 100%);color:#fff;padding:0.7rem 1.5rem;position:relative;overflow:hidden;}
-  .lab-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;}
-  .lab-header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:0.8rem;position:relative;z-index:1;}
-  .lab-icon{width:38px;height:38px;background:rgba(255,255,255,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;}
-  .lab-header h1{font-family:var(--font-display);font-size:clamp(0.9rem,2vw,1.25rem);font-weight:700;line-height:1.2;}
-  .lab-subtitle{font-size:0.72rem;opacity:0.75;}
-  .lab-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.6rem;font-weight:700;padding:0.15em 0.5em;border-radius:3px;letter-spacing:0.05em;text-transform:uppercase;margin-right:0.35rem;vertical-align:middle;}
-  .main{max-width:960px;margin:0 auto;padding:0.6rem 0.8rem 1.5rem;}
-  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:0.7rem;}
-  .panel-head{padding:0.5rem 0.9rem;font-family:var(--font-display);font-size:0.85rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.4rem;background:var(--surface-alt);flex-wrap:wrap;}
-  .panel-body{padding:0.7rem 0.9rem;}
-  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.5rem 0.7rem;font-size:0.74rem;line-height:1.5;color:var(--text-secondary);margin-bottom:0.5rem;}.context-box strong{color:var(--navy);}
-  .preset-scroll{display:flex;gap:0.25rem;flex-wrap:wrap;margin-bottom:0.5rem;}
-  .preset-pill{padding:0.22rem 0.5rem;border:1px solid var(--border);border-radius:20px;background:var(--surface);cursor:pointer;transition:var(--transition);font-size:0.67rem;font-weight:600;white-space:nowrap;}
-  .preset-pill:hover{border-color:var(--navy);background:var(--gmitblue-pale);}
-  .preset-pill.active{background:var(--navy);color:#fff;border-color:var(--navy);}
-  .size-row{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;font-size:0.8rem;}
-  .size-row label{font-weight:600;color:var(--text-secondary);}
-  .size-row select{padding:0.25rem 0.4rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.82rem;background:#fff;}
-  .tsig{font-family:var(--font-mono);font-size:0.82rem;color:var(--navy);font-weight:600;}
-  .comp-row{display:flex;align-items:center;gap:0.4rem;margin-bottom:0.35rem;flex-wrap:wrap;}
-  .comp-row .clabel{font-family:var(--font-mono);font-weight:700;font-size:0.8rem;color:var(--navy);white-space:nowrap;}
-  .comp-row input{flex:1;min-width:180px;padding:0.32rem 0.5rem;border:1px solid var(--border);border-radius:3px;font-family:var(--font-mono);font-size:0.82rem;background:#fff;transition:var(--transition);}
-  .comp-row input:focus{outline:none;border-color:var(--gmitblue);box-shadow:0 0 0 2px rgba(90,138,168,0.15);}
-  .btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.4rem 0.75rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.78rem;font-weight:600;cursor:pointer;transition:var(--transition);}
-  .btn-primary{background:var(--forest);color:#fff;}.btn-secondary{background:var(--gmitblue-pale);color:var(--gmitblue);border:1px solid rgba(90,138,168,0.3);}
-  .btn-accent{background:var(--brick);color:#fff;}
-  .btn-row{display:flex;gap:0.4rem;flex-wrap:wrap;}
-  /* Result */
-  .result-box{border:2px solid var(--forest);border-radius:var(--radius);padding:0.7rem 0.9rem;margin-bottom:0.7rem;}
-  .result-box.li{border-color:var(--forest);background:rgba(34,139,34,0.04);}
-  .result-box.ld{border-color:var(--brick);background:rgba(178,34,34,0.04);}
-  .result-title{font-family:var(--font-display);font-size:1.05rem;font-weight:700;margin-bottom:0.3rem;}
-  .result-title.li{color:var(--forest);}.result-title.ld{color:var(--brick);}
-  .check-grid{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.4rem;}
-  .check-chip{font-size:0.72rem;font-weight:600;padding:0.25rem 0.55rem;border-radius:20px;border:1px solid;}
-  .check-chip.ok{color:var(--forest);border-color:var(--forest);background:rgba(34,139,34,0.07);}
-  .check-chip.bad{color:var(--brick);border-color:var(--brick);background:rgba(178,34,34,0.07);}
-  .check-chip.info{color:var(--navy);border-color:var(--gmitblue);background:var(--gmitblue-pale);}
-  .teo-note{font-size:0.73rem;color:var(--text-secondary);border:1px dashed var(--gmitblue);border-radius:var(--radius-sm);padding:0.45rem 0.6rem;margin-top:0.5rem;line-height:1.55;background:rgba(90,138,168,0.04);}
-  .teo-note strong{color:var(--navy);}
-  /* Steps */
-  .step-card{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:0.5rem;animation:stepIn 0.25s ease;}
-  @keyframes stepIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
-  .step-head{display:flex;align-items:center;gap:0.4rem;padding:0.4rem 0.7rem;background:var(--surface-alt);border-bottom:1px solid var(--border);font-size:0.78rem;font-weight:600;}
-  .step-head .snum{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:0.68rem;color:#fff;flex-shrink:0;}
-  .step-body{padding:0.45rem 0.7rem;overflow-x:auto;font-family:var(--font-mono);font-size:0.8rem;line-height:1.9;}
-  .step-body .neq{color:var(--brick);font-weight:700;}
-  .step-body .eq{color:var(--forest);font-weight:700;}
-  .smat{display:inline-flex;align-items:stretch;vertical-align:middle;}
-  .smat-bk{display:flex;flex-direction:column;justify-content:center;}
-  .smat-bk.left{border-left:2px solid var(--navy);border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);border-radius:3px 0 0 3px;width:5px;}
-  .smat-bk.right{border-right:2px solid var(--navy);border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);border-radius:0 3px 3px 0;width:5px;}
-  .smat-grid{display:inline-grid;gap:1px 5px;padding:3px 2px;}
-  .smat-cell{font-family:var(--font-mono);font-size:0.78rem;text-align:center;padding:2px 3px;min-width:30px;border-radius:2px;}
-  .smat-cell.hl{background:rgba(90,138,168,0.15);border-radius:3px;font-weight:600;}
-  /* Viz */
-  .viz-flex{display:flex;gap:0.7rem;flex-wrap:wrap;justify-content:center;}
-  .viz-col{flex:1;min-width:260px;max-width:420px;}
-  .viz-col canvas{width:100%;height:300px;display:block;background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);touch-action:none;}
-  .viz-title{font-family:var(--font-display);font-size:0.78rem;font-weight:700;color:var(--navy);text-align:center;margin-bottom:0.25rem;}
-  .viz-cap{font-size:0.7rem;color:var(--text-muted);text-align:center;margin-top:0.4rem;}
-  .viz-legend{display:flex;flex-wrap:wrap;gap:0.7rem;justify-content:center;font-size:0.7rem;margin-top:0.35rem;font-family:var(--font-mono);}
-  .viz-legend .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:middle;}
-  .lab-footer{max-width:960px;margin:0 auto;padding:0.5rem 1rem;text-align:center;font-size:0.68rem;color:var(--text-muted);}
-  @media(max-width:600px){.main{padding:0.4rem;}}
+  /* ---------- CABECERA ---------- */
+  .material-header{background:linear-gradient(135deg,var(--navy) 0%,#3F6E8C 100%);color:#fff;padding:1.1rem 1.5rem;position:relative;overflow:hidden;}
+  .material-header-inner{max-width:1340px;margin:0 auto;display:flex;align-items:center;gap:1rem;}
+  .material-icon{width:46px;height:46px;background:rgba(255,255,255,0.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);}
+  .material-header h1{font-family:var(--font-display);font-size:clamp(1rem,2.3vw,1.45rem);font-weight:700;line-height:1.25;}
+  .material-subtitle{font-size:0.8rem;margin-top:0.15rem;}
+  .material-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.65rem;font-weight:700;padding:0.2em 0.6em;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:0.5rem;vertical-align:middle;}
+  /* ---------- DISPOSICIÓN Y PANELES ---------- */
+  .material-container{max-width:1340px;margin:0 auto;padding:1.2rem 1rem 2rem;display:grid;grid-template-columns:330px 1fr;gap:1.2rem;align-items:start;}
+  @media(max-width:900px){.material-container{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1rem;}
+  .panel-head{padding:0.75rem 1rem;font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.5rem;background:var(--surface-alt);flex-wrap:wrap;}
+  .panel-body{padding:0.9rem 1rem;}
+  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.7rem 0.9rem;font-size:0.82rem;line-height:1.6;color:var(--text-secondary);margin-bottom:0.8rem;}
+  .context-box strong{color:var(--navy);}
+  .frac-hint{font-size:0.7rem;color:var(--text-muted);margin:0.4rem 0;padding:0.3rem 0.5rem;background:var(--surface-alt);border-radius:4px;border:1px dashed var(--border);line-height:1.5;}
+  .frac-hint code,.mono{font-family:var(--font-mono);}
+  /* ---------- CONTROLES ---------- */
+  .control-label{display:block;font-size:0.76rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;}
+  .vec-row{display:flex;align-items:center;gap:0.4rem;margin-bottom:0.45rem;flex-wrap:wrap;}
+  .vec-name{font-family:var(--font-mono);font-weight:700;min-width:1.4rem;}
+  .vec-row input{width:62px;padding:0.3rem 0.35rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;background:#fff;}
+  .vec-row input.invalid{border-color:var(--brick);box-shadow:0 0 0 3px rgba(178,34,34,0.12);background:rgba(178,34,34,0.04);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.5rem 0.9rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.82rem;font-weight:600;cursor:pointer;transition:var(--transition);}
+  .btn-primary{background:var(--forest);color:#fff;}.btn-primary:hover{background:var(--forest-light);}
+  .btn-secondary{background:var(--gmitblue-pale);color:var(--navy);border:1px solid rgba(90,138,168,0.35);}.btn-secondary:hover{background:rgba(90,138,168,0.22);}
+  .btn-accent{background:var(--brick);color:#fff;}.btn-accent:hover{background:var(--brick-light);}
+  .btn-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;}
+  .preset-btn{padding:0.3rem 0.6rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:0.75rem;cursor:pointer;color:var(--text);}
+  .preset-btn:hover,.preset-btn.active{border-color:var(--navy);background:var(--navy);color:#fff;}
+  /* ---------- RESULTADOS ---------- */
+  .result-block{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;margin-bottom:0.6rem;font-size:0.85rem;line-height:1.7;}
+  .result-block .rb-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.2rem;}
+  .result-block .val{font-family:var(--font-mono);color:var(--navy);font-weight:600;}
+  .msg-ok{color:var(--forest);font-weight:600;}.msg-warn{color:var(--highlight-edge);font-weight:600;}.msg-err{color:var(--brick);font-weight:600;}
+  .msg-box{padding:0.5rem 0.8rem;border-radius:var(--radius-sm);font-size:0.82rem;margin-top:0.5rem;}
+  .msg-box.err{background:rgba(178,34,34,0.08);border:1px solid rgba(178,34,34,0.3);color:var(--brick);}
+  .msg-box.info{background:var(--gmitblue-pale);border:1px solid rgba(90,138,168,0.3);color:var(--navy);}
+  .steps{font-family:var(--font-mono);font-size:0.8rem;line-height:1.8;white-space:pre-wrap;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  /* ---------- PIE ---------- */
+  .material-footer{max-width:1340px;margin:0 auto;padding:1rem 1rem 2rem;text-align:center;font-size:0.75rem;color:var(--text-muted);line-height:1.6;}
+  @media(max-width:600px){.material-header{padding:0.9rem 1rem;}.material-container{padding:0.9rem 0.7rem;gap:0.9rem;}.panel-body{padding:0.75rem;}.vec-row input{width:54px;}}
+  main *{min-width:0;overflow-wrap:anywhere}
+  input,select{font:inherit;color:inherit;background:white;max-width:100%;border:1px solid #938d82;padding:.36rem;border-radius:5px}
+  main{font-size:.91rem}
+  .campo{display:flex;align-items:center;gap:.65rem;margin:.55rem 0}
+  .campo input{flex:1;font-family:var(--font-mono)}
+  .invalid{border:2px solid var(--brick);background:#fff1eb}
+  summary{cursor:pointer;font-weight:600;color:var(--navy)}
+  p,details{margin:.55rem 0}
+  .btn-primary:hover{background:#105310}
+  .material-footer{color:#555}
+  .planos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  canvas{display:block;width:100%;aspect-ratio:1}
+  #entrada{touch-action:none;cursor:crosshair}
+  figure{background:#fcfbf8;border:1px solid var(--border);padding:.45rem;border-radius:6px}
+  figcaption{color:var(--navy);font:bold 1rem var(--font-display)}
+  #datos label{display:inline-flex;align-items:center;gap:.4rem;margin:.35rem .5rem .35rem 0}
+  #datos input{width:5.8rem}
+  .matriz{border-left:2px solid;border-right:2px solid;color:var(--navy);display:inline-grid;vertical-align:middle;text-align:center;gap:.3rem;padding:.2rem .55rem;max-width:100%;border-radius:.4rem}
+  .val{font-family:var(--font-mono);color:var(--navy)}
+  .fila{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
+  @media(max-width:660px){.planos{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">🔀</div><div><h1><span class="lab-badge">Cap 6</span>Verificador de Transformación Lineal</h1><div class="lab-subtitle">Verificador Interactivo · Transformaciones Lineales</div></div></div></header>
-<div class="main">
-  <div class="panel">
-    <div class="panel-head">📝 Define la función T : ℝⁿ → ℝᵐ</div>
-    <div class="panel-body">
-      <div class="context-box">Escribe cada componente de T usando las variables <strong>x, y, z, w</strong>. El sistema verifica la condición del libro <strong>T(ku+v) = kT(u) + T(v)</strong>: primero el criterio rápido <strong>T(0) = 0</strong> (condición necesaria), luego prueba la identidad con vectores y escalares concretos. Si falla, exhibe un <strong>contraejemplo numérico</strong> al estilo del libro; si se cumple, construye la <strong>matriz asociada</strong> A = [T(e₁) | ⋯ | T(eₙ)] y comprueba que T(v) = Av. Se aceptan: <strong>+ − * / ^ ( )</strong>, fracciones, y funciones sin, cos, sqrt, abs, exp, ln.</div>
-      <div class="preset-scroll" id="presets"></div>
-      <div class="size-row">
-        <label>Dominio:</label>
-        <select id="selN" onchange="changeDims()"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
-        <label>Codominio:</label>
-        <select id="selM" onchange="changeDims()"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
-        <span class="tsig" id="tsig">T : ℝ² → ℝ²</span>
-      </div>
-      <div id="compInputs"></div>
-      <div class="btn-row" style="margin-top:0.5rem;">
-        <button class="btn btn-primary" onclick="verify()">▶ Verificar linealidad</button>
-        <button class="btn btn-accent" onclick="clearAll()">Limpiar</button>
-      </div>
+<header class="material-header">
+  <div class="material-header-inner">
+    <div class="material-icon" aria-hidden="true">⇉</div>
+    <div>
+      <h1><span class="material-badge">Cap 6</span>¿Lineal o no?</h1>
+      <div class="material-subtitle">Material interactivo 6.1 · Transformaciones lineales</div>
     </div>
   </div>
-  <div id="outputArea"></div>
-  <div class="panel" id="vizPanel" style="display:none;">
-    <div class="panel-head">🎯 Prueba geométrica de aditividad — arrastra u y v</div>
-    <div class="panel-body">
-      <div class="viz-flex">
-        <div class="viz-col"><div class="viz-title">Dominio ℝ² — arrastra las puntas de u y v</div><canvas id="cvDom"></canvas></div>
-        <div class="viz-col"><div class="viz-title">Codominio ℝ² — imágenes bajo T</div><canvas id="cvCod"></canvas></div>
-      </div>
-      <div class="viz-legend" id="vizLegend"></div>
-      <div class="viz-cap" id="vizCap">Si T es lineal, T(u+v) (estrella verde) coincide con T(u)+T(v) (vértice del paralelogramo punteado). Si no coinciden, la aditividad falla.</div>
-    </div>
-  </div>
+</header>
+
+<main class="material-container">
+<aside class="panel"><h2 class="panel-head">Defina la función</h2>
+<div class="panel-body">
+<label class="control-label" for="ej">Elija un caso o edite las fórmulas</label>
+<select id="ej" style="width:100%"></select>
+<p class="fila">T <label>de ℝⁿ <select id="n" aria-label="Dimensión n"></select></label>
+<label>en ℝᵐ <select id="m" aria-label="Dimensión m"></select></label></p>
+<strong id="firma"></strong>
+<div id="componentes"></div>
+<details><summary>Cómo escribir las fórmulas</summary>
+<p>Use las variables indicadas, números como −2, 3/5 o 0,02 y operadores + − * / ^. Para una base definida, el exponente cero da 1, incluso en el origen. Escriba x/(2y) para dividir por el producto. Se admiten 2x, xy, (x+y)(x−y) y −x^2, que equivale a −(x^2).</p>
+<p>Puede usar abs(x), |x|, sqrt(x), raiz(x), sen(x), sin(x), cos(x), exp(x) y ln(x). Los ángulos se expresan en radianes. No se admite π.</p>
+<p>Hasta 160 caracteres por fórmula y exponentes enteros de 0 a 100. Las expansiones muy extensas pueden quedar sin resolver.</p></details>
+<div id="errores" class="msg-err" role="alert"></div>
+<p><strong>¿Es lineal?</strong> Elija su predicción para comprobarla.</p>
+<div class="fila"><button class="btn btn-primary" id="si">Sí</button><button class="btn btn-secondary" id="no">No</button></div>
+</div></aside>
+<div><section class="panel"><h2 class="panel-head">Ponga a prueba la definición</h2>
+<div class="panel-body">
+<div class="context-box">Para que T sea lineal, debe cumplirse <strong>T(ku + v) = kT(u) + T(v)</strong> para cualesquiera u, v del dominio y todo k ∈ ℝ. Una sola desigualdad basta para descartar la linealidad.</div>
+<div id="salida" aria-live="polite"></div></div></section>
+<section class="panel" id="geometria"><h2 class="panel-head">Explore en el plano</h2><div class="panel-body">
+<p>Arrastre u o v en el dominio, o seleccione un vector y use las flechas sobre ese plano. También puede ingresar valores exactos. Las escalas se ajustan por separado.</p>
+<div class="fila"><label>Vector activo <select id="activo"><option>u</option><option>v</option></select></label>
+<div id="datos"></div></div>
+<div class="planos">
+<figure><figcaption>Dominio · ℝ²</figcaption><canvas id="entrada" tabindex="0" role="application" aria-label="Dominio. Mueva el vector seleccionado con las flechas"></canvas><div id="izq"></div></figure>
+<figure><figcaption>Codominio · ℝ²</figcaption><canvas id="llegada" tabindex="0" role="img" aria-label="Codominio. Las flechas mueven el vector seleccionado en el dominio"></canvas><div id="der"></div></figure>
 </div>
-<footer class="lab-footer">Álgebra Lineal con Abordaje Tecnológico · Verificador 6.1 · Transformaciones Lineales</footer>
+<p id="coinciden" aria-live="polite"></p>
+<p>La coincidencia para unos valores particulares no demuestra la linealidad. En los cálculos con intervalos, ≈ indica una aproximación para el dibujo y las cotas certifican las comparaciones.</p>
+</div></section></div></main>
+<footer class="material-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 6.1 · ¿Lineal o no?<br>
+  Capítulo 6 · Transformaciones lineales
+</footer>
 
 <script>
-// ---- FRACTION HELPERS (display) ----
-function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
-function fr(n,d){if(!d)d=1;if(!n)return{n:0,d:1};const g=gcd(Math.abs(n),Math.abs(d));n/=g;d/=g;if(d<0){n=-n;d=-d;}return{n,d};}
-function frN(x){if(Number.isInteger(x))return fr(x,1);for(let d=1;d<=1000;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-10)return fr(n,d);}return null;}
-function fStr(f){return f.d===1?''+f.n:f.n+'/'+f.d;}
-function numStr(x){
-  if(!isFinite(x))return '∄';
-  const f=frN(x);
-  if(f)return fStr(f);
-  return (Math.round(x*10000)/10000).toString();
-}
-function vecStr(v){return '('+v.map(numStr).join(', ')+')';}
-function sub(n){const s='₀₁₂₃₄₅₆₇₈₉';return(''+n).split('').map(c=>s[parseInt(c)]||c).join('');}
+/* ============================================================
+   BLOQUE COMPARTIDO — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+   Capítulo 4 · Geometría vectorial
+   Se pega íntegro dentro del <script> de cada material (sin dependencias).
+   Secciones:
+     1. Aritmética racional exacta (BigInt)      fr, fAdd, fSub, fMul, fDiv, fNeg, fAbs, fIsZ, fSgn, fEq, fCmp, fStr, fD, fParen, fNum, parseFrac
+     2. Radicales exactos                          sqrtExact, sqrtStr, fracSqrtStr
+     3. Vectores de fracciones                     vAdd, vSub, vScale, vDot, vNorm2, vCross, vIsZero, vEq, vParallel, vStr
+     4. Validación de entradas                     validateInput, readVecInputs
+     5. Motor de lienzo 3D (proyección ortográfica) Canvas3D
+   ============================================================ */
 
-// ---- EXPRESSION COMPILER ----
-const VARS=['x','y','z','w'];
-function compileExpr(src){
-  let s=(src||'').toString().toLowerCase().replace(/\s+/g,'');
-  if(s==='')s='0';
-  // validación: solo tokens permitidos
-  const stripped=s.replace(/sin|cos|tan|sqrt|abs|exp|ln|pi/g,'').replace(/[xyzw0-9+\-*/().^]/g,'');
-  if(stripped!=='')throw new Error('Símbolos no permitidos: "'+stripped+'"');
-  // menos unario → (0-1)* para evitar el conflicto "-x**2" de JS (y respetar −x² = −(x²))
-  for(let t=0;t<3;t++)s=s.replace(/(^|[(+\-*/,])-/g,'$1(0-1)*');
-  s=s.replace(/\^/g,'**');
-  // multiplicación implícita: 2x → 2*x, 2( → 2*(, )x → )*x, )( → )*(, x( → x*(, xy → x*y
-  s=s.replace(/(\d)([xyzw(])/g,'$1*$2');
-  s=s.replace(/(\))([xyzw0-9(])/g,'$1*$2');
-  s=s.replace(/([xyzw])(\()/g,'$1*$2');
-  s=s.replace(/([xyzw])([xyzw])/g,'$1*$2');
-  s=s.replace(/([xyzw])([xyzw])/g,'$1*$2'); // segunda pasada para xyz
-  s=s.replace(/([xyzw])(\d)/g,'$1*$2');
-  const fn=new Function('x','y','z','w',
-    '"use strict";const sin=Math.sin,cos=Math.cos,tan=Math.tan,sqrt=Math.sqrt,abs=Math.abs,exp=Math.exp,ln=Math.log,pi=Math.PI;return ('+s+');');
-  // prueba de humo
-  const t=fn(1,1,1,1);
-  if(typeof t!=='number')throw new Error('La expresión no produce un número');
-  return fn;
+/* ---------- 1. Aritmética racional exacta ---------- */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(d===0n)throw new Error('denominador cero');if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fDiv(a,b){if(b.n===0n)throw new Error('división por cero');return fMul(a,{n:b.d,d:b.n});}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fSgn(a){return a.n>0n?1:(a.n<0n?-1:0);}
+function fEq(a,b){return a.n===b.n&&a.d===b.d;}
+function fCmp(a,b){const l=a.n*b.d,r=b.n*a.d;return l<r?-1:(l>r?1:0);}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Con signo menos tipográfico; entre paréntesis cuando es negativo, para que 8·(−3) no se lea 8·−3 */
+function fD(f){return fStr(f).replace('-','−');}
+function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
+function fNum(f){return Number(f.n)/Number(f.d);}
+/* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−').replace('.',',');}
+/* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
+function parseFrac(s){
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
+  return null;
 }
 
-// ---- STATE ----
-let N=2,M=2,exprs=['',''];
-let Tfns=null;
-const CU='#2980B9',CV='#E67E22',CS='#228B22',CT='#8E44AD';
-
-const PRESETS=[
-  {name:'Libro Ej.1: T(x,y,z)=(x+y, y−z) → LINEAL',n:3,m:2,e:['x+y','y-z']},
-  {name:'Libro Ej.2: T(x,y)=(x+1, 2y) → NO (T(0)≠0)',n:2,m:2,e:['x+1','2y']},
-  {name:'Libro Ej.5: T(x,y)=xy → NO',n:2,m:1,e:['x*y']},
-  {name:'Identidad I(x,y)=(x,y) → LINEAL',n:2,m:2,e:['x','y']},
-  {name:'Nula T(x,y,z)=(0,0) → LINEAL',n:3,m:2,e:['0','0']},
-  {name:'Matricial: T(x,y)=(2x+3y, x−y) → LINEAL',n:2,m:2,e:['2x+3y','x-y']},
-  {name:'Rotación 90°: T(x,y)=(−y, x) → LINEAL',n:2,m:2,e:['-y','x']},
-  {name:'T(x,y)=(x², y) → NO (homogeneidad)',n:2,m:2,e:['x^2','y']},
-  {name:'T(x,y)=(|x|, y) → NO (falla con k<0)',n:2,m:2,e:['abs(x)','y']},
-  {name:'Libro: T(x,y,z)=(x+z, y) → LINEAL',n:3,m:2,e:['x+z','y']},
-];
-
-window.addEventListener('DOMContentLoaded',()=>{buildPresets();buildInputs();});
-function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
-function loadPreset(i){
-  const p=PRESETS[i];
-  document.getElementById('selN').value=p.n;
-  document.getElementById('selM').value=p.m;
-  N=p.n;M=p.m;exprs=p.e.slice();
-  buildInputs();clearOutput();
-  document.querySelectorAll('.preset-pill').forEach((b,j)=>b.classList.toggle('active',j===i));
+/* ---------- 2. Radicales exactos ---------- */
+/* Raíz cuadrada entera exacta (BigInt) y descomposición n = a²·b con b libre de cuadrados */
+function bsqrt(n){if(n<0n)throw new Error('raíz de negativo');if(n<2n)return n;/* Newton en BigInt: sin pasar por Number, válido para enteros enormes */let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const y=(x+n/x)>>1n;if(y>=x)break;x=y;}while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x;}
+function sqrtExact(n){ /* n BigInt ≥ 0 → {a,b} con √n = a√b */
+  n=BigInt(n);let a=1n,b=n;
+  /* primero, ¿es cuadrado perfecto? (exacto y rápido para cualquier tamaño) */
+  const r0=bsqrt(b);if(r0*r0===b)return{a:r0,b:1n};
+  /* división de prueba acotada: b queda libre de cuadrados salvo factores primos > 10^5;
+     el resultado a√b sigue siendo exacto, solo puede quedar sin simplificar del todo */
+  for(let p=2n;p*p<=b&&p<=100000n;p++){while(b%(p*p)===0n){b/=p*p;a*=p;}}
+  const r1=bsqrt(b);if(r1*r1===b){a*=r1;b=1n;}
+  return{a,b};
 }
-function changeDims(){
-  syncExprs();
-  N=parseInt(document.getElementById('selN').value);
-  M=parseInt(document.getElementById('selM').value);
-  while(exprs.length<M)exprs.push('');
-  while(exprs.length>M)exprs.pop();
-  buildInputs();clearOutput();
-  document.querySelectorAll('.preset-pill').forEach(b=>b.classList.remove('active'));
+/* Cadena exacta de √f para f fracción ≥ 0: p. ej. √(8/9) → "2√2/3"; devuelve también si es racional */
+function fracSqrtStr(f){
+  if(f.n<0n)throw new Error('raíz de negativo');
+  if(f.n===0n)return{str:'0',exact:true,rational:true};
+  /* √(n/d) = √(n·d)/d */
+  const nd=f.n*f.d;const {a,b}=sqrtExact(nd);
+  const num=fr(a,f.d); /* a/d */
+  if(b===1n)return{str:fD(num),exact:true,rational:true};
+  /* forma a√b/d */
+  const coef=(num.n===1n)?'':(''+num.n);
+  const str=coef+'√'+b+(num.d===1n?'':'/'+num.d);
+  return{str,exact:true,rational:false};
 }
-function buildInputs(){
-  const varlist=VARS.slice(0,N).join(', ');
-  document.getElementById('tsig').textContent=`T : ℝ${supN(N)} → ℝ${supN(M)}`;
-  let html='';
-  for(let i=0;i<M;i++){
-    html+=`<div class="comp-row"><span class="clabel">T${sub(i+1)}(${varlist}) =</span><input type="text" id="e_${i}" value="${(exprs[i]||'').replace(/"/g,'&quot;')}" placeholder="ej: 2x + 3y − z/2" spellcheck="false"></div>`;
+/* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');else s=s.replace(/e([+-]?)(\d+)/,function(m,g,d){return'·10^'+(g==='-'?'−':'')+d;});return r.str+' ≈ '+s.replace('.',',');}
+
+/* ---------- 3. Vectores de fracciones ---------- */
+function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
+function vSub(u,v){return u.map((x,i)=>fSub(x,v[i]));}
+function vScale(k,u){return u.map(x=>fMul(k,x));}
+function vDot(u,v){return u.reduce((s,x,i)=>fAdd(s,fMul(x,v[i])),fr(0));}
+function vNorm2(u){return vDot(u,u);}
+function vNormNum(u){return Math.sqrt(fNum(vNorm2(u)));}
+function vCross(u,v){return[fSub(fMul(u[1],v[2]),fMul(u[2],v[1])),fSub(fMul(u[2],v[0]),fMul(u[0],v[2])),fSub(fMul(u[0],v[1]),fMul(u[1],v[0]))];}
+function vIsZero(u){return u.every(fIsZ);}
+function vEq(u,v){return u.every((x,i)=>fEq(x,v[i]));}
+/* Paralelos según el capítulo: u = t v o v = t u. Con el vector cero siempre es cierto. */
+function vParallel(u,v){
+  if(vIsZero(u)||vIsZero(v))return true;
+  if(u.length===3){return vIsZero(vCross(u,v));}
+  if(u.length===2){return fIsZ(fSub(fMul(u[0],v[1]),fMul(u[1],v[0])));}
+  /* general: todos los menores 2x2 nulos */
+  for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++)if(!fIsZ(fSub(fMul(u[i],v[j]),fMul(u[j],v[i]))))return false;
+  return true;
+}
+function vStr(u){return'('+u.map(fD).join(', ')+')';}
+function vNum(u){return u.map(fNum);}
+/* Ángulo en grados (solo si ambos no nulos); devuelve null en otro caso */
+function vAngleDeg(u,v){if(vIsZero(u)||vIsZero(v))return null;const d=vDot(u,v);if(fIsZ(d))return 90;if(vParallel(u,v))return fSgn(d)>0?0:180;const c=Math.max(-1,Math.min(1,fNum(d)/(vNormNum(u)*vNormNum(v))));return Math.acos(c)*180/Math.PI;}
+
+/* ---------- 4. Validación de entradas ---------- */
+/* Marca el campo como inválido si el texto no es un número admitido (vacío y "-" se consideran «en edición») */
+function validateInput(el){const v=parseFrac(el.value);const t=el.value.trim();el.classList.toggle('invalid',v===null&&t!==''&&t!=='-');return v;}
+/* Lee n campos por id; devuelve {vec, ok, faltan:[ids]} — no se calcula nada si ok es false */
+function readVecInputs(ids){const vec=[],faltan=[];ids.forEach(id=>{const el=document.getElementById(id);const v=parseFrac(el.value);if(v===null){faltan.push(id);el.classList.add('invalid');}else{el.classList.remove('invalid');vec.push(v);}});return{vec,ok:faltan.length===0,faltan};}
+
+/* ---------- 5. Motor de lienzo 3D (proyección ortográfica, sin librerías) ---------- */
+/* Uso:
+     const c3 = new Canvas3D(canvasEl, {range: 6});
+     c3.onDraw = (g) => { g.axes(); g.grid(); g.arrow([0,0,0],[3,2,1],'#B22222','u'); g.point([1,2,3],'#000080','P'); g.plane(Q,u,w,'rgba(...)'); g.polyline(pts, color, dash); };
+     c3.draw();  // el arrastre con ratón/teclado (flechas) rota; rueda o +/- hace zoom; el propio motor vuelve a llamar onDraw.
+   Convención: z hacia arriba en pantalla; la cámara gira alrededor del origen (ángulos theta azimutal, phi de elevación).
+*/
+class Canvas3D{
+  constructor(canvas,opts){
+    this.cv=canvas;this.ctx=canvas.getContext('2d');
+    opts=opts||{};
+    this.theta=(opts.theta!==undefined)?opts.theta:-0.6;  /* azimut (rad) */
+    this.phi=(opts.phi!==undefined)?opts.phi:0.45;        /* elevación (rad) */
+    this.range=opts.range||6;                             /* semiancho visible en unidades */
+    this.axisLen=opts.axisLen||this.range;
+    this.gridStep=opts.gridStep||1;
+    this.onDraw=null;
+    this.font=opts.font||"'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";
+    this._drag=null;
+    const el=canvas;
+    el.style.touchAction='none';
+    el.addEventListener('pointerdown',e=>{this._drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',e=>{if(!this._drag)return;const dx=e.clientX-this._drag.x,dy=e.clientY-this._drag.y;this.theta-=dx*0.008;this.phi=Math.max(-1.5,Math.min(1.5,this.phi+dy*0.008));this._drag={x:e.clientX,y:e.clientY};this.draw();});
+    el.addEventListener('pointerup',()=>{this._drag=null;});
+    el.addEventListener('pointercancel',()=>{this._drag=null;});
+    el.addEventListener('wheel',e=>{e.preventDefault();this.range=Math.max(1,Math.min(60,this.range*(e.deltaY>0?1.1:0.9)));this.draw();},{passive:false});
+    /* teclado: flechas rotan, + y − acercan/alejan, 0 reinicia */
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+    if(!el.hasAttribute('role'))el.setAttribute('role','img');
+    el.addEventListener('keydown',e=>{
+      const k=e.key;let h=true;
+      if(k==='ArrowLeft')this.theta+=0.1;else if(k==='ArrowRight')this.theta-=0.1;
+      else if(k==='ArrowUp')this.phi=Math.min(1.5,this.phi+0.1);else if(k==='ArrowDown')this.phi=Math.max(-1.5,this.phi-0.1);
+      else if(k==='+'||k==='=')this.range=Math.max(1,this.range*0.9);else if(k==='-'||k==='_')this.range=Math.min(60,this.range*1.1);
+      else if(k==='0'){this.theta=-0.6;this.phi=0.45;}
+      else h=false;
+      if(h){e.preventDefault();this.draw();}
+    });
+    this._ro=null;
+    if(typeof ResizeObserver!=='undefined'){this._ro=new ResizeObserver(()=>this.draw());this._ro.observe(el);}
   }
-  document.getElementById('compInputs').innerHTML=html;
-}
-function supN(n){const s={1:'',2:'²',3:'³',4:'⁴'};return s[n]||n;}
-function syncExprs(){for(let i=0;i<M;i++){const el=document.getElementById('e_'+i);if(el)exprs[i]=el.value;}}
-function clearAll(){exprs=new Array(M).fill('');buildInputs();clearOutput();document.querySelectorAll('.preset-pill').forEach(b=>b.classList.remove('active'));}
-function clearOutput(){document.getElementById('outputArea').innerHTML='';document.getElementById('vizPanel').style.display='none';}
-
-// ---- EVALUATION ----
-function evalT(v){
-  const a=[v[0]||0,v[1]||0,v[2]||0,v[3]||0];
-  return Tfns.map(f=>f(a[0],a[1],a[2],a[3]));
-}
-function vAdd(u,v){return u.map((x,i)=>x+v[i]);}
-function vScale(k,u){return u.map(x=>k*x);}
-function close(a,b){return Math.abs(a-b)<=1e-8*(1+Math.abs(a)+Math.abs(b));}
-function vClose(u,v){return u.every((x,i)=>close(x,v[i]));}
-function vFinite(u){return u.every(x=>isFinite(x));}
-
-// candidatos (k, u, v) — deterministas primero para reproducir los contraejemplos del libro
-function candidates(n){
-  const out=[];
-  const ones=new Array(n).fill(1);
-  const e=i=>{const v=new Array(n).fill(0);v[i]=1;return v;};
-  out.push([2,ones.slice(),ones.slice()]);                 // estilo Ej. 5 del libro
-  out.push([-1,ones.slice(),new Array(n).fill(0)]);        // T(−u) = −T(u)
-  out.push([0.5,ones.slice(),new Array(n).fill(0)]);       // homogeneidad fraccionaria
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++)out.push([2,e(i),e(j)]);
-  out.push([3,Array.from({length:n},(_,i)=>i+1),Array.from({length:n},(_,i)=>n-i)]);
-  out.push([-2,Array.from({length:n},(_,i)=>(i%2?-1:2)),ones.slice()]);
-  // aleatorios racionales reproducibles
-  let seed=42;
-  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
-  const pick=a=>a[Math.floor(rnd()*a.length)];
-  const ks=[-2,-1,0.5,2,3,1/3];
-  const cs=[-3,-2,-1,-0.5,0.5,1,1.5,2,3];
-  for(let t=0;t<12;t++){
-    out.push([pick(ks),Array.from({length:n},()=>pick(cs)),Array.from({length:n},()=>pick(cs))]);
+  /* proyección: rotación por theta alrededor de z, luego elevación phi; ortográfica */
+  proj(p){
+    const [x,y,z]=p;const ct=Math.cos(this.theta),st=Math.sin(this.theta),cp=Math.cos(this.phi),sp=Math.sin(this.phi);
+    const x1=x*ct-y*st, y1=x*st+y*ct;           /* giro alrededor de z */
+    const X=x1;                                   /* horizontal de pantalla */
+    const Y=z*cp - y1*sp;                         /* vertical de pantalla (z arriba) */
+    const depth=y1*cp + z*sp;                     /* hacia el observador (mayor = más cerca) */
+    return{X,Y,depth};
   }
-  return out;
+  toScreen(p){const q=this.proj(p);const W=this.W,H=this.H;const s=Math.min(W,H)/(2*this.range);return[W/2+q.X*s,H/2-q.Y*s,q.depth];}
+  _prep(){
+    const cv=this.cv;const rect=cv.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+    const W=Math.max(50,Math.round(rect.width)),H=Math.max(50,Math.round(rect.height));
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+    this.W=W;this.H=H;this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx.clearRect(0,0,W,H);
+  }
+  draw(){this._prep();if(this.onDraw)this.onDraw(this);}
+  /* --- primitivas --- */
+  line(p,q,color,width,dash){const c=this.ctx;const [x1,y1]=this.toScreen(p),[x2,y2]=this.toScreen(q);c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+  polyline(pts,color,width,dash,close){const c=this.ctx;c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});if(close)c.closePath();c.stroke();c.restore();}
+  polygon(pts,fill,stroke){const c=this.ctx;c.save();c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}c.restore();}
+  text(p,label,color,dx,dy,font){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color||'#1E1E1E';c.font=font||('bold 13px '+this.font);c.textAlign='center';c.textBaseline='middle';c.fillText(label,x+(dx||0),y+(dy||0));c.restore();}
+  point(p,color,label,r){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color;c.beginPath();c.arc(x,y,r||4.5,0,2*Math.PI);c.fill();c.restore();if(label)this.text(p,label,color,12,-10);}
+  arrow(from,to,color,label,width,dash){
+    const c=this.ctx;const [x1,y1]=this.toScreen(from),[x2,y2]=this.toScreen(to);
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<0.5){this.point(from,color,label,3);return;}
+    const ang=Math.atan2(dy,dx),head=Math.min(12,len*0.35);
+    c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=width||2.5;c.lineCap='round';if(dash)c.setLineDash(dash);
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-head*Math.cos(ang),y2-head*Math.sin(ang));c.stroke();
+    c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.4),y2-head*Math.sin(ang-0.4));c.lineTo(x2-head*Math.cos(ang+0.4),y2-head*Math.sin(ang+0.4));c.closePath();c.fill();c.restore();
+    if(label)this.text(to,label,color,14*Math.cos(ang-0.6)+0,14*Math.sin(ang-0.6)-4);
+  }
+  axes(len){len=len||this.axisLen||this.range;const col='#8a8a8a';
+    this.line([-len,0,0],[len,0,0],col,1);this.line([0,-len,0],[0,len,0],col,1);this.line([0,0,-len],[0,0,len],col,1);
+    this.arrow([0,0,0],[len,0,0],col,'',1.2);this.arrow([0,0,0],[0,len,0],col,'',1.2);this.arrow([0,0,0],[0,0,len],col,'',1.2);
+    const f='italic 13px '+this.font;this.text([len,0,0],'x','#555',10,8,f);this.text([0,len,0],'y','#555',10,8,f);this.text([0,0,len],'z','#555',10,-8,f);
+    /* marcas unitarias */
+    /* marcas cada «paso» unidades, nunca más de ~12 por semieje (evita miles de primitivas con rangos grandes) */
+    const st=this.niceStep(len);const c=this.ctx;c.save();c.fillStyle='#9a9a9a';for(let i=-Math.floor(len/st)*st;i<=len;i+=st){if(i===0)continue;[[i,0,0],[0,i,0],[0,0,i]].forEach(p=>{const[x,y]=this.toScreen(p);c.beginPath();c.arc(x,y,1.5,0,2*Math.PI);c.fill();});}c.restore();
+  }
+  /* paso «bonito» (1, 2, 5, 10, …) tal que haya como máximo unas 12 divisiones por semieje */
+  niceStep(len){if(!(len>12))return 1;const raw=len/12,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,5,10]){if(m*p>=raw)return m*p;}return 10*p;}
+  grid(n,step){n=n||Math.floor(this.axisLen||this.range);step=step||this.niceStep(n);const col='rgba(0,0,0,0.07)';const m=Math.floor(n/step)*step;for(let i=-m;i<=m+1e-9;i+=step){this.line([i,-m,0],[i,m,0],col,1);this.line([-m,i,0],[m,i,0],col,1);}}
+  /* paralelogramo determinado por u y v desde el origen o desde base */
+  parallelogram(u,v,fill,stroke,base){base=base||[0,0,0];const a=base,b=[base[0]+u[0],base[1]+u[1],base[2]+u[2]],d=[base[0]+v[0],base[1]+v[1],base[2]+v[2]],c=[b[0]+v[0],b[1]+v[1],b[2]+v[2]];this.polygon([a,b,c,d],fill,stroke);}
+  /* paralelepípedo u, v, w: seis caras ordenadas por profundidad */
+  parallelepiped(u,v,w,fill,stroke){
+    const P=(a,b,c)=>[a*u[0]+b*v[0]+c*w[0],a*u[1]+b*v[1]+c*w[1],a*u[2]+b*v[2]+c*w[2]];
+    const faces=[[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]];
+    faces.map(f=>({f,d:f.reduce((s,p)=>s+this.proj(p).depth,0)/4})).sort((a,b)=>a.d-b.d).forEach(o=>this.polygon(o.f,fill,stroke));
+  }
+  /* trozo de plano X = Q + s u + r w, con s, r en [-k, k] */
+  plane(Q,u,w,fill,stroke,k){k=k||2;const P=(s,r)=>[Q[0]+s*u[0]+r*w[0],Q[1]+s*u[1]+r*w[1],Q[2]+s*u[2]+r*w[2]];this.polygon([P(-k,-k),P(k,-k),P(k,k),P(-k,k)],fill,stroke);}
+  /* recta X = P + t v, t en [-k, k] */
+  lineParam(P,v,color,width,k){k=k||6;const A=[P[0]-k*v[0],P[1]-k*v[1],P[2]-k*v[2]],B=[P[0]+k*v[0],P[1]+k*v[1],P[2]+k*v[2]];this.line(A,B,color,width||2);}
 }
 
-// ---- VERIFY ----
-function verify(){
-  syncExprs();
-  // compilar
-  try{
-    Tfns=exprs.map((e,i)=>{try{return compileExpr(e);}catch(err){throw new Error(`Componente T${sub(i+1)}: ${err.message}`);}});
-  }catch(err){
-    document.getElementById('outputArea').innerHTML=`<div class="result-box ld"><div class="result-title ld">⚠ Error en la definición de T</div><div style="font-family:var(--font-mono);font-size:0.8rem;">${err.message}</div></div>`;
-    document.getElementById('vizPanel').style.display='none';
-    return;
+const letras='xyzw',sub='₀₁₂₃₄',sup='⁰¹²³⁴',Z=fr(0),U=fr(1),limite='Se alcanzó el límite de cálculo. Simplifique la expresión.';
+function analizar(s,n){
+  s=s.replaceAll('−','-').replaceAll(',','.');
+  let i=0;
+  function error(m){throw Error('Posición '+(i+1)+'. '+m)}
+  if(s.length>160)error('Use hasta 160 caracteres.');
+  function ver(){while(/\s/.test(s[i]||''))i++;return s[i]||''}
+  function tomar(x){if(ver()===x){i++;return true}return false}
+  function expresion(barra){
+    let a=producto(barra);
+    while(ver()==='+'||ver()==='-')a=[s[i++],a,producto(barra)];
+    return a
   }
-
-  const zero=new Array(N).fill(0);
-  const T0=evalT(zero);
-  const okT0=vFinite(T0)&&T0.every(x=>close(x,0));
-
-  // buscar contraejemplo de T(ku+v) = kT(u)+T(v)
-  let counter=null,tested=0,skipped=0;
-  if(okT0){
-    for(const [k,u,v] of candidates(N)){
-      const lhsIn=vAdd(vScale(k,u),v);
-      const lhs=evalT(lhsIn);
-      const Tu=evalT(u),Tv=evalT(v);
-      if(!vFinite(lhs)||!vFinite(Tu)||!vFinite(Tv)){skipped++;continue;}
-      const rhs=vAdd(vScale(k,Tu),Tv);
-      tested++;
-      if(!vClose(lhs,rhs)){counter={k,u,v,lhsIn,lhs,Tu,Tv,rhs};break;}
+  function producto(barra){
+    let a=factor();
+    while(true){
+      if(tomar('*'))a=['*',a,factor()];
+      else if(tomar('/'))a=['/',a,factor()];
+      else if(/[a-z(]/.test(ver())||!barra&&ver()==='|')a=['*',a,factor()];
+      else return a;
     }
   }
-
-  let A=null,okMat=true;
-  if(okT0&&!counter){
-    // matriz asociada: columnas T(e_j)
-    A=[];
-    for(let i=0;i<M;i++)A.push(new Array(N).fill(0));
-    for(let j=0;j<N;j++){
-      const ej=new Array(N).fill(0);ej[j]=1;
-      const Tej=evalT(ej);
-      for(let i=0;i<M;i++)A[i][j]=Tej[i];
+  function factor(){
+    if(tomar('-'))return ['neg',factor()];
+    let a=atomo();
+    if(tomar('^')){
+      ver();let m=s.slice(i).match(/^\d+/);
+      if(!m||BigInt(m[0])>100n)error('Se esperaba un exponente entero de 0 a 100.');
+      i+=m[0].length;a=['^',a,BigInt(m[0])];
     }
-    // verificación adicional T(v)=Av en puntos extra
-    const pts=[[1,2,3,4].slice(0,N),[2,-1,0.5,-3].slice(0,N),[-1.5,1,2,0].slice(0,N)];
-    for(const p of pts){
-      const Tp=evalT(p);
-      const Ap=A.map(row=>row.reduce((s,a,j)=>s+a*p[j],0));
-      if(!vFinite(Tp)||!vClose(Tp,Ap)){okMat=false;counter={matFail:p,Tp,Ap};break;}
+    return a
+  }
+  function atomo(){
+    let c=ver(),t=s.slice(i);
+    if(tomar('|')){let a=expresion(true);if(!tomar('|'))error('Falta cerrar |.');return ['abs',a]}
+    if(c&&letras.includes(c)){
+      if(letras.indexOf(c)>=n)error('Variable fuera del dominio. Use '+letras.slice(0,n).split('').join(', ')+'.');
+      i++;return ['v',letras.indexOf(c)]
+    }
+    let m=t.match(/^(?:\d*\.\d+|\d+)/);
+    if(m){i+=m[0].length;return ['c',parseFrac(m[0])]}
+    m=t.match(/^(abs|raiz|sqrt|sen|sin|cos|exp|ln)/);
+    if(m)i+=m[0].length;
+    if(!tomar('('))error(m?'Se esperaba ( después de la función.':'Se esperaba un número, una variable, un paréntesis o una función admitida.');
+    let a=expresion(false);if(!tomar(')'))error('Falta ) o un operador.');
+    return m?[m[0],a]:a
+  }
+  let a=expresion(false);if(ver())error('Se esperaba un operador o el fin de la fórmula.');return a
+}
+function acota(a){if(a.n.toString().length+a.d.toString().length>650)throw limite;return a}
+function potencia(a,k){if(k===0n)return U;if(k===1n)return a;let b=potencia(a,k/2n);return acota(fMul(fMul(b,b),k%2n?a:U))}
+let trabajo;
+function sumaTermino(p,t,a){
+  if(--trabajo<0||p.size>2000)throw limite;
+  let b=acota(fAdd(p.get(t)||Z,a));if(fIsZ(b))p.delete(t);else p.set(t,b);return p
+}
+function mono(t,a){return sumaTermino(new Map(),t,a)}
+function multiplica(p,q){
+  let r=new Map();
+  for(let [t,a] of p)for(let [s,b] of q)sumaTermino(r,[...t+s].sort().join(''),fMul(a,b));
+  return r
+}
+function polinomio([op,x,y]){
+  if(op==='c')return mono('',x);
+  if(op==='v')return mono(letras[x],U);
+  if(!['+','-','/','*','neg','^'].includes(op))return null;
+  let p=polinomio(x);if(!p)return null;
+  if(op==='neg')return multiplica(p,mono('',fr(-1)));
+  if(op==='^'){
+    let r=mono('',U);
+    while(y--){r=multiplica(r,p);for(let t of r.keys())if(t.length>300)throw limite}
+    return r
+  }
+  let q=polinomio(y);if(!q)return null;
+  if(op==='/')return q.size===1&&q.has('')?multiplica(p,mono('',fDiv(U,q.get('')))):null;
+  if(op==='*')return multiplica(p,q);
+  for(let [s,b] of q)sumaTermino(p,s,op==='+'?b:fNeg(b));return p
+}
+// Se mantiene no nulo el polinomio P(2u)−2P(u) tras fijar cada coordenada.
+function testigo(p,n){
+  let d=new Map(),u=[];
+  for(let [t,a] of p)sumaTermino(d,t,fMul(fr(2n**BigInt(t.length)-2n),a));
+  for(let c of letras.slice(0,n)){
+    for(let j=0;;j++){
+      let z=fr(j%2?(j+1)/2:-j/2),r=new Map();
+      for(let [t,a] of d){
+        let s=t.replaceAll(c,'');sumaTermino(r,s,fMul(a,potencia(z,BigInt(t.length-s.length))))
+      }
+      if(r.size){d=r;u.push(z);break}
     }
   }
-
-  const esLineal=okT0&&!counter&&okMat;
-  renderResult({esLineal,okT0,T0,counter,A,tested,skipped});
-
-  // viz solo para ℝ²→ℝ²
-  if(N===2&&M===2){
-    document.getElementById('vizPanel').style.display='';
-    initViz();drawViz();
-  }else document.getElementById('vizPanel').style.display='none';
+  return u
 }
 
-function renderResult(r){
-  const sig=`T : ℝ${supN(N)} → ℝ${supN(M)}`;
-  let html='';
-  html+=`<div class="result-box ${r.esLineal?'li':'ld'}">`;
-  html+=`<div class="result-title ${r.esLineal?'li':'ld'}">${r.esLineal?'✓ T ES una transformación lineal':'✗ T NO es una transformación lineal'}</div>`;
-  html+=`<div style="font-family:var(--font-mono);font-size:0.82rem;line-height:1.8;">`;
-  html+=`<div>${sig} &nbsp;|&nbsp; T(${VARS.slice(0,N).join(',')}) = (${exprs.join(', ')})</div>`;
-  if(r.esLineal){
-    html+=`<div>T(0) = 0 ✓ y T(ku+v) = kT(u)+T(v) se cumplió en las ${r.tested} pruebas realizadas. Además T(v) = Av con la matriz asociada A.</div>`;
-  }else if(!r.okT0){
-    html+=`<div>T(0) = ${vecStr(r.T0)} ≠ 0. Toda transformación lineal cumple T(0) = 0.</div>`;
-  }else if(r.counter&&!r.counter.matFail){
-    html+=`<div>Se encontró un contraejemplo con k = ${numStr(r.counter.k)}, u = ${vecStr(r.counter.u)}, v = ${vecStr(r.counter.v)}.</div>`;
+const intervalo=(a,b=a)=>[acota(a),acota(b)],exacto=([a,b])=>fEq(a,b);
+function rango(lista){lista.sort(fCmp);return intervalo(lista[0],lista.at(-1))}
+function suma([a,b],[c,d]){return intervalo(fAdd(a,c),fAdd(b,d))}
+function menos([a,b]){return intervalo(fNeg(b),fNeg(a))}
+function por(a,b){return rango(a.flatMap(x=>b.map(y=>fMul(x,y))))}
+function raiz(a){
+  let r=bsqrt(a.n),s=bsqrt(a.d);if(r*r===a.n&&s*s===a.d)return intervalo(fr(r,s));
+  const m=10n**25n,t=bsqrt(a.n*m*m/a.d);return intervalo(fr(t,m),fr(t+1n,m))
+}
+// Taylor en el punto medio, más una cota de la derivada por el radio.
+function trascendente(op,[a,b]){
+  if(op==='ln'){
+    if(b.n<=0n)throw 'logaritmo de un valor no positivo';
+    if(a.n<=0n)throw limite;
+    if(fEq(a,U)&&fEq(b,U))return intervalo(Z);
+    function log(x){
+      let z=fDiv(fSub(x,U),fAdd(x,U)),z2=fMul(z,z),p=z,r=Z;
+      for(let j=1;j<52;j+=2){r=acota(fAdd(r,fMul(fr(2,j),p)));p=acota(fMul(p,z2))}
+      let e=fDiv(fMul(fr(2),fAbs(p)),fSub(U,z2));
+      return intervalo(fSub(r,e),fAdd(r,e))
+    }
+    return intervalo(log(a)[0],log(b)[1])
+  }
+  if([a,b].some(x=>fCmp(fAbs(x),fr(4))>0))throw limite;
+  let m=fDiv(fAdd(a,b),fr(2)),radio=fSub(b,m),p=U,r=Z;
+  for(let j=0;j<32;j++){
+    let signo=op==='exp'?1:(op==='cos'?[1,0,-1,0]:[0,1,0,-1])[j%4];
+    r=acota(fAdd(r,fMul(fr(signo),p)));p=acota(fDiv(fMul(m,p),fr(j+1)))
+  }
+  let e=fMul(fr(op==='exp'?81:1),fAdd(fAbs(p),radio));
+  return intervalo(fSub(r,e),fAdd(r,e))
+}
+function evaluar([op,x,y],v){
+  if(op==='c')return intervalo(x);
+  if(op==='v')return intervalo(v[x]);
+  let a=evaluar(x,v),[l,h]=a;
+  let cruza=l.n<=0n&&h.n>=0n;
+  if(op==='neg')return menos(a);
+  if(op==='abs')return rango(a.map(fAbs).concat(cruza?[Z]:[]));
+  if(op==='^')return rango(a.map(t=>potencia(t,y)).concat(cruza&&y>0n&&y%2n===0n?[Z]:[]));
+  if(op==='raiz'||op==='sqrt'){
+    if(h.n<0n)throw 'raíz de un valor negativo';if(l.n<0n)throw limite;
+    return intervalo(raiz(l)[0],raiz(h)[1])
+  }
+  if(!y)return trascendente(op,a);
+  let b=evaluar(y,v);
+  if(op==='+')return suma(a,b);
+  if(op==='-')return suma(a,menos(b));
+  if(op==='*')return por(a,b);
+  if(exacto(b)&&fIsZ(b[0]))throw 'división por cero';
+  if(b[0].n<=0n&&b[1].n>=0n)throw limite;
+  return por(a,[fDiv(U,b[1]),fDiv(U,b[0])])
+}
+function imagen(F,u){
+  return F.map((a,i)=>{try{return evaluar(a,u)}catch(e){
+    if(e===limite||typeof e!=='string')throw limite;
+    throw 'En '+vStr(u)+', la componente '+(i+1)+' presenta '+e+'.'
+  }})
+}
+function comparar(F,u,v,k){
+  let w=vAdd(vScale(k,u),v),A=imagen(F,u),B=imagen(F,v),L=imagen(F,w),R=A.map((x,i)=>suma(por(intervalo(k),x),B[i]));
+  let j=L.findIndex(([a,b],i)=>fCmp(a,R[i][1])>0||fCmp(b,R[i][0])<0);
+  return {u,v,k,w,A,B,L,R,j}
+}
+function decidir(F,n){
+  trabajo=90000;
+  let P=F.map(polinomio),algebra=P.every(Boolean),o=Array(n).fill(Z),casos=[];
+  if(algebra){
+    let p=P.find(q=>[...q.keys()].some(t=>t.length!==1));
+    if(!p)return {tipo:'si',P};
+    let constante=P.some(q=>q.has(''));
+    casos.push([constante?o:testigo(p,n),o,fr(2)])
   }else{
-    html+=`<div>T no coincide con su candidata matricial Av: T no es lineal.</div>`;
-  }
-  html+=`</div>`;
-  // chips
-  html+=`<div class="check-grid">`;
-  html+=`<span class="check-chip ${r.okT0?'ok':'bad'}">${r.okT0?'✓':'✗'} T(0) = 0</span>`;
-  const condOk=r.okT0&&!(r.counter&&!r.counter.matFail);
-  html+=`<span class="check-chip ${condOk?'ok':'bad'}">${condOk?'✓':'✗'} T(ku+v) = kT(u)+T(v)</span>`;
-  if(r.esLineal)html+=`<span class="check-chip info">Matriz asociada A de ${M}×${N}</span>`;
-  html+=`</div>`;
-  html+=`</div>`;
-
-  // pasos
-  html+=`<div class="panel"><div class="panel-head">📋 Verificación paso a paso</div><div class="panel-body">`;
-
-  // Paso 0: T(0)
-  html+=stepCard(0,'var(--navy)','Criterio rápido: ¿T(0) = 0? (condición necesaria)',
-    `T${vecStr(new Array(N).fill(0))} = ${vecStr(r.T0)} ${r.okT0?'<span class="eq">= 0 ✓</span> — necesaria pero no suficiente; seguimos.':'<span class="neq">≠ 0 ✗</span><br>Como T(0) = T(0·0) = 0·T(0) = 0 debe cumplirse en toda TL, <strong>T no es lineal</strong>.'}`);
-
-  if(r.okT0&&r.counter&&!r.counter.matFail){
-    const c=r.counter;
-    html+=stepCard(1,'var(--brick)',`Contraejemplo: k = ${numStr(c.k)}, u = ${vecStr(c.u)}, v = ${vecStr(c.v)}`,
-      `ku + v = ${numStr(c.k)}·${vecStr(c.u)} + ${vecStr(c.v)} = ${vecStr(c.lhsIn)}<br>`+
-      `<strong>Lado izquierdo:</strong> T(ku+v) = T${vecStr(c.lhsIn)} = ${vecStr(c.lhs)}<br>`+
-      `<strong>Lado derecho:</strong> kT(u)+T(v) = ${numStr(c.k)}·${vecStr(c.Tu)} + ${vecStr(c.Tv)} = ${vecStr(c.rhs)}`);
-    html+=stepCard(2,'var(--brick)','Conclusión',
-      `${vecStr(c.lhs)} <span class="neq">≠</span> ${vecStr(c.rhs)} ⇒ la condición T(ku+v) = kT(u)+T(v) <strong>no se cumple</strong>.<br>Basta un contraejemplo: <strong>T no es una transformación lineal</strong>.`);
-  }
-
-  if(r.okT0&&!r.counter){
-    // muestra una prueba concreta
-    const ones=new Array(N).fill(1);
-    const u=Array.from({length:N},(_,i)=>i+1), v=ones, k=2;
-    const lin=vAdd(vScale(k,u),v);
-    const lhs=evalT(lin), rhs=vAdd(vScale(k,evalT(u)),evalT(v));
-    html+=stepCard(1,'var(--forest)',`Prueba de la condición con k = 2, u = ${vecStr(u)}, v = ${vecStr(v)}`,
-      `T(ku+v) = T${vecStr(lin)} = ${vecStr(lhs)}<br>kT(u)+T(v) = 2·${vecStr(evalT(u))} + ${vecStr(evalT(v))} = ${vecStr(rhs)}<br>${vecStr(lhs)} <span class="eq">=</span> ${vecStr(rhs)} ✓ &nbsp;(${r.tested} pruebas en total, todas superadas)`);
-    // matriz asociada
-    let cols='';
-    for(let j=0;j<N;j++){
-      const ej=new Array(N).fill(0);ej[j]=1;
-      cols+=`T(e${sub(j+1)}) = T${vecStr(ej)} = ${vecStr(r.A.map(row=>row[j]))}${j<N-1?' &nbsp;·&nbsp; ':''}`;
+    let unos=o.map(()=>U);
+    casos.push([o,o,fr(2)]);
+    for(let i=0;i<=n;i++){
+      let u=i===n?unos:o.map((_,j)=>i===j?U:Z);
+      for(let k of [-1,2,1])casos.push([u,k===1?unos:o,fr(k)])
     }
-    html+=stepCard(2,'var(--gmitblue)','Matriz asociada — columnas T(eⱼ)',
-      cols+`<br><br>A = ${renderMat(r.A)} &nbsp;⇒&nbsp; T(v) = Av para todo v ∈ ℝ${supN(N)}`);
-    html+=stepCard(3,'var(--forest)','Comprobación T(v) = Av en puntos adicionales',
-      `Se verificó T(v) = Av en 3 vectores adicionales con componentes fraccionarias. <span class="eq">Coinciden ✓</span><br>Toda función de la forma T(v) = Av es lineal (ejemplo del libro: T(u) = Au).`);
+    casos.push([o.map((_,i)=>fr(i+1,3)),unos,fr(-2)]);
+    for(let d of [10,1000,100000000])casos.push([o.map(()=>fr(1,d)),o,fr(2)])
   }
+  let ejemplo;
+  for(let [u,v,k] of casos){
+    try{
+      let c=comparar(F,u,v,k);
+      if(c.j>=0&&!ejemplo)ejemplo=c;
+      if(ejemplo&&(algebra||vIsZero(v)&&u.some(x=>x.d>1n)))break
+    }catch(e){if(e!==limite)throw e}
+  }
+  return ejemplo?{tipo:'no',P:algebra?P:null,c:ejemplo,cero:imagen(F,o)}:{tipo:'duda'}
+}
+function veredicto(F,n){
+  try{return decidir(F,n)}catch(e){return typeof e==='string'&&e!==limite?{tipo:'dominio',motivo:e}:{tipo:'duda'}}
+}
+function forma(p,nombres=letras){
+  return [...p].map(([t,a],i)=>(a.n<0n?' − ':i?' + ':'')+(t&&fEq(fAbs(a),U)?'':fD(fAbs(a)))+[...t].map(c=>nombres[letras.indexOf(c)]).join('·')).join('').trim()||'0'
+}
+function decimal(a){
+  let t=(a.n<0n?'−':'')+(babs(a.n)*1000000n/a.d).toString().padStart(7,'0');return t.slice(0,-6)+','+t.slice(-6)
+}
+function texto(A){
+  if(A.every(exacto))return '= '+vStr(A.map(x=>x[0]));
+  if(A.some(([a,b])=>fCmp(fSub(b,a),fr(1,1000000))>0))return '∈ '+A.map(([a,b])=>'['+fD(a)+' ; '+fD(b)+']').join(' × ');
+  return '≈ ('+A.map(([a,b])=>fEq(a,b)?fD(a):decimal(fDiv(fAdd(a,b),fr(2)))).join(', ')+')'
+}
 
-  if(r.counter&&r.counter.matFail){
-    const c=r.counter;
-    html+=stepCard(1,'var(--brick)','La función pasa las pruebas iniciales pero no coincide con Av',
-      `En v = ${vecStr(c.matFail)}: T(v) = ${vecStr(c.Tp)} <span class="neq">≠</span> Av = ${vecStr(c.Ap)} ⇒ T no es lineal.`);
+function resolver(r,n){
+  if(r.tipo==='dominio')return '<b>Con esta fórmula T no está definida en todo ℝ'+(n===1?'':sup[n])+'.</b> '+r.motivo;
+  if(r.tipo==='duda')return '<b>No concluyente.</b> No se pudo demostrar una forma lineal ni obtener un contraejemplo certificado dentro de los límites de cálculo. Simplifique la fórmula conservando su dominio o use la definición.';
+  let h=r.P?'<p>Componentes reducidas</p>'+r.P.map((p,i)=>'<div class="val">T'+sub[i+1]+' = '+forma(p)+'</div>').join(''):'';
+  if(r.tipo==='si'){
+    let l=[...letras.slice(0,n)],mat=r.P.flatMap(p=>l.map(c=>'<span>'+fD(p.get(c)||Z)+'</span>'));
+    let x=l.map((_,i)=>'x'+sub[i+1]),y=l.map((_,i)=>'y'+sub[i+1]),p=r.P[0];
+    return '<b class="msg-ok">T es lineal.</b>'+h+'<p>Cada componente es nula o una suma de múltiplos de las variables. Así, T(u) = Au con</p>A = <span class="matriz" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+mat.join('')+'</span><p>Toda función de esta forma es lineal. Compruébelo para la primera componente con u = ('+x.join(', ')+'), v = ('+y.join(', ')+') y cualquier k ∈ ℝ.</p><div class="result-block">T₁(ku + v) = '+forma(p,x.map((a,i)=>'(k'+a+' + '+y[i]+')'))+' = k('+forma(p,x)+') + ('+forma(p,y)+') = kT₁(u) + T₁(v).</div>'
   }
-
-  html+=`<div class="teo-note"><strong>Nota metodológica:</strong> un contraejemplo numérico <em>demuestra</em> que T no es lineal (basta uno, como en el Ejercicio 5 del libro). En cambio, las pruebas numéricas superadas dan evidencia fuerte de linealidad; la <strong>demostración formal</strong> exige probar T(ku+v) = kT(u)+T(v) para <em>todos</em> u, v ∈ ℝ${supN(N)} y todo k ∈ ℝ, con variables genéricas, como en los ejemplos del capítulo. La matriz asociada A sugiere exactamente cómo: si T(v) = Av, la linealidad se sigue de las propiedades del producto matricial.</div>`;
-  html+=`</div></div>`;
-
-  document.getElementById('outputArea').innerHTML=html;
-}
-function stepCard(n,color,title,body){
-  return `<div class="step-card"><div class="step-head"><span class="snum" style="background:${color};">${n}</span>${title}</div><div class="step-body">${body}</div></div>`;
-}
-function renderMat(A){
-  const m=A.length,n=A[0].length;
-  let h='<span class="smat"><span class="smat-bk left"></span>';
-  h+=`<span class="smat-grid" style="grid-template-columns:repeat(${n},1fr);">`;
-  for(let i=0;i<m;i++)for(let j=0;j<n;j++)h+=`<span class="smat-cell">${numStr(A[i][j])}</span>`;
-  h+='</span><span class="smat-bk right"></span></span>';
-  return h;
+  let {u,v,k,w,L,R,j}=r.c;
+  let cero=r.cero.some(([a,b])=>a.n>0n||b.n<0n)?'T(0) ≠ 0. Esto basta para descartarla.':r.cero.every(exacto)?'T(0) = 0. Esta condición es necesaria, pero no suficiente.':'Las cotas en el origen no permiten decidir.';
+  let prueba='';
+  if(!L.every(exacto)||!R.every(exacto)){
+    let a=L[j],b=R[j];
+    prueba='<p>Las aproximaciones pueden ocultar la diferencia. En la componente '+(j+1)+' las cotas racionales exactas de ambos lados son disjuntas.</p><details><summary>Ver intervalos certificados</summary>'+[a,b].map(t=>'['+t.map(fD).join(' ; ')+']').join('<br>')+'</details>'
+  }
+  return '<b class="msg-err">T no es lineal.</b><p>'+cero+'</p>'+h+(r.P?'<p>'+(r.P.some(q=>q.has(''))?'Hay un término constante no nulo.':'Queda un término de grado al menos dos en la componente '+(j+1)+'.')+'</p>':'')+'<div class="result-block"><b>Contraejemplo</b><p>u = '+vStr(u)+', v = '+vStr(v)+', k = '+fD(k)+'</p>ku + v = '+vStr(w)+'<p>T(ku + v) '+texto(L)+'</p>kT(u) + T(v) '+texto(R)+'<p>Difieren en la componente '+(j+1)+'.</p>'+prueba+'</div>'
 }
 
-// ---- VIZ ℝ²→ℝ² : aditividad arrastrable ----
-const viz={inited:false,u:[2,1],v:[-1,2],drag:null};
-function initViz(){
-  if(viz.inited)return;
-  const dom=document.getElementById('cvDom');
-  const pd=e=>{
-    const p=toMath(dom,e);
-    const du=Math.hypot(p[0]-viz.u[0],p[1]-viz.u[1]);
-    const dv=Math.hypot(p[0]-viz.v[0],p[1]-viz.v[1]);
-    if(Math.min(du,dv)<0.6){viz.drag=du<dv?'u':'v';dom.setPointerCapture(e.pointerId);e.preventDefault();}
-  };
-  const pm=e=>{
-    if(!viz.drag)return;
-    const p=toMath(dom,e);
-    const snap=x=>Math.round(x*2)/2;
-    viz[viz.drag]=[snap(p[0]),snap(p[1])];
-    drawViz();e.preventDefault();
-  };
-  const pu=()=>{viz.drag=null;};
-  dom.addEventListener('pointerdown',pd);
-  dom.addEventListener('pointermove',pm);
-  dom.addEventListener('pointerup',pu);
-  dom.addEventListener('pointercancel',pu);
-  viz.inited=true;
+// Controles y exploración
+const el=id=>document.getElementById(id),ejemplos=[
+ ['Dos sumas',2,'3x−2y','x+4y'],
+ ['Un desplazamiento',2,'3x−2y+1/3','x+4y'],
+ ['Producto de coordenadas',2,'2x+xy','3y−x'],
+ ['Una potencia',2,'x+0,000000001x^2','y/5'],
+ ['Distancia al eje',2,'3abs(y)','x−2y'],
+ ['Una onda',2,'sen(2x)','x−y'],
+ ['Salida constante',2,'0','0'],
+ ['Dos escalas',2,'−2x/3','0,75y'],
+ ['De tres a dos',3,'x−2z','3y/4+z'],
+ ['Cuatro coordenadas',4,'x−w','y+z','2x−3w','x+y+z+w'],
+ ['Una variable',1,'(x+1)(x−1)−x^2+1+2x','−3x'],
+ ['Raíz y potencia',2,'raiz(x^2)','y'],
+ ['Un cociente',2,'x/(y−1)','x+y'],
+ ['Dos valores absolutos',2,'abs(x)−abs(x)+x','y']
+];
+let F=null,escala=1,puntos=[],arrastre=null;
+for(let id of ['n','m'])for(let i=1;i<=4;i++)el(id).add(new Option(i,i));
+ejemplos.forEach(([t],i)=>el('ej').add(new Option(t,i)));
+el('ej').add(new Option('Personalizado','propio'));
+function leer(){
+  let n=+el('n').value,avisos=[],f=[];
+  document.querySelectorAll('#componentes input').forEach((a,i)=>{
+    try{f.push(analizar(a.value,n));a.classList.remove('invalid');a.setAttribute('aria-invalid','false')}
+    catch(e){avisos.push('Componente '+(i+1)+'. '+e.message);a.classList.add('invalid');a.setAttribute('aria-invalid','true')}
+  });
+  F=avisos.length?null:f;
+  el('errores').textContent=avisos.join(' ');
+  el('salida').textContent=F?'Prediga si la función es lineal para ver la justificación.':'Corrija las fórmulas para continuar.';
+  el('geometria').hidden=!F||n!==2||f.length!==2;
+  if(!el('geometria').hidden)dibujar()
 }
-const VSCALE=5; // unidades visibles ±5 en dominio
-function toMath(cv,e){
-  const r=cv.getBoundingClientRect();
-  const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-  return [(x-0.5)*2*VSCALE,(0.5-y)*2*VSCALE];
+function actualizar(valores){
+  let n=+el('n').value,m=+el('m').value;
+  el('firma').textContent='Componentes de T('+[...letras.slice(0,n)].join(', ')+')';
+  el('componentes').innerHTML=Array.from({length:m},(_,i)=>'<label class="campo">T'+sub[i+1]+'<input autocomplete="off" spellcheck="false" aria-label="Componente '+(i+1)+'"></label>').join('');
+  document.querySelectorAll('#componentes input').forEach((a,i)=>{
+    a.value=valores[i]??'0';a.oninput=()=>{el('ej').value='propio';leer()}
+  });
+  leer()
 }
-function setupCanvas(cv){
-  const dpr=window.devicePixelRatio||1;
-  const W=cv.clientWidth||380,H=300;
-  cv.width=W*dpr;cv.height=H*dpr;
-  const ctx=cv.getContext('2d');
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,W,H);
-  return {ctx,W,H};
-}
-function drawPlane(ctx,W,H,scale){
-  const cx=W/2,cy=H/2,u=Math.min(W,H)/(2*scale);
-  const X=x=>cx+x*u,Y=y=>cy-y*u;
-  ctx.strokeStyle='#eee';ctx.lineWidth=1;
-  for(let i=-Math.ceil(scale);i<=Math.ceil(scale);i++){
-    ctx.beginPath();ctx.moveTo(X(i),0);ctx.lineTo(X(i),H);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(0,Y(i));ctx.lineTo(W,Y(i));ctx.stroke();
+el('ej').onchange=()=>{
+  if(el('ej').value==='propio')return;
+  let [,n,...v]=ejemplos[el('ej').value];
+  el('n').value=n;el('m').value=v.length;actualizar(v)
+};
+el('n').onchange=el('m').onchange=()=>{
+  el('ej').value='propio';actualizar(Array.from(document.querySelectorAll('#componentes input'),a=>a.value))
+};
+for(let id of ['si','no'])el(id).onclick=()=>{
+  if(!F)return;
+  let n=+el('n').value,r=veredicto(F,n);
+  if(r.tipo==='dominio'){
+    let campo=document.querySelectorAll('#componentes input')[Number(r.motivo.match(/componente (\d+)/)[1])-1];
+    campo.classList.add('invalid');campo.setAttribute('aria-invalid','true');
   }
-  ctx.strokeStyle='#999';ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
-  return {X,Y};
-}
-function arrow(ctx,X,Y,vx,vy,col,dash){
-  ctx.save();
-  if(dash)ctx.setLineDash([5,4]);
-  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.4;
-  ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(vx),Y(vy));ctx.stroke();
-  ctx.setLineDash([]);
-  const a=Math.atan2(Y(vy)-Y(0),X(vx)-X(0)),s=9;
-  ctx.beginPath();ctx.moveTo(X(vx),Y(vy));
-  ctx.lineTo(X(vx)-s*Math.cos(a-0.4),Y(vy)-s*Math.sin(a-0.4));
-  ctx.lineTo(X(vx)-s*Math.cos(a+0.4),Y(vy)-s*Math.sin(a+0.4));
-  ctx.closePath();ctx.fill();
-  ctx.restore();
-}
-function star(ctx,x,y,col){
-  ctx.save();ctx.fillStyle=col;
-  ctx.beginPath();
-  for(let i=0;i<10;i++){
-    const r=i%2?4:9, a=Math.PI/2+i*Math.PI/5;
-    const px=x+r*Math.cos(a),py=y-r*Math.sin(a);
-    i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+  el('salida').innerHTML='<div class="context-box">Su predicción fue «'+(id==='si'?'Sí':'No')+'». '+(['si','no'].includes(r.tipo)?(id===r.tipo?'¡Correcto!':'Revise la justificación.'):'No se califica esta predicción.')+'</div>'+resolver(r,n)
+};
+const colores=['#000080','#1B701B','#B22222','#804600'],marcas=['●','■','◆','○'];
+function plano(id,lista,nombres){
+  const lienzo=el(id),ctx=lienzo.getContext('2d'),lado=480;
+  lienzo.width=lienzo.height=960;ctx.scale(2,2);
+  let vectores=lista.map(v=>v.map(([a,b])=>fNum(fDiv(fAdd(a,b),fr(2))))),r=Math.max(...vectores.flat().map(Math.abs));
+  if(!Number.isFinite(r)||r>1e200||r&&r<1e-200)throw limite;
+  let base=r?10**Math.floor(Math.log10(r/3)):1;
+  let paso=[1,2,5,10].find(t=>t*base>=r/3)*base||base*10;
+  let escalaLocal=193/(paso*3);
+  if(id==='entrada'){escala=escalaLocal;puntos=vectores.map(([x,y])=>[240+x*escala,240-y*escala])}
+  paso=193/(3*escalaLocal);
+  ctx.translate(240,240);ctx.font='22px Segoe UI';ctx.textAlign='center';ctx.fillStyle='#494949';
+  function trazo(a,b,c,d){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+  for(let i=-3;i<=3;i++){
+    ctx.strokeStyle=i?'#deddd9':'#747474';ctx.lineWidth=i?1.5:2;let t=i*paso*escalaLocal;
+    trazo(t,-218,t,218);trazo(-218,t,218,t);
+    if(i===1||i===-1){
+      let etiqueta=Number((paso*i).toPrecision(3)).toString().replace('.',',').replace('-','−');
+      ctx.fillText(etiqueta,t,230,92);ctx.fillText(etiqueta,-210,-t-5,59)
+    }
   }
-  ctx.closePath();ctx.fill();ctx.restore();
+  ctx.fillText('x',226,-8);ctx.fillText('y',12,-218);
+  vectores.forEach(([x,y],i)=>{
+    x*=escalaLocal;y*=-escalaLocal;
+    ctx.strokeStyle=ctx.fillStyle=colores[i];ctx.lineWidth=4;
+    ctx.setLineDash(i===3?[8,8]:[]);trazo(0,0,x,y);ctx.setLineDash([]);
+    if(Math.hypot(x,y)>20){
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y,x));trazo(-17,-8,0,0);trazo(-17,8,0,0);ctx.restore()
+    }
+    ctx.beginPath();
+    if(i===1)ctx.rect(x-9,y-9,18,18);
+    else if(i===2){ctx.moveTo(x,y-12);ctx.lineTo(x+12,y);ctx.lineTo(x,y+12);ctx.lineTo(x-12,y);ctx.closePath()}
+    else ctx.arc(x,y,i===3?16:7,0,2*Math.PI);
+    ctx.stroke()
+  });
+  el(id==='entrada'?'izq':'der').innerHTML=lista.map((a,i)=>'<p style="color:'+colores[i]+'"><b>'+marcas[i]+' '+nombres[i]+'</b> '+texto(a)+'</p>').join('')
 }
-function drawViz(){
-  if(!Tfns)return;
-  const u=viz.u,v=viz.v;
-  const Tu=evalT(u),Tv=evalT(v),Tsum=evalT(vAdd(u,v)),sumT=vAdd(Tu,Tv);
-  // dominio
-  const d=setupCanvas(document.getElementById('cvDom'));
-  let {X,Y}=drawPlane(d.ctx,d.W,d.H,VSCALE);
-  arrow(d.ctx,X,Y,u[0],u[1],CU);
-  arrow(d.ctx,X,Y,v[0],v[1],CV);
-  arrow(d.ctx,X,Y,u[0]+v[0],u[1]+v[1],CS,true);
-  d.ctx.font="600 12px 'JetBrains Mono',monospace";
-  d.ctx.fillStyle=CU;d.ctx.fillText('u',X(u[0])+7,Y(u[1])-7);
-  d.ctx.fillStyle=CV;d.ctx.fillText('v',X(v[0])+7,Y(v[1])-7);
-  d.ctx.fillStyle=CS;d.ctx.fillText('u+v',X(u[0]+v[0])+7,Y(u[1]+v[1])-7);
-  // codominio: escala automática
-  const all=[Tu,Tv,Tsum,sumT].filter(vFinite);
-  let sc=2;all.forEach(p=>p.forEach(x=>sc=Math.max(sc,Math.abs(x))));sc*=1.25;
-  const c=setupCanvas(document.getElementById('cvCod'));
-  ({X,Y}=drawPlane(c.ctx,c.W,c.H,sc));
-  if(vFinite(Tu))arrow(c.ctx,X,Y,Tu[0],Tu[1],CU);
-  if(vFinite(Tv))arrow(c.ctx,X,Y,Tv[0],Tv[1],CV);
-  // paralelogramo punteado T(u)+T(v)
-  if(vFinite(Tu)&&vFinite(Tv)){
-    c.ctx.save();c.ctx.setLineDash([4,4]);c.ctx.strokeStyle='#aaa';c.ctx.lineWidth=1.4;
-    c.ctx.beginPath();c.ctx.moveTo(X(Tu[0]),Y(Tu[1]));c.ctx.lineTo(X(sumT[0]),Y(sumT[1]));c.ctx.lineTo(X(Tv[0]),Y(Tv[1]));c.ctx.stroke();
-    c.ctx.restore();
-    c.ctx.fillStyle=CT;
-    c.ctx.beginPath();c.ctx.arc(X(sumT[0]),Y(sumT[1]),5,0,2*Math.PI);c.ctx.fill();
-    c.ctx.font="600 12px 'JetBrains Mono',monospace";
-    c.ctx.fillText('T(u)+T(v)',X(sumT[0])+8,Y(sumT[1])-8);
-  }
-  if(vFinite(Tsum)){
-    star(c.ctx,X(Tsum[0]),Y(Tsum[1]),CS);
-    c.ctx.fillStyle=CS;c.ctx.font="600 12px 'JetBrains Mono',monospace";
-    c.ctx.fillText('T(u+v)',X(Tsum[0])+8,Y(Tsum[1])+14);
-  }
-  const coincide=vFinite(Tsum)&&vFinite(sumT)&&vClose(Tsum,sumT);
-  document.getElementById('vizCap').textContent=coincide
-    ?`T(u+v) = ${vecStr(Tsum)} coincide con T(u)+T(v): la aditividad se cumple para estos u, v. Arrastra u y v para explorar.`
-    :`¡La aditividad FALLA aquí! T(u+v) = ${vecStr(Tsum)} pero T(u)+T(v) = ${vecStr(sumT)}. Arrastra u y v para explorar.`;
-  const lg=document.getElementById('vizLegend');
-  lg.innerHTML=`<span><span class="dot" style="background:${CU}"></span>u = ${vecStr(u)} → T(u) = ${vecStr(Tu)}</span>`+
-    `<span><span class="dot" style="background:${CV}"></span>v = ${vecStr(v)} → T(v) = ${vecStr(Tv)}</span>`+
-    `<span><span class="dot" style="background:${CS}"></span>★ T(u+v)</span>`+
-    `<span><span class="dot" style="background:${CT}"></span>● T(u)+T(v)</span>`;
+el('datos').innerHTML=['u₁','u₂','v₁','v₂','k'].map((t,i)=>'<label>'+t+'<input maxlength="40" aria-label="'+t+'" value="'+[1,2,-2,1,2][i]+'"></label>').join('');
+const campos=Array.from(document.querySelectorAll('#datos input'));
+function dibujar(){
+  if(el('geometria').hidden)return;
+  for(let id of ['entrada','llegada'])el(id).width=960;
+  puntos=[];el('izq').textContent=el('der').textContent='';
+  let aviso=el('coinciden'),a=campos.map(c=>{
+    let x=parseFrac(c.value);c.classList.toggle('invalid',!x);c.setAttribute('aria-invalid',String(!x));return x
+  });
+  if(a.includes(null)){aviso.textContent='Corrija los campos marcados. Ingrese enteros, fracciones con denominador distinto de cero o decimales.';return}
+  let u=a.slice(0,2),v=a.slice(2,4),k=a[4];
+  try{
+    let {w,A,B,L,R,j}=comparar(F,u,v,k);
+    if([A,B,L,R].flat().some(([a,b])=>fCmp(fSub(b,a),fr(1,1000000))>0))throw 'Los intervalos son demasiado amplios para representar estos datos. Elija otros valores.';
+    plano('entrada',[u,v,w].map(t=>t.map(x=>intervalo(x))),['u','v','ku + v']);
+    plano('llegada',[A,B,L,R],['T(u)','T(v)','T(ku + v)','kT(u) + T(v)']);
+    aviso.textContent=j>=0?'Los dos resultados no coinciden. Difieren en la componente '+(j+1)+', aunque el dibujo no siempre permite distinguirlos.':L.every(exacto)&&R.every(exacto)?'Los dos resultados coinciden para estos u, v y k.':'Los intervalos se solapan. No se certifica la igualdad ni la desigualdad.'
+  }catch(e){aviso.textContent=typeof e==='string'?e:limite}
 }
-window.addEventListener('resize',()=>{if(document.getElementById('vizPanel').style.display!=='none'&&Tfns&&N===2&&M===2)drawViz();});
+campos.forEach(c=>c.oninput=dibujar);
+for(let id of ['entrada','llegada'])el(id).onkeydown=e=>{
+  if(!puntos.length||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();let a=campos[2*el('activo').selectedIndex+Number(['ArrowUp','ArrowDown'].includes(e.key))];
+  a.value=fD(fAdd(parseFrac(a.value),fr(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1,e.shiftKey?10:1)));dibujar()
+};
+function posicion(e){let b=el('entrada').getBoundingClientRect();return [(e.clientX-b.left)*480/b.width,(e.clientY-b.top)*480/b.height]}
+el('entrada').onpointerdown=e=>{
+  if(!puntos.length)return;
+  let [x,y]=posicion(e),d=puntos.slice(0,2).map(([a,b])=>Math.hypot(a-x,b-y));
+  if(Math.min(...d)<32&&d[0]!==d[1])el('activo').selectedIndex=Number(d[1]<d[0]);
+  arrastre={id:e.pointerId,escala};el('entrada').setPointerCapture(e.pointerId)
+};
+el('entrada').onpointermove=e=>{
+  if(arrastre?.id!==e.pointerId)return;
+  posicion(e).forEach((x,i)=>{
+    let t=Math.max(-210,Math.min(210,(x-240)*(i?-1:1)))/arrastre.escala;
+    let d=Math.min(18,Math.max(1,Math.ceil(Math.log10(arrastre.escala/10))));
+    campos[2*el('activo').selectedIndex+i].value=t.toFixed(d).replace('.',',')
+  });dibujar()
+};
+el('entrada').onlostpointercapture=()=>{arrastre=null;dibujar()};
+el('ej').onchange();
 </script>
-</body>
-</html>
+</body></html>
