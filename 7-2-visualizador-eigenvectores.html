@@ -3,424 +3,384 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Visualizador de Eigenvectores — Álgebra Lineal</title>
+<title>Material 7.1 — Direcciones propias | Álgebra Lineal: Teoría, ejemplos y materiales interactivos</title>
 <style>
-  :root{--brick:#B22222;--brick-light:#D4443E;--navy:#000080;--navy-light:#1a1aad;--forest:#228B22;--forest-light:#2eb82e;--gmitblue:#5A8AA8;--gmitblue-pale:rgba(90,138,168,0.12);--bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#888;--border:#D6D0C6;--shadow:0 2px 16px rgba(0,0,0,0.07);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);--font-display:'Playfair Display',Georgia,serif;--font-body:'Source Sans 3','Segoe UI',sans-serif;--font-mono:'JetBrains Mono','Fira Code',monospace;--eigen1:#E67E22;--eigen2:#8E44AD;}
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  /* ============================================================
+     DESIGN SYSTEM — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+     Sin CDN, sin Google Fonts, sin recursos externos: funciona con doble clic.
+     ============================================================ */
+  :root{--brick:#B22222;--brick-light:#D4443E;--navy:#000080;--navy-light:#1a1aad;--forest:#1B701B;--forest-light:#228B22;--gmitblue:#5A8AA8;--gmitblue-light:#7BA9C4;--gmitblue-pale:rgba(90,138,168,0.12);
+    --bg:#F4F1EC;--surface:#FFFFFF;--surface-alt:#F9F7F4;--text:#1E1E1E;--text-secondary:#555;--text-muted:#6B6B6B;--border:#D6D0C6;
+    --highlight:#FF8C00;--highlight-edge:#8F5000;
+    --shadow:0 2px 16px rgba(0,0,0,0.07);--shadow-lg:0 8px 32px rgba(0,0,0,0.10);--radius:10px;--radius-sm:6px;--transition:0.25s cubic-bezier(.4,0,.2,1);
+    --font-display:Georgia,'Times New Roman','Liberation Serif',serif;
+    --font-body:'Segoe UI',Roboto,'Helvetica Neue','DejaVu Sans',Arial,sans-serif;
+    --font-mono:'Fira Code','DejaVu Sans Mono',Consolas,'Courier New',monospace;}
   *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
   body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
-  .lab-header{background:linear-gradient(135deg,var(--navy) 0%,var(--gmitblue) 100%);color:#fff;padding:0.7rem 1.5rem;position:relative;overflow:hidden;}
-  .lab-header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;}
-  .lab-header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:0.8rem;position:relative;z-index:1;}
-  .lab-icon{width:38px;height:38px;background:rgba(255,255,255,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;}
-  .lab-header h1{font-family:var(--font-display);font-size:clamp(0.9rem,2vw,1.25rem);font-weight:700;line-height:1.2;}
-  .lab-subtitle{font-size:0.72rem;opacity:0.75;}
-  .lab-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.6rem;font-weight:700;padding:0.15em 0.5em;border-radius:3px;letter-spacing:0.05em;text-transform:uppercase;margin-right:0.35rem;vertical-align:middle;}
-  .main{max-width:1400px;margin:0 auto;padding:0.6rem 0.8rem 1.5rem;}
-  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
-  .panel-head{padding:0.5rem 0.9rem;font-family:var(--font-display);font-size:0.85rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.4rem;background:var(--surface-alt);}
-  .panel-body{padding:0.7rem 0.9rem;}
-  .canvas-panel{margin-bottom:0.7rem;}
-  .canvas-wrap{position:relative;width:100%;height:clamp(340px,52vh,580px);background:#fff;overflow:hidden;}
-  .canvas-wrap canvas{position:absolute;inset:0;width:100%!important;height:100%!important;}
-  .info-strip{display:flex;flex-wrap:wrap;gap:0.25rem 1rem;padding:0.45rem 0.9rem;font-size:0.73rem;font-family:var(--font-mono);border-top:1px solid var(--border);background:var(--surface-alt);}
-  .info-item{display:flex;gap:0.2rem;align-items:center;}.il{color:var(--text-muted);}.iv{font-weight:700;color:var(--navy);}
-  .controls{display:grid;grid-template-columns:auto 1fr 1fr;gap:0.7rem;align-items:start;}
-  @media(max-width:900px){.controls{grid-template-columns:1fr;}}
-  .mat-compact{display:flex;align-items:center;gap:0.3rem;}
-  .mat-bracket{font-size:2.2rem;color:var(--navy);line-height:1;user-select:none;font-weight:200;}
-  .mat-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
-  .mat-grid input{width:56px;padding:0.35rem 0.2rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.9rem;text-align:center;transition:var(--transition);background:#fff;}
-  .mat-grid input:focus{outline:none;border-color:var(--gmitblue);box-shadow:0 0 0 3px rgba(90,138,168,0.15);}
-  .btn{display:inline-flex;align-items:center;gap:0.3rem;padding:0.4rem 0.75rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.78rem;font-weight:600;cursor:pointer;transition:var(--transition);white-space:nowrap;}
-  .btn-primary{background:var(--forest);color:#fff;}.btn-primary:hover{background:var(--forest-light);}
-  .btn-accent{background:var(--brick);color:#fff;}.btn-accent:hover{background:var(--brick-light);}
-  .btn-navy{background:var(--navy);color:#fff;}.btn-navy:hover{background:var(--navy-light);}
-  .btn-row{display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;}
-  .preset-scroll{display:flex;gap:0.3rem;flex-wrap:wrap;margin-bottom:0.5rem;}
-  .preset-pill{padding:0.25rem 0.55rem;border:1px solid var(--border);border-radius:20px;background:var(--surface);cursor:pointer;transition:var(--transition);font-size:0.7rem;font-weight:600;white-space:nowrap;}
-  .preset-pill:hover{border-color:var(--navy);background:var(--gmitblue-pale);}
-  .preset-pill.active{background:var(--navy);color:#fff;border-color:var(--navy);}
-  .checks{display:flex;flex-wrap:wrap;gap:0.15rem 0.8rem;font-size:0.73rem;margin-top:0.4rem;}
-  .checks label{display:flex;align-items:center;gap:0.25rem;cursor:pointer;user-select:none;white-space:nowrap;}
-  .checks input[type="checkbox"]{accent-color:var(--navy);width:13px;height:13px;}
-  /* Eigen result cards */
-  .eigen-card{border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.55rem 0.7rem;margin-bottom:0.4rem;font-family:var(--font-mono);font-size:0.78rem;line-height:1.7;}
-  .eigen-card.e1{border-left:3px solid var(--eigen1);background:rgba(230,126,34,0.05);}
-  .eigen-card.e2{border-left:3px solid var(--eigen2);background:rgba(142,68,173,0.05);}
-  .eigen-card .elabel{font-weight:700;font-size:0.82rem;}
-  .eigen-card.e1 .elabel{color:var(--eigen1);}
-  .eigen-card.e2 .elabel{color:var(--eigen2);}
-  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.6rem 0.8rem;font-size:0.76rem;line-height:1.55;color:var(--text-secondary);margin-bottom:0.6rem;}
+  /* ---------- CABECERA ---------- */
+  .material-header{background:linear-gradient(135deg,var(--navy) 0%,#3F6E8C 100%);color:#fff;padding:1.1rem 1.5rem;position:relative;overflow:hidden;}
+  .material-header-inner{max-width:1340px;margin:0 auto;display:flex;align-items:center;gap:1rem;}
+  .material-icon{width:46px;height:46px;background:rgba(255,255,255,0.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);}
+  .material-header h1{font-family:var(--font-display);font-size:clamp(1rem,2.3vw,1.45rem);font-weight:700;line-height:1.25;}
+  .material-subtitle{font-size:0.8rem;margin-top:0.15rem;}
+  .material-badge{display:inline-block;background:var(--brick);color:#fff;font-size:0.65rem;font-weight:700;padding:0.2em 0.6em;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase;margin-right:0.5rem;vertical-align:middle;}
+  /* ---------- DISPOSICIÓN Y PANELES ---------- */
+  .material-container{max-width:1340px;margin:0 auto;padding:1.2rem 1rem 2rem;display:grid;grid-template-columns:330px 1fr;gap:1.2rem;align-items:start;}
+  @media(max-width:900px){.material-container{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1rem;}
+  .panel-head{padding:0.75rem 1rem;font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.5rem;background:var(--surface-alt);flex-wrap:wrap;}
+  .panel-body{padding:0.9rem 1rem;}
+  .context-box{background:linear-gradient(135deg,var(--gmitblue-pale),rgba(90,138,168,0.04));border-left:3px solid var(--gmitblue);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0.7rem 0.9rem;font-size:0.82rem;line-height:1.6;color:var(--text-secondary);margin-bottom:0.8rem;}
   .context-box strong{color:var(--navy);}
-  /* Draggable vector notice */
-  .drag-hint{font-size:0.7rem;color:var(--text-muted);font-style:italic;margin-top:0.3rem;}
-  .lab-footer{max-width:1400px;margin:0 auto;padding:0.5rem 1rem;text-align:center;font-size:0.68rem;color:var(--text-muted);}
-  @media(max-width:600px){.lab-header{padding:0.5rem 0.7rem;}.main{padding:0.4rem;}.mat-grid input{width:44px;}.canvas-wrap{height:280px;}.controls{grid-template-columns:1fr;}}
+  .frac-hint{font-size:0.7rem;color:var(--text-muted);margin:0.4rem 0;padding:0.3rem 0.5rem;background:var(--surface-alt);border-radius:4px;border:1px dashed var(--border);line-height:1.5;}
+  .frac-hint code,.mono{font-family:var(--font-mono);}
+  /* ---------- CONTROLES ---------- */
+  .control-label{display:block;font-size:0.76rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;}
+  .vec-row{display:flex;align-items:center;gap:0.4rem;margin-bottom:0.45rem;flex-wrap:wrap;}
+  .vec-name{font-family:var(--font-mono);font-weight:700;min-width:1.4rem;}
+  .vec-row input{width:62px;padding:0.3rem 0.35rem;border:1px solid var(--border);border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;text-align:center;background:#fff;}
+  .vec-row input.invalid{border-color:var(--brick);box-shadow:0 0 0 3px rgba(178,34,34,0.12);background:rgba(178,34,34,0.04);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.5rem 0.9rem;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.82rem;font-weight:600;cursor:pointer;transition:var(--transition);}
+  .btn-primary{background:var(--forest);color:#fff;}.btn-primary:hover{background:var(--forest-light);}
+  .btn-secondary{background:var(--gmitblue-pale);color:var(--navy);border:1px solid rgba(90,138,168,0.35);}.btn-secondary:hover{background:rgba(90,138,168,0.22);}
+  .btn-accent{background:var(--brick);color:#fff;}.btn-accent:hover{background:var(--brick-light);}
+  .btn-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;}
+  .preset-btn{padding:0.3rem 0.6rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:0.75rem;cursor:pointer;color:var(--text);}
+  .preset-btn:hover,.preset-btn.active{border-color:var(--navy);background:var(--navy);color:#fff;}
+  /* ---------- RESULTADOS ---------- */
+  .result-block{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.6rem 0.8rem;margin-bottom:0.6rem;font-size:0.85rem;line-height:1.7;}
+  .result-block .rb-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.2rem;}
+  .result-block .val{font-family:var(--font-mono);color:var(--navy);font-weight:600;}
+  .msg-ok{color:var(--forest);font-weight:600;}.msg-warn{color:var(--highlight-edge);font-weight:600;}.msg-err{color:var(--brick);font-weight:600;}
+  .msg-box{padding:0.5rem 0.8rem;border-radius:var(--radius-sm);font-size:0.82rem;margin-top:0.5rem;}
+  .msg-box.err{background:rgba(178,34,34,0.08);border:1px solid rgba(178,34,34,0.3);color:var(--brick);}
+  .msg-box.info{background:var(--gmitblue-pale);border:1px solid rgba(90,138,168,0.3);color:var(--navy);}
+  .steps{font-family:var(--font-mono);font-size:0.8rem;line-height:1.8;white-space:pre-wrap;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  /* ---------- PIE ---------- */
+  .material-footer{max-width:1340px;margin:0 auto;padding:1rem 1rem 2rem;text-align:center;font-size:0.75rem;color:var(--text-muted);line-height:1.6;}
+  @media(max-width:600px){.material-header{padding:0.9rem 1rem;}.material-container{padding:0.9rem 0.7rem;gap:0.9rem;}.panel-body{padding:0.75rem;}.vec-row input{width:54px;}}
+
+.material-container{max-width:1160px;grid-template-columns: minmax(300px,350px) minmax(0,1fr)}
+.material-header-inner,.material-footer{max-width:1160px}
+.material-footer{color:#555}
+main *{min-width:0;overflow-wrap:anywhere}
+.material-box,#fig:not(:empty){background:white;border-radius:12px;border:1px solid var(--border);box-shadow:var(--shadow);padding:1.1rem;margin-bottom:1rem}
+h2,h3{font-family:var(--font-display);line-height:1.25;color:navy;margin-bottom:.65rem}h2{font-size:1.28rem}h3{font-size:1.1rem;margin-top:.8rem}
+p,details{margin:.5rem 0}main{font-size:.96rem}
+.material-line{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+button,select,input{border:1px solid #757575;min-height:42px;background:white;border-radius:6px;padding:.45rem;font:inherit;max-width:100%;color:#222}
+button,summary,select{cursor:pointer;color:navy;font-weight:600}button{background:#f6f7fc;border-color:#636599;padding:.46rem .8rem}
+button:hover,button[aria-pressed=true],button.material-primary{background:navy;color:white}
+button.material-primary:hover{background:#32328d}
+input{text-align:center;width:100%;font-family:var(--font-mono)}select{width:100%}
+.material-grid{display:grid;gap:.35rem;margin:.5rem 0;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.material-note,small{color:#505050;font-size:.87rem}
+.material-math{font-family:var(--font-mono);color:navy;background:#f2f4fb;padding:.7rem;border-radius:6px;margin:.6rem 0;font-size:.95rem}
+.material-good,.material-bad{border-left:4px solid currentColor;padding:.45rem .8rem;font-weight:600;background:#fff}
+.material-good{color:var(--forest)}.material-bad{color:#952222}
+.material-tag{color:var(--highlight-edge);font-weight:bold;text-transform:uppercase;font-size:.77rem;letter-spacing:.08em;margin-bottom:.5rem}
+:focus-visible{outline:3px solid #8F5000;outline-offset:2px}
+canvas{width:100%;display:block;aspect-ratio:1.4;background:#fcfcfd;border-radius:6px}
+summary{padding:.5rem 0}hr{border:0;border-top:1px solid var(--border);margin:.9rem 0}
+@media(max-width:850px){.material-container{grid-template-columns:minmax(0,1fr);gap:0}.material-box,#fig:not(:empty){padding:.85rem}.material-grid{gap:.23rem}input{padding:.28rem}.material-header-inner{gap:.65rem}canvas{aspect-ratio:1}}
+
+.material-icon{background:navy}
 </style>
 </head>
 <body>
-<header class="lab-header"><div class="lab-header-inner"><div class="lab-icon">🎯</div><div><h1><span class="lab-badge">Cap 7</span>Visualizador de Eigenvectores</h1><div class="lab-subtitle">Laboratorio Interactivo · Diagonalización</div></div></div></header>
-<div class="main">
-  <div class="panel canvas-panel">
-    <div class="panel-head">📈 Visualización — Av = λv<span style="margin-left:auto;font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);" id="coordDisp"></span></div>
-    <div class="canvas-wrap" id="canvasWrap"><canvas id="cv"></canvas></div>
-    <div class="info-strip" id="infoBar"></div>
-  </div>
-  <div class="controls">
-    <!-- Matrix + presets -->
-    <div class="panel">
-      <div class="panel-head">🔢 Matriz A (2×2)</div>
-      <div class="panel-body">
-        <div class="mat-compact" style="margin-bottom:0.5rem;">
-          <span class="mat-bracket">[</span>
-          <div class="mat-grid"><input type="number" id="a11" value="3" step="0.5" oninput="compute()"><input type="number" id="a12" value="5" step="0.5" oninput="compute()"><input type="number" id="a21" value="1" step="0.5" oninput="compute()"><input type="number" id="a22" value="-1" step="0.5" oninput="compute()"></div>
-          <span class="mat-bracket">]</span>
-        </div>
-        <div class="preset-scroll" id="presets"></div>
-        <div class="btn-row">
-          <button class="btn btn-primary" onclick="animateAll()">▶ Animar Av</button>
-          <button class="btn btn-navy" onclick="animateSweep()">🔄 Barrido 360°</button>
-        </div>
-        <div class="checks">
-          <label><input type="checkbox" id="chkGrid" checked onchange="draw()"> Cuadrícula</label>
-          <label><input type="checkbox" id="chkAllVecs" checked onchange="draw()"> Todos los vectores</label>
-          <label><input type="checkbox" id="chkEigenDirs" checked onchange="draw()"> Subespacios propios</label>
-        </div>
-        <div class="drag-hint">Arrastra el vector azul <strong>v</strong> en el gráfico para ver Av en tiempo real.</div>
-      </div>
-    </div>
-    <!-- Eigenvalue results -->
-    <div class="panel">
-      <div class="panel-head">📊 Valores y Vectores Propios</div>
-      <div class="panel-body" id="eigenResults">
-        <div class="context-box">
-          Los <strong>eigenvectores</strong> son las direcciones que <strong>no cambian</strong>
-          bajo la transformación A — solo se escalan por λ.
-          Observa cómo el vector naranja y púrpura mantienen su dirección cuando se aplica A.
-        </div>
-      </div>
-    </div>
-    <!-- Test vector -->
-    <div class="panel">
-      <div class="panel-head">🧪 Vector de prueba v</div>
-      <div class="panel-body" id="testPanel">
-      </div>
+<header class="material-header">
+  <div class="material-header-inner">
+    <div class="material-icon" aria-hidden="true">↗</div>
+    <div>
+      <h1>Direcciones propias</h1>
+      <div class="material-subtitle">Cap 7 · Material interactivo 7.1 · Diagonalización</div>
     </div>
   </div>
-</div>
-<footer class="lab-footer">Álgebra Lineal con Abordaje Tecnológico · Laboratorio 7.2 · Visualizador de Eigenvectores</footer>
+</header>
+
+<main class="material-container">
+<section id="datos"></section><section id="vista" aria-label="Exploración"><div id="fig"></div><div id="res" aria-live="polite"></div></section></main><footer class="material-footer">
+  <strong>Álgebra Lineal: Teoría, ejemplos y materiales interactivos</strong><br>
+  Material 7.1 · Direcciones propias<br>
+  Capítulo 7 · Diagonalización
+</footer>
 
 <script>
-let canvas,ctx,W,H,sc=50,ox,oy;
-let testVec={x:2,y:1}; // draggable
-let dragging=false;
-let eigenData=null;
-let animT=-1; // -1=no anim
-let sweepAngle=-1;
+/* ============================================================
+   BLOQUE COMPARTIDO — Álgebra Lineal: Teoría, ejemplos y materiales interactivos
+   Capítulo 4 · Geometría vectorial
+   Se pega íntegro dentro del <script> de cada material (sin dependencias).
+   Secciones:
+     1. Aritmética racional exacta (BigInt)      fr, fAdd, fSub, fMul, fDiv, fNeg, fAbs, fIsZ, fSgn, fEq, fCmp, fStr, fD, fParen, fNum, parseFrac
+     2. Radicales exactos                          sqrtExact, sqrtStr, fracSqrtStr
+     3. Vectores de fracciones                     vAdd, vSub, vScale, vDot, vNorm2, vCross, vIsZero, vEq, vParallel, vStr
+     4. Validación de entradas                     validateInput, readVecInputs
+     5. Motor de lienzo 3D (proyección ortográfica) Canvas3D
+   ============================================================ */
 
-const PRESETS=[
-  {name:'Libro: A=[3,5;1,-1]',m:[3,5,1,-1],desc:'λ=4,−2'},
-  {name:'Libro: A=[1,7;7,1]',m:[1,7,7,1],desc:'λ=8,−6'},
-  {name:'Simétrica [2,1;1,2]',m:[2,1,1,2],desc:'λ=3,1'},
-  {name:'Rotación 90°',m:[0,-1,1,0],desc:'Sin eigenvalores reales'},
-  {name:'Escala [3,0;0,2]',m:[3,0,0,2],desc:'λ=3,2'},
-  {name:'Cizallamiento [1,1;0,1]',m:[1,1,0,1],desc:'λ=1 (doble)'},
-  {name:'Reflexión y=x',m:[0,1,1,0],desc:'λ=1,−1'},
-  {name:'Proyección eje x',m:[1,0,0,0],desc:'λ=1,0'},
-  {name:'Libro: A=[5,6,-6;...]',m:[5,6,-3,-4],desc:'λ=2,−1 (submatriz)'},
-];
+/* ---------- 1. Aritmética racional exacta ---------- */
+function babs(x){return x<0n?-x:x;}
+function gcd(a,b){a=babs(a);b=babs(b);while(b){[a,b]=[b,a%b];}return a||1n;}
+function fr(n,d){n=BigInt(n);d=(d===undefined)?1n:BigInt(d);if(d===0n)throw new Error('denominador cero');if(n===0n)return{n:0n,d:1n};const g=gcd(n,d);n/=g;d/=g;if(d<0n){n=-n;d=-d;}return{n,d};}
+function fAdd(a,b){const g=gcd(a.d,b.d);const bd=b.d/g;return fr(a.n*bd+b.n*(a.d/g),a.d*bd);}
+function fNeg(a){return{n:-a.n,d:a.d};}
+function fSub(a,b){return fAdd(a,fNeg(b));}
+function fMul(a,b){const g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);return fr((a.n/g1)*(b.n/g2),(a.d/g2)*(b.d/g1));}
+function fDiv(a,b){if(b.n===0n)throw new Error('división por cero');return fMul(a,{n:b.d,d:b.n});}
+function fAbs(a){return{n:babs(a.n),d:a.d};}
+function fIsZ(a){return a.n===0n;}
+function fSgn(a){return a.n>0n?1:(a.n<0n?-1:0);}
+function fEq(a,b){return a.n===b.n&&a.d===b.d;}
+function fCmp(a,b){const l=a.n*b.d,r=b.n*a.d;return l<r?-1:(l>r?1:0);}
+function fStr(f){return f.d===1n?''+f.n:f.n+'/'+f.d;}
+/* Con signo menos tipográfico; entre paréntesis cuando es negativo, para que 8·(−3) no se lea 8·−3 */
+function fD(f){return fStr(f).replace('-','−');}
+function fParen(f){return f.n<0n?'('+fD(f)+')':fD(f);}
+function fNum(f){return Number(f.n)/Number(f.d);}
+/* Decimal aproximado con k cifras, sin ceros finales; se usa SOLO para mostrar «≈» */
+function fDec(f,k){k=(k===undefined)?3:k;const s=fNum(f).toFixed(k).replace(/\.?0+$/,'');return s.replace('-','−').replace('.',',');}
+/* Acepta "1/2", "-3/4", "2", "0.5", "-2,3" (coma decimal), "−3" (menos tipográfico). Devuelve null si no es válido. */
+function parseFrac(s){
+  s=(s==null?'':s).toString().trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s*\/\s*/,'/').replace(/^-\s+/,'-');if(/\s/.test(s))return null;
+  if(s===''||s==='-')return null;
+  let m=s.match(/^(-?\d+)\/(-?\d+)$/);
+  if(m){const d=BigInt(m[2]);if(d===0n)return null;return fr(BigInt(m[1]),d);}
+  if(/^-?\d+$/.test(s))return fr(BigInt(s),1n);
+  m=s.match(/^(-?)(\d*)\.(\d+)$/);
+  if(m){const sg=m[1]==='-'?-1n:1n;const ent=m[2]===''?0n:BigInt(m[2]);const dec=m[3];
+        const den=10n**BigInt(dec.length);return fr(sg*(ent*den+BigInt(dec)),den);}
+  return null;
+}
 
-window.addEventListener('DOMContentLoaded',()=>{canvas=document.getElementById('cv');ctx=canvas.getContext('2d');buildPresets();resize();compute();initEvents();});
-window.addEventListener('resize',()=>{if(canvas){resize();draw();}});
+/* ---------- 2. Radicales exactos ---------- */
+/* Raíz cuadrada entera exacta (BigInt) y descomposición n = a²·b con b libre de cuadrados */
+function bsqrt(n){if(n<0n)throw new Error('raíz de negativo');if(n<2n)return n;/* Newton en BigInt: sin pasar por Number, válido para enteros enormes */let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const y=(x+n/x)>>1n;if(y>=x)break;x=y;}while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x;}
+function sqrtExact(n){ /* n BigInt ≥ 0 → {a,b} con √n = a√b */
+  n=BigInt(n);let a=1n,b=n;
+  /* primero, ¿es cuadrado perfecto? (exacto y rápido para cualquier tamaño) */
+  const r0=bsqrt(b);if(r0*r0===b)return{a:r0,b:1n};
+  /* división de prueba acotada: b queda libre de cuadrados salvo factores primos > 10^5;
+     el resultado a√b sigue siendo exacto, solo puede quedar sin simplificar del todo */
+  for(let p=2n;p*p<=b&&p<=100000n;p++){while(b%(p*p)===0n){b/=p*p;a*=p;}}
+  const r1=bsqrt(b);if(r1*r1===b){a*=r1;b=1n;}
+  return{a,b};
+}
+/* Cadena exacta de √f para f fracción ≥ 0: p. ej. √(8/9) → "2√2/3"; devuelve también si es racional */
+function fracSqrtStr(f){
+  if(f.n<0n)throw new Error('raíz de negativo');
+  if(f.n===0n)return{str:'0',exact:true,rational:true};
+  /* √(n/d) = √(n·d)/d */
+  const nd=f.n*f.d;const {a,b}=sqrtExact(nd);
+  const num=fr(a,f.d); /* a/d */
+  if(b===1n)return{str:fD(num),exact:true,rational:true};
+  /* forma a√b/d */
+  const coef=(num.n===1n)?'':(''+num.n);
+  const str=coef+'√'+b+(num.d===1n?'':'/'+num.d);
+  return{str,exact:true,rational:false};
+}
+/* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');else s=s.replace(/e([+-]?)(\d+)/,function(m,g,d){return'·10^'+(g==='-'?'−':'')+d;});return r.str+' ≈ '+s.replace('.',',');}
 
-function resize(){const w=document.getElementById('canvasWrap'),r=w.getBoundingClientRect();W=r.width;H=r.height;canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ox=W/2;oy=H/2;}
+/* ---------- 3. Vectores de fracciones ---------- */
+function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
+function vSub(u,v){return u.map((x,i)=>fSub(x,v[i]));}
+function vScale(k,u){return u.map(x=>fMul(k,x));}
+function vDot(u,v){return u.reduce((s,x,i)=>fAdd(s,fMul(x,v[i])),fr(0));}
+function vNorm2(u){return vDot(u,u);}
+function vNormNum(u){return Math.sqrt(fNum(vNorm2(u)));}
+function vCross(u,v){return[fSub(fMul(u[1],v[2]),fMul(u[2],v[1])),fSub(fMul(u[2],v[0]),fMul(u[0],v[2])),fSub(fMul(u[0],v[1]),fMul(u[1],v[0]))];}
+function vIsZero(u){return u.every(fIsZ);}
+function vEq(u,v){return u.every((x,i)=>fEq(x,v[i]));}
+/* Paralelos según el capítulo: u = t v o v = t u. Con el vector cero siempre es cierto. */
+function vParallel(u,v){
+  if(vIsZero(u)||vIsZero(v))return true;
+  if(u.length===3){return vIsZero(vCross(u,v));}
+  if(u.length===2){return fIsZ(fSub(fMul(u[0],v[1]),fMul(u[1],v[0])));}
+  /* general: todos los menores 2x2 nulos */
+  for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++)if(!fIsZ(fSub(fMul(u[i],v[j]),fMul(u[j],v[i]))))return false;
+  return true;
+}
+function vStr(u){return'('+u.map(fD).join(', ')+')';}
+function vNum(u){return u.map(fNum);}
+/* Ángulo en grados (solo si ambos no nulos); devuelve null en otro caso */
+function vAngleDeg(u,v){if(vIsZero(u)||vIsZero(v))return null;const d=vDot(u,v);if(fIsZ(d))return 90;if(vParallel(u,v))return fSgn(d)>0?0:180;const c=Math.max(-1,Math.min(1,fNum(d)/(vNormNum(u)*vNormNum(v))));return Math.acos(c)*180/Math.PI;}
 
-function buildPresets(){const g=document.getElementById('presets');PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='preset-pill';b.textContent=p.name;b.onclick=()=>loadPreset(i);g.appendChild(b);});}
+/* ---------- 4. Validación de entradas ---------- */
+/* Marca el campo como inválido si el texto no es un número admitido (vacío y "-" se consideran «en edición») */
+function validateInput(el){const v=parseFrac(el.value);const t=el.value.trim();el.classList.toggle('invalid',v===null&&t!==''&&t!=='-');return v;}
+/* Lee n campos por id; devuelve {vec, ok, faltan:[ids]} — no se calcula nada si ok es false */
+function readVecInputs(ids){const vec=[],faltan=[];ids.forEach(id=>{const el=document.getElementById(id);const v=parseFrac(el.value);if(v===null){faltan.push(id);el.classList.add('invalid');}else{el.classList.remove('invalid');vec.push(v);}});return{vec,ok:faltan.length===0,faltan};}
 
-function loadPreset(i){const m=PRESETS[i].m;document.getElementById('a11').value=m[0];document.getElementById('a12').value=m[1];document.getElementById('a21').value=m[2];document.getElementById('a22').value=m[3];document.querySelectorAll('.preset-pill').forEach((b,j)=>b.classList.toggle('active',j===i));compute();}
-
-function gv(id){return parseFloat(document.getElementById(id).value)||0;}
-function r2(x){return Math.round(x*100)/100;}
-function toS(x,y){return[ox+x*sc,oy-y*sc];}
-
-// ---- COMPUTE EIGENVALUES ----
-function compute(){
-  const a=gv('a11'),b=gv('a12'),c=gv('a21'),d=gv('a22');
-  const tr=a+d, det=a*d-b*c;
-  const disc=tr*tr-4*det;
-  eigenData={a,b,c,d,tr,det,disc,real:disc>=0,l1:null,l2:null,v1:null,v2:null};
-  if(disc>=0){
-    const sq=Math.sqrt(disc);
-    eigenData.l1=(tr+sq)/2;
-    eigenData.l2=(tr-sq)/2;
-    eigenData.v1=getEigenvector(a,b,c,d,eigenData.l1);
-    eigenData.v2=getEigenvector(a,b,c,d,eigenData.l2);
+/* ---------- 5. Motor de lienzo 3D (proyección ortográfica, sin librerías) ---------- */
+/* Uso:
+     const c3 = new Canvas3D(canvasEl, {range: 6});
+     c3.onDraw = (g) => { g.axes(); g.grid(); g.arrow([0,0,0],[3,2,1],'#B22222','u'); g.point([1,2,3],'#000080','P'); g.plane(Q,u,w,'rgba(...)'); g.polyline(pts, color, dash); };
+     c3.draw();  // el arrastre con ratón/teclado (flechas) rota; rueda o +/- hace zoom; el propio motor vuelve a llamar onDraw.
+   Convención: z hacia arriba en pantalla; la cámara gira alrededor del origen (ángulos theta azimutal, phi de elevación).
+*/
+class Canvas3D{
+  constructor(canvas,opts){
+    this.cv=canvas;this.ctx=canvas.getContext('2d');
+    opts=opts||{};
+    this.theta=(opts.theta!==undefined)?opts.theta:-0.6;  /* azimut (rad) */
+    this.phi=(opts.phi!==undefined)?opts.phi:0.45;        /* elevación (rad) */
+    this.range=opts.range||6;                             /* semiancho visible en unidades */
+    this.axisLen=opts.axisLen||this.range;
+    this.gridStep=opts.gridStep||1;
+    this.onDraw=null;
+    this.font=opts.font||"'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif";
+    this._drag=null;
+    const el=canvas;
+    el.style.touchAction='none';
+    el.addEventListener('pointerdown',e=>{this._drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);});
+    el.addEventListener('pointermove',e=>{if(!this._drag)return;const dx=e.clientX-this._drag.x,dy=e.clientY-this._drag.y;this.theta-=dx*0.008;this.phi=Math.max(-1.5,Math.min(1.5,this.phi+dy*0.008));this._drag={x:e.clientX,y:e.clientY};this.draw();});
+    el.addEventListener('pointerup',()=>{this._drag=null;});
+    el.addEventListener('pointercancel',()=>{this._drag=null;});
+    el.addEventListener('wheel',e=>{e.preventDefault();this.range=Math.max(1,Math.min(60,this.range*(e.deltaY>0?1.1:0.9)));this.draw();},{passive:false});
+    /* teclado: flechas rotan, + y − acercan/alejan, 0 reinicia */
+    if(!el.hasAttribute('tabindex'))el.setAttribute('tabindex','0');
+    if(!el.hasAttribute('role'))el.setAttribute('role','img');
+    el.addEventListener('keydown',e=>{
+      const k=e.key;let h=true;
+      if(k==='ArrowLeft')this.theta+=0.1;else if(k==='ArrowRight')this.theta-=0.1;
+      else if(k==='ArrowUp')this.phi=Math.min(1.5,this.phi+0.1);else if(k==='ArrowDown')this.phi=Math.max(-1.5,this.phi-0.1);
+      else if(k==='+'||k==='=')this.range=Math.max(1,this.range*0.9);else if(k==='-'||k==='_')this.range=Math.min(60,this.range*1.1);
+      else if(k==='0'){this.theta=-0.6;this.phi=0.45;}
+      else h=false;
+      if(h){e.preventDefault();this.draw();}
+    });
+    this._ro=null;
+    if(typeof ResizeObserver!=='undefined'){this._ro=new ResizeObserver(()=>this.draw());this._ro.observe(el);}
   }
-  updateEigenDisplay();
-  updateTestPanel();
-  draw();
-}
-
-function getEigenvector(a,b,c,d,lambda){
-  // Solve (A-λI)v=0
-  const r1=[a-lambda,b],r2c=[c,d-lambda];
-  // Pick non-zero row
-  if(Math.abs(r1[0])>1e-10) return normalize([-r1[1],r1[0]]);
-  if(Math.abs(r1[1])>1e-10) return normalize([r1[1],-r1[0]]);
-  if(Math.abs(r2c[0])>1e-10) return normalize([-r2c[1],r2c[0]]);
-  if(Math.abs(r2c[1])>1e-10) return normalize([r2c[1],-r2c[0]]);
-  return [1,0]; // fallback
-}
-
-function normalize(v){const n=Math.sqrt(v[0]*v[0]+v[1]*v[1]);return n>1e-10?[v[0]/n,v[1]/n]:v;}
-
-function Av(x,y){return[eigenData.a*x+eigenData.b*y, eigenData.c*x+eigenData.d*y];}
-
-// ---- EIGEN DISPLAY ----
-function updateEigenDisplay(){
-  const e=eigenData;
-  const box=document.getElementById('eigenResults');
-  let html=`<div class="context-box">Los <strong>eigenvectores</strong> son las direcciones que <strong>no cambian</strong> bajo A — solo se escalan por λ.</div>`;
-  html+=`<div style="font-family:var(--font-mono);font-size:0.78rem;margin-bottom:0.5rem;">det(A−λI) = λ² − ${r2(e.tr)}λ + ${r2(e.det)} = 0</div>`;
-  html+=`<div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem;">Discriminante: ${r2(e.tr)}² − 4·${r2(e.det)} = ${r2(e.disc)}</div>`;
-  if(!e.real){
-    html+=`<div class="eigen-card" style="border-left-color:var(--text-muted);background:rgba(0,0,0,0.03);">
-      <div class="elabel" style="color:var(--text-muted);">Sin eigenvalores reales</div>
-      <div>Discriminante < 0 → eigenvalores complejos conjugados</div>
-      <div>La matriz rota vectores sin preservar ninguna dirección real.</div>
-    </div>`;
-  } else {
-    html+=`<div class="eigen-card e1">
-      <div class="elabel">λ₁ = ${r2(e.l1)}</div>
-      <div>v₁ = (${r2(e.v1[0])}, ${r2(e.v1[1])})</div>
-      <div style="font-size:0.7rem;color:var(--text-muted);">Av₁ = ${r2(e.l1)}·v₁ ${e.l1>0?'(misma dirección)':e.l1<0?'(dirección opuesta)':'(se anula)'}</div>
-    </div>`;
-    html+=`<div class="eigen-card e2">
-      <div class="elabel">λ₂ = ${r2(e.l2)}</div>
-      <div>v₂ = (${r2(e.v2[0])}, ${r2(e.v2[1])})</div>
-      <div style="font-size:0.7rem;color:var(--text-muted);">Av₂ = ${r2(e.l2)}·v₂ ${e.l2>0?'(misma dirección)':e.l2<0?'(dirección opuesta)':'(se anula)'}</div>
-    </div>`;
-    // Diagonalizable?
-    const diag=(Math.abs(e.l1-e.l2)>1e-10)?'Sí (eigenvalores distintos)':'Verificar multiplicidades geométricas';
-    html+=`<div style="font-size:0.73rem;color:var(--text-secondary);margin-top:0.3rem;">¿Diagonalizable? ${diag}</div>`;
+  /* proyección: rotación por theta alrededor de z, luego elevación phi; ortográfica */
+  proj(p){
+    const [x,y,z]=p;const ct=Math.cos(this.theta),st=Math.sin(this.theta),cp=Math.cos(this.phi),sp=Math.sin(this.phi);
+    const x1=x*ct-y*st, y1=x*st+y*ct;           /* giro alrededor de z */
+    const X=x1;                                   /* horizontal de pantalla */
+    const Y=z*cp - y1*sp;                         /* vertical de pantalla (z arriba) */
+    const depth=y1*cp + z*sp;                     /* hacia el observador (mayor = más cerca) */
+    return{X,Y,depth};
   }
-  box.innerHTML=html;
-}
-
-function updateTestPanel(){
-  const e=eigenData;
-  const[avx,avy]=Av(testVec.x,testVec.y);
-  const normV=Math.sqrt(testVec.x**2+testVec.y**2);
-  const normAv=Math.sqrt(avx**2+avy**2);
-  // Check if parallel to v (is it an eigenvector?)
-  let isEigen=false,lambdaEst=null;
-  if(normV>0.01){
-    const cross=testVec.x*avy-testVec.y*avx;
-    if(Math.abs(cross)<0.1*normV*normAv+0.01){
-      isEigen=true;
-      lambdaEst=normV>0.01?(normAv/normV)*(testVec.x*avx+testVec.y*avy>0?1:-1):0;
-    }
+  toScreen(p){const q=this.proj(p);const W=this.W,H=this.H;const s=Math.min(W,H)/(2*this.range);return[W/2+q.X*s,H/2-q.Y*s,q.depth];}
+  _prep(){
+    const cv=this.cv;const rect=cv.getBoundingClientRect();const dpr=window.devicePixelRatio||1;
+    const W=Math.max(50,Math.round(rect.width)),H=Math.max(50,Math.round(rect.height));
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+    this.W=W;this.H=H;this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.ctx.clearRect(0,0,W,H);
   }
-  let html=`<div style="font-family:var(--font-mono);font-size:0.8rem;line-height:1.8;">`;
-  html+=`<div><span style="color:var(--navy);font-weight:700;">v</span> = (${r2(testVec.x)}, ${r2(testVec.y)})</div>`;
-  html+=`<div><span style="color:var(--brick);font-weight:700;">Av</span> = (${r2(avx)}, ${r2(avy)})</div>`;
-  html+=`<div>‖v‖ = ${r2(normV)}</div>`;
-  html+=`<div>‖Av‖ = ${r2(normAv)}</div>`;
-  if(isEigen){
-    html+=`<div style="margin-top:0.3rem;padding:0.3rem 0.5rem;background:rgba(34,139,34,0.1);border-radius:4px;color:var(--forest);font-weight:700;">✓ ¡Es eigenvector! Av ≈ ${r2(lambdaEst)}·v</div>`;
-  } else {
-    html+=`<div style="margin-top:0.3rem;padding:0.3rem 0.5rem;background:rgba(178,34,34,0.06);border-radius:4px;color:var(--text-muted);">✗ No es eigenvector (Av cambia la dirección de v)</div>`;
+  draw(){this._prep();if(this.onDraw)this.onDraw(this);}
+  /* --- primitivas --- */
+  line(p,q,color,width,dash){const c=this.ctx;const [x1,y1]=this.toScreen(p),[x2,y2]=this.toScreen(q);c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+  polyline(pts,color,width,dash,close){const c=this.ctx;c.save();c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});if(close)c.closePath();c.stroke();c.restore();}
+  polygon(pts,fill,stroke){const c=this.ctx;c.save();c.beginPath();pts.forEach((p,i)=>{const [x,y]=this.toScreen(p);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();}c.restore();}
+  text(p,label,color,dx,dy,font){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color||'#1E1E1E';c.font=font||('bold 13px '+this.font);c.textAlign='center';c.textBaseline='middle';c.fillText(label,x+(dx||0),y+(dy||0));c.restore();}
+  point(p,color,label,r){const c=this.ctx;const [x,y]=this.toScreen(p);c.save();c.fillStyle=color;c.beginPath();c.arc(x,y,r||4.5,0,2*Math.PI);c.fill();c.restore();if(label)this.text(p,label,color,12,-10);}
+  arrow(from,to,color,label,width,dash){
+    const c=this.ctx;const [x1,y1]=this.toScreen(from),[x2,y2]=this.toScreen(to);
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<0.5){this.point(from,color,label,3);return;}
+    const ang=Math.atan2(dy,dx),head=Math.min(12,len*0.35);
+    c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=width||2.5;c.lineCap='round';if(dash)c.setLineDash(dash);
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-head*Math.cos(ang),y2-head*Math.sin(ang));c.stroke();
+    c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(ang-0.4),y2-head*Math.sin(ang-0.4));c.lineTo(x2-head*Math.cos(ang+0.4),y2-head*Math.sin(ang+0.4));c.closePath();c.fill();c.restore();
+    if(label)this.text(to,label,color,14*Math.cos(ang-0.6)+0,14*Math.sin(ang-0.6)-4);
   }
-  html+=`</div>`;
-  document.getElementById('testPanel').innerHTML=html;
-}
-
-// ---- DRAWING ----
-function draw(){
-  ctx.clearRect(0,0,W,H);
-  const e=eigenData;
-  drawGrid();
-  drawEigenspaces(e);
-  drawAllVectors(e);
-  drawTestVector(e);
-  updateInfoStrip(e);
-  updateTestPanel();
-}
-
-function drawGrid(){
-  if(!document.getElementById('chkGrid').checked)return;
-  ctx.save();ctx.strokeStyle='rgba(0,0,0,0.04)';ctx.lineWidth=1;
-  const N=Math.ceil(Math.max(W,H)/sc/2)+2;
-  for(let i=-N;i<=N;i++){const x=ox+i*sc;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-  for(let j=-N;j<=N;j++){const y=oy+j*sc;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-  ctx.strokeStyle='rgba(0,0,0,0.15)';
-  ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(W,oy);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,H);ctx.stroke();
-  ctx.fillStyle='rgba(0,0,0,0.2)';ctx.font='500 9px "JetBrains Mono",monospace';ctx.textAlign='center';
-  for(let i=-N;i<=N;i++){if(!i)continue;ctx.fillText(i,ox+i*sc,oy+12);}
-  ctx.textAlign='right';for(let j=-N;j<=N;j++){if(!j)continue;ctx.fillText(j,ox-4,oy-j*sc+4);}
-  ctx.restore();
-}
-
-function drawEigenspaces(e){
-  if(!e.real||!document.getElementById('chkEigenDirs').checked)return;
-  const L=Math.max(W,H);
-  ctx.save();ctx.lineWidth=1.5;ctx.setLineDash([8,5]);
-  if(e.v1){ctx.strokeStyle='rgba(230,126,34,0.35)';ctx.beginPath();ctx.moveTo(ox-e.v1[0]*L,oy+e.v1[1]*L);ctx.lineTo(ox+e.v1[0]*L,oy-e.v1[1]*L);ctx.stroke();}
-  if(e.v2){ctx.strokeStyle='rgba(142,68,173,0.35)';ctx.beginPath();ctx.moveTo(ox-e.v2[0]*L,oy+e.v2[1]*L);ctx.lineTo(ox+e.v2[0]*L,oy-e.v2[1]*L);ctx.stroke();}
-  // Labels
-  ctx.setLineDash([]);ctx.font='700 11px "Source Sans 3",sans-serif';
-  if(e.v1){ctx.fillStyle='rgba(230,126,34,0.6)';const p=toS(e.v1[0]*4.5,e.v1[1]*4.5);ctx.fillText('V_{λ₁}',p[0]+8,p[1]-5);}
-  if(e.v2){ctx.fillStyle='rgba(142,68,173,0.6)';const p=toS(e.v2[0]*4.5,e.v2[1]*4.5);ctx.fillText('V_{λ₂}',p[0]+8,p[1]-5);}
-  ctx.restore();
-}
-
-function drawAllVectors(e){
-  if(!e.real||!document.getElementById('chkAllVecs').checked)return;
-  // Draw a fan of vectors and their images to show which change direction
-  ctx.save();
-  const N=24;
-  for(let i=0;i<N;i++){
-    const ang=i/N*Math.PI*2;
-    const vx=Math.cos(ang)*2,vy=Math.sin(ang)*2;
-    const[ax,ay]=Av(vx,vy);
-    // Original: light gray
-    drawThinArrow(0,0,vx,vy,'rgba(0,0,0,0.08)',1);
-    // Image: light blue
-    drawThinArrow(0,0,ax,ay,'rgba(90,138,168,0.15)',1);
+  axes(len){len=len||this.axisLen||this.range;const col='#8a8a8a';
+    this.line([-len,0,0],[len,0,0],col,1);this.line([0,-len,0],[0,len,0],col,1);this.line([0,0,-len],[0,0,len],col,1);
+    this.arrow([0,0,0],[len,0,0],col,'',1.2);this.arrow([0,0,0],[0,len,0],col,'',1.2);this.arrow([0,0,0],[0,0,len],col,'',1.2);
+    const f='italic 13px '+this.font;this.text([len,0,0],'x','#555',10,8,f);this.text([0,len,0],'y','#555',10,8,f);this.text([0,0,len],'z','#555',10,-8,f);
+    /* marcas unitarias */
+    /* marcas cada «paso» unidades, nunca más de ~12 por semieje (evita miles de primitivas con rangos grandes) */
+    const st=this.niceStep(len);const c=this.ctx;c.save();c.fillStyle='#9a9a9a';for(let i=-Math.floor(len/st)*st;i<=len;i+=st){if(i===0)continue;[[i,0,0],[0,i,0],[0,0,i]].forEach(p=>{const[x,y]=this.toScreen(p);c.beginPath();c.arc(x,y,1.5,0,2*Math.PI);c.fill();});}c.restore();
   }
-  ctx.restore();
-}
-
-function drawThinArrow(fx,fy,tx,ty,color,w){
-  const[sx,sy]=toS(fx,fy),[ex,ey]=toS(tx,ty);
-  ctx.strokeStyle=color;ctx.lineWidth=w;
-  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
-}
-
-function drawTestVector(e){
-  // v (blue, draggable)
-  const vx=testVec.x,vy=testVec.y;
-  drawArrow(0,0,vx,vy,'#2980B9',2.5,null,'v');
-  // Av (red)
-  const t=animT>=0?animT:1;
-  const[avx,avy]=Av(vx,vy);
-  const cx=vx+(avx-vx)*t, cy=vy+(avy-vy)*t;
-  drawArrow(0,0,cx,cy,'#C0392B',2.5,null,'Av');
-  // Eigenvectors
-  if(e.real&&e.v1){
-    const s1=3;
-    drawArrow(0,0,e.v1[0]*s1,e.v1[1]*s1,'#E67E22',2,null,'v₁');
-    const[av1x,av1y]=Av(e.v1[0]*s1,e.v1[1]*s1);
-    const t1=animT>=0?animT:1;
-    const e1x=e.v1[0]*s1+(av1x-e.v1[0]*s1)*t1;
-    const e1y=e.v1[1]*s1+(av1y-e.v1[1]*s1)*t1;
-    drawArrow(0,0,e1x,e1y,'#E67E22',1.5,[5,3],'Av₁');
+  /* paso «bonito» (1, 2, 5, 10, …) tal que haya como máximo unas 12 divisiones por semieje */
+  niceStep(len){if(!(len>12))return 1;const raw=len/12,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,5,10]){if(m*p>=raw)return m*p;}return 10*p;}
+  grid(n,step){n=n||Math.floor(this.axisLen||this.range);step=step||this.niceStep(n);const col='rgba(0,0,0,0.07)';const m=Math.floor(n/step)*step;for(let i=-m;i<=m+1e-9;i+=step){this.line([i,-m,0],[i,m,0],col,1);this.line([-m,i,0],[m,i,0],col,1);}}
+  /* paralelogramo determinado por u y v desde el origen o desde base */
+  parallelogram(u,v,fill,stroke,base){base=base||[0,0,0];const a=base,b=[base[0]+u[0],base[1]+u[1],base[2]+u[2]],d=[base[0]+v[0],base[1]+v[1],base[2]+v[2]],c=[b[0]+v[0],b[1]+v[1],b[2]+v[2]];this.polygon([a,b,c,d],fill,stroke);}
+  /* paralelepípedo u, v, w: seis caras ordenadas por profundidad */
+  parallelepiped(u,v,w,fill,stroke){
+    const P=(a,b,c)=>[a*u[0]+b*v[0]+c*w[0],a*u[1]+b*v[1]+c*w[1],a*u[2]+b*v[2]+c*w[2]];
+    const faces=[[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]];
+    faces.map(f=>({f,d:f.reduce((s,p)=>s+this.proj(p).depth,0)/4})).sort((a,b)=>a.d-b.d).forEach(o=>this.polygon(o.f,fill,stroke));
   }
-  if(e.real&&e.v2){
-    const s2=3;
-    drawArrow(0,0,e.v2[0]*s2,e.v2[1]*s2,'#8E44AD',2,null,'v₂');
-    const[av2x,av2y]=Av(e.v2[0]*s2,e.v2[1]*s2);
-    const t2=animT>=0?animT:1;
-    const e2x=e.v2[0]*s2+(av2x-e.v2[0]*s2)*t2;
-    const e2y=e.v2[1]*s2+(av2y-e.v2[1]*s2)*t2;
-    drawArrow(0,0,e2x,e2y,'#8E44AD',1.5,[5,3],'Av₂');
-  }
-  // Dot at tip of v for dragging
-  const[sx,sy]=toS(vx,vy);
-  ctx.save();ctx.fillStyle='#2980B9';ctx.beginPath();ctx.arc(sx,sy,6,0,Math.PI*2);ctx.fill();ctx.restore();
+  /* trozo de plano X = Q + s u + r w, con s, r en [-k, k] */
+  plane(Q,u,w,fill,stroke,k){k=k||2;const P=(s,r)=>[Q[0]+s*u[0]+r*w[0],Q[1]+s*u[1]+r*w[1],Q[2]+s*u[2]+r*w[2]];this.polygon([P(-k,-k),P(k,-k),P(k,k),P(-k,k)],fill,stroke);}
+  /* recta X = P + t v, t en [-k, k] */
+  lineParam(P,v,color,width,k){k=k||6;const A=[P[0]-k*v[0],P[1]-k*v[1],P[2]-k*v[2]],B=[P[0]+k*v[0],P[1]+k*v[1],P[2]+k*v[2]];this.line(A,B,color,width||2);}
 }
+;(()=>{
+'use strict';
+const $=id=>document.getElementById(id),put=(id,s)=>$(id).innerHTML=s,box=(t,s)=>'<div class="material-box"><h2>'+t+'</h2>'+s+'</div>',p=s=>'<p>'+s+'</p>',math=s=>'<div class="material-math">'+s+'</div>',note=s=>'<p class="material-note">'+s+'</p>',msg=(s,g=false)=>'<p class="material-'+(g?'good':'bad')+'">'+s+'</p>',line=s=>'<div class="material-line">'+s+'</div>',btn=(id,s,main=false)=>'<button id="'+id+'" '+(main?'class="material-primary"':'')+'>'+s+'</button>',opt=(id,l,a)=>'<label for="'+id+'">'+l+'</label><select id="'+id+'">'+a.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')+'</select>',click=(id,f)=>$(id).onclick=f;
+const instructions=note('Use enteros, fracciones o decimales con coma. Máximo 16 caracteres por entrada.'),
+N=(n,f)=>Array.from({length:n},(_,i)=>f(i)),grid=(id,n,vals,label)=>'<div class="material-grid" style="--n:'+n+'">'+vals.map((v,i)=>'<input type="text" autocomplete="off" aria-label="'+label+' '+(Math.floor(i/n)+1)+', columna '+(i%n+1)+'" id="'+id+i+'" value="'+v+'">').join('')+'</div>',
+Z=fr(0),U=fr(1),T=fr(2),add=fAdd,sub=fSub,mul=fMul,div=fDiv,neg=fNeg,zero=fIsZ,F=fD,D=fNum,eq=fEq,sq=x=>mul(x,x),V=a=>'('+a.map(F).join(', ')+')',M=a=>'['+a.map(V).join(' · ')+']',tr=a=>a[0].map((_,i)=>a.map(r=>r[i])),mv=(a,v)=>a.map(r=>vDot(r,v)),mm=(a,b)=>a.map(r=>mv(tr(b),r)),me=(a,b)=>a.every((r,i)=>vEq(r,b[i])),diag=d=>d.map((x,i)=>d.map((_,j)=>i===j?x:Z)),dot=vDot,scale=vScale,det2=(a,b)=>sub(mul(a[0],b[1]),mul(a[1],b[0])),norm=vNorm2;
+function read(id){let s=$(id).value.trim(),x=s.length<=16&&parseFrac(s.replace(/^\+(?=\d)/,''));if(!x)throw Error('Revise '+$(id).getAttribute('aria-label')+'. Escriba un número válido con denominador distinto de cero.');return x}
+const vec=(id,n)=>N(n,i=>read(id+i)),mat=(id,n)=>N(n,i=>N(n,j=>read(id+(i*n+j)))),set=(id,a)=>a.forEach((v,i)=>$(id+i).value=v),safe=f=>{try{f()}catch(e){if(!e.message.startsWith('Revise'))throw e;put('res',box('Datos pendientes',msg(e.message)));if($('cv'))$('cv').getContext('2d').clearRect(0,0,$('cv').width,$('cv').height)}};
+function root(x){if(x.n<0n)return null;let a=bsqrt(x.n),b=bsqrt(x.d);return a*a===x.n&&b*b===x.d?fr(a,b):null}
+const rad=x=>root(x)?F(root(x)):'√('+F(x)+')',half=x=>div(x,T),dec=x=>x.toLocaleString('es-CR',{maximumSignificantDigits:5,useGrouping:false}).replace('.',',');
+function roots(A){let [[a,b],[c,d]]=A,h=half(add(a,d)),k=sub(sq(h),det2(...A)),r=root(k);return {h,k,r,list:r?(zero(r)?[h]:[add(h,r),sub(h,r)]):[]}}
+function direction(A,l){for(let i=0;i<2;i++){let u=A[i].slice();u[i]=sub(u[i],l);if(!vIsZero(u))return [neg(u[1]),u[0]]}return null}
 
-function drawArrow(fx,fy,tx,ty,color,width,dash,label){
-  const[sx,sy]=toS(fx,fy),[ex,ey]=toS(tx,ty);
-  const dx=ex-sx,dy=ey-sy,len=Math.sqrt(dx*dx+dy*dy);
-  if(len<2)return;
-  ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';
-  if(dash)ctx.setLineDash(dash);
-  const hl=Math.min(12,len*0.22),ang=Math.atan2(dy,dx);
-  ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex-hl*Math.cos(ang),ey-hl*Math.sin(ang));ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-hl*Math.cos(ang-0.35),ey-hl*Math.sin(ang-0.35));ctx.lineTo(ex-hl*Math.cos(ang+0.35),ey-hl*Math.sin(ang+0.35));ctx.closePath();ctx.fill();
-  if(label){ctx.font='700 11px "Source Sans 3",sans-serif';const off=15;ctx.fillText(label,ex+off*Math.cos(ang-0.5),ey+off*Math.sin(ang-0.5));}
-  ctx.restore();
+let zoom=1,span=4,draw=()=>{},pos;
+function setup(title,hint){
+put('fig','<h2>'+title+'</h2><canvas id="cv" tabindex="0" role="img" aria-label="'+title+'. '+hint+'"></canvas>'+line(btn('minus','Alejar −')+btn('plus','Acercar +')+btn('fit','Ajustar'))+'<div id="esc" class="material-note"></div>'+note(hint));
+function z(f){zoom=f?Math.max(1/64,Math.min(64,zoom*f)):1;draw()}
+click('plus',()=>z(2));click('minus',()=>z(.5));click('fit',()=>z(0));
+$('cv').addEventListener('keydown',e=>{if(['+','=','-','0'].includes(e.key)){e.preventDefault();z(e.key==='0'?0:e.key==='-'?.5:2)}});
+new ResizeObserver(()=>draw()).observe($('cv'))
 }
+function plane(){
+let c=$('cv'),w=c.clientWidth,h=c.clientHeight,k=c.getContext('2d');c.width=w*2;c.height=h*2;k.scale(2,2);
+let ox=w/2,oy=h/2,s=Math.min(ox,oy)*zoom/span,x=a=>ox+a*s,y=a=>oy-a*s;
+pos=(a,b)=>[(a-ox)/s,(oy-b)/s];
+function seg(a,b,color,width=1,dash=[]){k.strokeStyle=color;k.lineWidth=width;k.setLineDash(dash);k.beginPath();k.moveTo(x(a[0]),y(a[1]));k.lineTo(x(b[0]),y(b[1]));k.stroke();k.setLineDash([])}
+function point(a,color,r=4){k.fillStyle=color;k.beginPath();k.arc(x(a[0]),y(a[1]),r,0,2*Math.PI);k.fill()}
+function label(t,a,b,color='navy'){k.font='bold 14px Segoe UI, sans-serif';k.lineWidth=4;k.strokeStyle='white';k.strokeText(t,a,b);k.fillStyle=color;k.fillText(t,a,b)}
+let raw=42/s,e=10**Math.floor(Math.log10(raw)),step=[1,2,5,10].find(n=>e*n>=raw)*e,X=ox/s,Y=oy/s;
+for(let i=-Math.floor(X/step);i<=X/step;i++)seg([i*step,-Y],[i*step,Y],i?'#d5dcea':'#525973');
+for(let i=-Math.floor(Y/step);i<=Y/step;i++)seg([-X,i*step],[X,i*step],i?'#d5dcea':'#525973');
+label('x',w-15,oy-8);label('y',ox+7,15);label('0',ox-15,oy+17);
+let size=step>=1e5||step<.001?step.toExponential(0).replace('e+',' × 10^').replace('e',' × 10^'):dec(step);
+$('esc').textContent='Cada cuadro representa '+size+' unidades en ambos ejes. Zoom × '+dec(zoom)+'.';
+function axis(a,col,style=[6,5],o=[0,0],width=1.7){let n=Math.hypot(...a),t=(X+Y+Math.hypot(...o))*2/n;seg(o.map((x,i)=>x-t*a[i]),o.map((x,i)=>x+t*a[i]),col,width,style)}
+return {k,w,h,x,y,s,X,Y,seg,point,label,axis}}
 
-function updateInfoStrip(e){
-  document.getElementById('infoBar').innerHTML=`
-    <div class="info-item"><span class="il">det(A)=</span><span class="iv">${r2(e.det)}</span></div>
-    <div class="info-item"><span class="il">tr(A)=</span><span class="iv">${r2(e.tr)}</span></div>
-    <div class="info-item"><span class="il">λ₁=</span><span class="iv" style="color:var(--eigen1)">${e.real?r2(e.l1):'complejo'}</span></div>
-    <div class="info-item"><span class="il">λ₂=</span><span class="iv" style="color:var(--eigen2)">${e.real?r2(e.l2):'complejo'}</span></div>
-    <div class="info-item"><span class="il">Disc=</span><span class="iv">${r2(e.disc)}</span></div>
-    <div class="info-item"><span class="il">v=</span><span class="iv" style="color:#2980B9">(${r2(testVec.x)},${r2(testVec.y)})</span></div>
-  `;
-}
+const cases=[
+['Dos rectas · 4 y −2',3,5,1,-1,2,1],['Simétrica · 8 y −6',1,7,7,1,1,1],['Proyección sobre x',1,0,0,0,0,1],['Matriz nula',0,0,0,0,1,2],['Identidad',1,0,0,1,2,1],['Cizalla',1,1,0,1,1,0],['Giro de 90°',0,-1,1,0,1,1],['Casi paralelos',5,0,0,'5,5',2,1],['Valores irracionales',0,2,1,0,1,1]];
+put('datos',box('¿Vuelve a la misma recta?',opt('preset','Explore un ejemplo',cases.map(a=>a[0]))+'<h3>Matriz A</h3>'+grid('a',2,[3,5,1,-1],'A, fila')+'<h3>Vector v</h3>'+grid('v',2,[2,1],'v, fila')+instructions+'<div id="dirs"></div>'+note('Pruebe una dirección o arrastre en la figura. Compare el sentido y el tamaño de las flechas.')));
+setup('El vector y su imagen','Use las flechas para mover v en pasos de 1/4. Use +, − y 0 para el zoom.');
+$('cv').style.touchAction='none';
+function refresh(){draw=()=>{};put('dirs','');safe(()=>{
+let A=mat('a',2),v=vec('v',2),u=mv(A,v),{h,k,r,list}=roots(A),arr=list.map(l=>direction(A,l)),all=arr[0]===null,ds=all?[[U,Z],[Z,U]]:arr;
+let info=all?'Toda recta por el origen es invariante.':k.n<0?'No hay rectas propias reales.':r?'Rectas propias · '+ds.map((a,i)=>V(a)+' con λ = '+F(list[i])).join(' y '):'Las pendientes corresponden a λ = '+F(h)+' ± '+rad(k)+'. Los botones exactos requieren coordenadas racionales.';
+put('dirs',line(ds.map((a,i)=>btn('dir'+i,all?'Eje '+(i?'y':'x'):'Probar λ = '+F(list[i]))).join('')));
+ds.forEach((a,i)=>click('dir'+i,()=>{let b=a.map(x=>x.n*(a[0].d*a[1].d/x.d)),g=gcd(...b);let vals=b.map(x=>String(x/g));if(vals.some(x=>x.length>16)){put('dirs',msg('La dirección exacta excede el tamaño de entrada.'));return}set('v',vals);zoom=1;refresh()}));
+let yes=!vIsZero(v)&&zero(det2(v,u)),l=yes?div(dot(u,v),norm(v)):null;
+let why=vIsZero(v)?'El vector cero no es propio por definición.':!yes?'No es vector propio. Las columnas v y Av son independientes.':'Es vector propio. λ = '+F(l)+'. '+(zero(l)?'Av es cero y carece de dirección.':l.n<0?'El sentido se invierte.':'Se conserva el sentido.');
+put('res',box('Compruebe la relación',math('v = '+V(v)+'<br>Av = '+V(u)+'<br>det[v, Av] = '+F(det2(v,u)))+msg(why,yes)+p(info)+note('Azul continuo · v. Rojo discontinuo · Av. Verde · rectas propias. Si coinciden, se superponen.')));
+let nv=vNum(v),nu=vNum(u),lines=all?[]:ds.map(vNum);
+if(!r&&k.n>0)lines=[1,-1].map(j=>[D(A[0][1]),D(sub(h,A[0][0]))+j*Math.sqrt(D(k))]);
+if(!$('cv').hasPointerCapture(pointer))span=Math.max(1,...nv.map(Math.abs),...nu.map(Math.abs))*1.32;
+draw=()=>{let {seg,axis,point,label,s,X,Y,x,y,w,h} =plane(),warn=[];
+lines.forEach(a=>axis(a,'#1B701B'));
+function arrow(a,t,col,red){let len=Math.hypot(...a);if(!len)return;
+seg([0,0],a,col,red?3:5,red?[7,4]:[]);
+if(Math.abs(a[0])>X||Math.abs(a[1])>Y){warn.push(t+' fuera de vista');return}
+if(len*s<5){warn.push(t+' por debajo de la escala');return}
+let [m,n]=a.map(z=>z/len),d=Math.min(11/s,len*.5);
+for(let j of [-.5,.5])seg(a,[a[0]-d*(m+j*n),a[1]-d*(n-j*m)],col,3);
+label(t,Math.min(w-26,Math.max(4,x(a[0])+5)),Math.min(h-4,Math.max(15,y(a[1])+(red?-9:18))),col)}
+arrow(nv,'v','navy',false);arrow(nu,'Av','#ac2020',true);if(vIsZero(u))point([0,0],'#ac2020',5);
+if(warn.length)$('esc').textContent+=' '+warn.join(' · ')+'.'};draw()
+})}
+let pointer=0,c=$('cv');$('preset').onchange=()=>{let a=cases[+$('preset').value];set('a',a.slice(1,5));set('v',a.slice(5));zoom=1;refresh()};
+$('datos').oninput=e=>{if(e.target.tagName==='INPUT')refresh()};
+c.addEventListener('keydown',e=>{let i=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].indexOf(e.key);if(i<0)return;e.preventDefault();safe(()=>{let id='v'+(i>>1),v=F(add(read(id),fr(i%2?1:-1,4)));if(v.length<=16)$(id).value=v;refresh()})});
+function move(e){if(!pos)return;set('v',pos(e.offsetX,e.offsetY).map(x=>String(Math.round(x*4)/4).replace('.',',')));refresh()}
+c.onpointerdown=e=>{pointer=e.pointerId;c.setPointerCapture(pointer);move(e)};c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId))move(e)};c.onlostpointercapture=refresh;refresh();
 
-// ---- ANIMATIONS ----
-function animateAll(){
-  if(animT>=0)return;
-  animT=0;
-  const dur=900,start=performance.now();
-  function tick(now){
-    const t=Math.min((now-start)/dur,1);
-    animT=t<0.5?2*t*t:(1-Math.pow(-2*t+2,2)/2);
-    draw();
-    if(t<1)requestAnimationFrame(tick);
-    else{animT=-1;draw();}
-  }
-  requestAnimationFrame(tick);
-}
-
-function animateSweep(){
-  if(sweepAngle>=0)return;
-  sweepAngle=0;
-  const dur=3000,start=performance.now();
-  const origV={...testVec};
-  function tick(now){
-    const t=Math.min((now-start)/dur,1);
-    const ang=t*Math.PI*2;
-    testVec.x=2*Math.cos(ang);
-    testVec.y=2*Math.sin(ang);
-    draw();
-    if(t<1)requestAnimationFrame(tick);
-    else{testVec={...origV};sweepAngle=-1;draw();}
-  }
-  requestAnimationFrame(tick);
-}
-
-// ---- INTERACTION ----
-function initEvents(){
-  canvas.addEventListener('mousemove',e=>{
-    const r=canvas.getBoundingClientRect();
-    const mx=e.clientX-r.left,my=e.clientY-r.top;
-    const wx=(mx-ox)/sc,wy=(oy-my)/sc;
-    document.getElementById('coordDisp').textContent=`(${wx.toFixed(1)}, ${wy.toFixed(1)})`;
-    if(dragging){testVec.x=Math.round(wx*4)/4;testVec.y=Math.round(wy*4)/4;draw();}
-  });
-  canvas.addEventListener('mousedown',e=>{
-    const r=canvas.getBoundingClientRect();
-    const mx=e.clientX-r.left,my=e.clientY-r.top;
-    const[sx,sy]=toS(testVec.x,testVec.y);
-    if(Math.sqrt((mx-sx)**2+(my-sy)**2)<20)dragging=true;
-  });
-  canvas.addEventListener('mouseup',()=>{dragging=false;});
-  canvas.addEventListener('mouseleave',()=>{dragging=false;});
-  // Touch
-  canvas.addEventListener('touchstart',e=>{
-    const r=canvas.getBoundingClientRect();const t=e.touches[0];
-    const mx=t.clientX-r.left,my=t.clientY-r.top;
-    const[sx,sy]=toS(testVec.x,testVec.y);
-    if(Math.sqrt((mx-sx)**2+(my-sy)**2)<30){dragging=true;e.preventDefault();}
-  },{passive:false});
-  canvas.addEventListener('touchmove',e=>{
-    if(!dragging)return;e.preventDefault();
-    const r=canvas.getBoundingClientRect();const t=e.touches[0];
-    const wx=(t.clientX-r.left-ox)/sc,wy=(oy-(t.clientY-r.top))/sc;
-    testVec.x=Math.round(wx*4)/4;testVec.y=Math.round(wy*4)/4;draw();
-  },{passive:false});
-  canvas.addEventListener('touchend',()=>{dragging=false;});
-}
-</script>
-</body>
-</html>
+})();</script></body></html>
