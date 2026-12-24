@@ -556,9 +556,9 @@ function pregunta(i){
  const bases='En V = ℝ², sean B₁ = {(1, 0), ('+a+', 1)} y B₂ = E, la base canónica. ';
  const xy=vec(c,d), P=mat(1n,a,0n,1n), Q=mat(1n,0n,b,1n);
  switch(i){
- case 0:return yn('¿Es lineal T : ℝ² → ℝ dada por T(x, y) = '+a+'x + '+b+'y + '+z+'?',h,h?'Es una combinación lineal de las coordenadas.':'T(0, 0) = '+z+' y debería ser 0.');
- case 1:return yn('Para T(x) = '+b+'x + '+z+'x² en ℝ, ¿se cumple T(2x) = 2T(x) para todo x?',h,'T(2x) − 2T(x) = '+2n*z+'x². '+(h?'La diferencia siempre es cero.':'Pruebe x = 1.'));
- case 2:return yn('Sea T(x, y) = '+a+'x + '+z+'xy de ℝ² en ℝ. ¿Se cumple la aditividad para todo par de vectores?',h,h?'La expresión se reduce a '+a+'x.':'T(1, 1) = '+(a+z)+' mientras que T(1, 0) + T(0, 1) = '+a+'.');
+ case 0:return yn('¿Es lineal T : ℝ² → ℝ dada por T(x, y) = '+a+'x + '+(b==1?'':b)+'y'+(h?'':' + '+z)+'?',h,h?'Es una combinación lineal de las coordenadas.':'T(0, 0) = '+z+' y debería ser 0.');
+ case 1:return yn('Para T(x) = '+(b==1?'':b)+'x'+(h?'':' + '+z+'x²')+' en ℝ, ¿se cumple T(2x) = 2T(x) para todo x?',h,h?'T(2x) = '+2n*b+'x = 2T(x) para todo x.':'T(2x) − 2T(x) = '+2n*z+'x². Pruebe x = 1.');
+ case 2:return yn('Sea T(x, y) = '+a+'x + '+a+(h?'y':'xy')+' de ℝ² en ℝ. ¿Se cumple la aditividad para todo par de vectores?',h,h?'T es una combinación lineal de las coordenadas. Al sumar dos vectores se suman sus coordenadas.':'T(1, 1) = '+(a+z)+' mientras que T(1, 0) + T(0, 1) = '+a+'.');
  case 3:return ask('Sea T : V → ℝ lineal. Si T(u) = '+a+' y T(v) = '+b+', ¿cuánto vale T('+c+'u + v)?',[a*c+b],'Use '+c+'T(u) + T(v) = '+c+'·'+a+' + '+b+'.');
  case 4:return ask(lin+'T(e₁) = '+w+' y T(e₂) = (0, 1). Halle T'+vec(a,d)+'.',[a*b,a*c+d],'Sume '+a+'T(e₁) y '+d+'T(e₂).');
  case 5:return ask(lin+B+', T(1, 0) = (1, 0) y T('+a+', 1) = '+w+'. Halle T(0, 1).',[b-a,c],'Reste '+a+' veces la primera imagen de la segunda.');
@@ -576,14 +576,14 @@ function pregunta(i){
  case 17:return yn(D+'dim(W) = '+m+' y R(T) = '+a+'. ¿Es sobreyectiva?',h,'Compare la dimensión de la imagen, '+a+', con la del codominio, '+m+'. Deben ser iguales.');
  case 18:return yn('Si dim(V) = '+a+' y dim(W) = '+m+' sobre ℝ, ¿existe un isomorfismo de V en W?',h,'En dimensión finita, V ≅ W si y solo si sus dimensiones coinciden. Compare '+a+' y '+m+'.');
  case 19:return yn(D+'inyectiva, con dim(V) = '+a+' y dim(W) = '+m+'. ¿Es un isomorfismo?',h,'Por inyectividad el rango es '+a+'. Para ser sobreyectiva debe alcanzar '+m+'.');
- case 20:return ask(bases+'Para T(x, y) = (x, '+b+'y), halle '+A12+'.',[1n,a,0n,b],'Las columnas son (1, 0) y '+vec(a,b)+' escritas como columnas en B₂.');
+ case 20:return ask(bases+'Para T(x, y) = (x, '+(b==1?'':b)+'y), halle '+A12+'.',[1n,a,0n,b],'Las columnas son (1, 0) y '+vec(a,b)+' escritas como columnas en B₂.');
  case 21:return ask('Si '+A12+' = '+P+' y [v]<sub>B₁</sub> = '+colHTML([fr(c),fr(d)])+', halle [T(v)]<sub>B₂</sub> como columna.',[c+a*d,d],'Multiplique la matriz por la columna de coordenadas de v.');
- case 22:return ask(bases+'Si T(x, y) = ('+b+'x, y), halle [T]<sup>B₁</sup><sub>B₂</sub>.',[b,-a,0n,1n],'En B₁ las coordenadas de T(e₂) son −'+a+' y 1. La primera columna contiene '+b+' y 0.');
+ case 22:return ask(bases+'Si T(x, y) = ('+(b==1?'':b)+'x, y), halle [T]<sup>B₁</sup><sub>B₂</sub>.',[b,-a,0n,1n],'En B₁ las coordenadas de T(e₂) son −'+a+' y 1. La primera columna contiene '+b+' y 0.');
  case 23:return ask('Para T : V → W lineal, con bases B₁ de V y B₂ de W, dim(V) = '+a+' y dim(W) = '+dim+', ¿cuántas filas tiene '+A12+'?',[dim],'Cada columna contiene las coordenadas en la base de llegada B₂.');
  case 24:return ask('Si [T]<sub>E</sub> = '+P+', halle [T⁻¹]<sub>E</sub>.',[1n,-a,0n,1n],'La inversa deshace la suma de '+a+' veces la segunda coordenada a la primera.');
  case 25:return ask('Si [T]<sub>E</sub> = '+P+' y [S]<sub>E</sub> = '+Q+', halle [S ∘ T]<sub>E</sub>.',[1n,a,b,1n+a*b],'Multiplique [S] por [T], en ese orden. La última entrada es '+b+'·'+a+' + 1.');
  case 26:return ask('Si [T]<sub>E</sub> = '+P+' y [S]<sub>E</sub> = '+Q+', halle [T ∘ S]<sub>E</sub>.',[1n+a*b,a,b,1n],'Multiplique [T] por [S]. La primera entrada es 1 + '+a+'·'+b+'.');
- case 27:return yn('Sea T(x, y) = (x + '+z+'y, y) y sea S la reflexión respecto del eje x. ¿Es S ∘ T = T ∘ S?',h,h?'T es la identidad. Ambos órdenes dan S.':'En (0, 1) los resultados son '+vec(z,-1n)+' y '+vec(-z,-1n)+'.');
+ case 27:return yn('Sea T(x, y) = '+(h?'('+a+'x, y)':'(x + '+z+'y, y)')+' y sea S la reflexión respecto del eje x. ¿Es S ∘ T = T ∘ S?',h,h?'Ambos órdenes envían (x, y) a ('+a+'x, −y).':'En (0, 1) los resultados son '+vec(z,-1n)+' y '+vec(-z,-1n)+'.');
  case 28:return ask(bases+'Halle '+C12+'.',[1n,a,0n,1n],'Escriba los vectores de B₁ como columnas en la base canónica.');
  case 29:return ask(bases+'Halle [I<sub>V</sub>]<sup>B₁</sup><sub>B₂</sub>.',[1n,-a,0n,1n],'Para pasar de coordenadas canónicas a B₁, reste '+a+' veces la segunda coordenada de la primera.');
  case 30:return ask('Si C = [I<sub>V</sub>]<sup>B</sup><sub>B′</sub> = '+P+' y [T]<sub>B</sub> = '+mat(b,0n,0n,c)+', halle [T]<sub>B′</sub>.',[b,a*(b-c),0n,c],'Calcule C⁻¹[T]<sub>B</sub>C. La entrada superior derecha es '+a+'('+b+' − '+c+').');
