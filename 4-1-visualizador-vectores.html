@@ -261,7 +261,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');else s=s.replace(/e([+-]?)(\d+)/,function(m,g,d){return'·10^'+(g==='-'?'−':'')+d;});return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -623,7 +623,10 @@ function rotulosNorma2D(){
     const [sx,sy]=aPantalla(n[0]/2,n[1]/2);
     const off=18,px=-n[1]/len,py=n[0]/len;
     const r=fracSqrtStr(vNorm2(c));
-    const txt=r.rational?('‖'+v.name+'‖ = '+r.str):('‖'+v.name+'‖ ≈ '+Math.sqrt(fNum(vNorm2(c))).toFixed(2).replace('.',','));
+    /* norma irracional pequeña: cifras significativas, para no rotular «≈ 0,00» */
+    const nv=Math.sqrt(fNum(vNorm2(c)));let ap=nv.toFixed(2);
+    if(parseFloat(ap)===0)ap=nv.toPrecision(3).replace(/e([+-]?)(\d+)/,function(m,g,d){return'·10^'+(g==='-'?'−':'')+d;});
+    const txt=r.rational?('‖'+v.name+'‖ = '+r.str):('‖'+v.name+'‖ ≈ '+ap.replace('.',','));
     const x=sx+px*off,y=sy-py*off;
     const w=ctx2.measureText(txt).width;
     ctx2.fillStyle='rgba(255,255,255,0.85)';

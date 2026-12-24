@@ -255,7 +255,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');else s=s.replace(/e([+-]?)(\d+)/,function(m,g,d){return'·10^'+(g==='-'?'−':'')+d;});return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -418,10 +418,21 @@ function fT(f){return (f.n<0n||f.d!==1n)?'('+fD(f)+')':fD(f);}
 /* Cociente en línea */
 function quot(a,b){return '('+a+')/('+b+')';}
 function angTxt(a,b){
-  const g=vAngleDeg(a,b);
-  if(g===null)return'= no definido';
-  if(g===0||g===90||g===180)return'= '+g+'°';
-  return'≈ '+g.toFixed(2).replace('.',',')+'°';
+  if(vIsZero(a)||vIsZero(b))return'= no definido';
+  /* 90°, 0° y 180° con signo igual solo por igualdad exacta: u · v = 0, o u y v paralelos (x₁y₂ − y₁x₂ = 0) */
+  const d=vDot(a,b), cr=fSub(fMul(a[0],b[1]),fMul(a[1],b[0]));
+  if(fIsZ(d))return'= 90°';
+  if(fIsZ(cr))return'= '+(fSgn(d)>0?0:180)+'°';
+  /* θ = atan2(|x₁y₂ − y₁x₂|, u · v): estable también para vectores casi paralelos */
+  const g=Math.atan2(Math.abs(fNum(cr)),fNum(d))*180/Math.PI;
+  const esp=s=>[0,90,180].indexOf(parseFloat(s))>=0;
+  const t=g.toFixed(2);
+  if(!esp(t))return'≈ '+t.replace('.',',')+'°';
+  /* un ángulo que no es exactamente 0°, 90° ni 180° no debe mostrarse como tal: más precisión (hasta 10 decimales) */
+  let red=g.toPrecision(4);
+  if(esp(red)){red=null;for(let k=3;k<=10&&red===null;k++){const s=g.toFixed(k);if(!esp(s))red=s.replace(/\.?0+$/,'');}}
+  if(red===null)return'≈ '+parseFloat(g.toFixed(10))+'° (no exactamente)';
+  return'≈ '+red.replace('.',',').replace(/e([+-]?)(\d+)/,function(m,s,n){return'·10^'+(s==='-'?'−':'')+n;})+'°';
 }
 /* Nombres y vectores según la dirección elegida */
 function actores(){

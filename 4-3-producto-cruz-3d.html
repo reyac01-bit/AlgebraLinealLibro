@@ -291,7 +291,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');else s=s.replace(/e([+-]?)(\d+)/,function(m,g,d){return'·10^'+(g==='-'?'−':'')+d;});return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -474,6 +474,8 @@ function raizAcotada(n){
 }
 /* Coma decimal y, si la cadena viene en notación científica, «·10^» con menos tipográfico */
 function cient(s){return s.replace('.',',').replace(/-/g,'−').replace('e','·10^');}
+/* Signo que precede a normTxt: « = » ante la forma exacta y nada ante «≈ …», para no escribir «= ≈» */
+function ig(t){return t.charAt(0)==='≈'?' ':' = ';}
 /* Presentación de una norma ‖w‖ = √f: forma exacta y, si es irracional, «≈ decimal» */
 function normTxt(f){
   if(f.n===0n)return '0';
@@ -482,7 +484,14 @@ function normTxt(f){
   if(b===1n)return fD(num);               /* racional exacto */
   const val=Math.sqrt(fNum(f));
   /* valores pequeños: cifras significativas, para no imprimir «≈ 0» */
-  const aprox=cient((val>=1e7||val<1e-4)?val.toExponential(4):(val<0.0005?val.toPrecision(4):val.toFixed(3)).replace(/\.?0+$/,''));
+  let aprox=(val>=1e7||val<1e-4)?val.toExponential(4):(val<0.0005?val.toPrecision(4):val.toFixed(3)).replace(/\.?0+$/,'');
+  /* una norma irracional no es un entero: se añaden decimales (hasta 10, sin pasar de 15 cifras) hasta distinguirla */
+  if(/^\d+$/.test(aprox)){
+    const ent=aprox;
+    for(let k=4;k<=Math.min(10,15-ent.length);k++){const s=val.toFixed(k).replace(/\.?0+$/,'');if(!/^\d+$/.test(s)){aprox=s.replace('.',',');break;}}
+    if(aprox===ent)aprox=ent+' (no exactamente)';
+  }
+  else aprox=cient(aprox);
   if(b>1000000000000n)return '≈ '+aprox;  /* radicando sin forma útil: solo aproximación */
   const coef=(num.n===1n)?'':(''+num.n);
   return coef+'√'+b+(num.d===1n?'':'/'+num.d)+' ≈ '+aprox;
@@ -576,10 +585,10 @@ function pintarMagnitudes(u,v,c){
   h+='<div class="result-block"><div class="rb-title">Producto cruz</div>'+
      '<span class="val">u × v = '+vStr(c)+'</span></div>';
   h+='<div class="result-block"><div class="rb-title">Área del paralelogramo determinado por u y v</div>'+
-     'Área(P) = ‖u × v‖ = <span class="val">'+areaTxt+'</span></div>';
+     'Área(P) = ‖u × v‖'+ig(areaTxt)+'<span class="val">'+areaTxt+'</span></div>';
   h+='<div class="result-block"><div class="rb-title">Otras magnitudes</div>'+
-     '‖u‖ = <span class="val">'+normTxt(vNorm2(u))+'</span><br>'+
-     '‖v‖ = <span class="val">'+normTxt(vNorm2(v))+'</span><br>'+
+     '‖u‖'+ig(normTxt(vNorm2(u)))+'<span class="val">'+normTxt(vNorm2(u))+'</span><br>'+
+     '‖v‖'+ig(normTxt(vNorm2(v)))+'<span class="val">'+normTxt(vNorm2(v))+'</span><br>'+
      'u · v = <span class="val">'+fD(vDot(u,v))+'</span><br>'+
      'Ángulo entre u y v: <span class="val">'+angTxt+'</span></div>';
 
@@ -603,7 +612,7 @@ function pintarTira(u,v,c){
     '<span><b style="color:'+COL_U+'">u</b> = '+vStr(u)+'</span>'+
     '<span><b style="color:'+COL_V+'">v</b> = '+vStr(v)+'</span>'+
     '<span><b style="color:'+COL_C+'">u × v</b> = '+vStr(c)+'</span>'+
-    '<span>Área = '+normTxt(vNorm2(c))+'</span>';
+    '<span>Área'+ig(normTxt(vNorm2(c)))+normTxt(vNorm2(c))+'</span>';
 }
 
 /* ---------- escena tridimensional ---------- */

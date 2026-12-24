@@ -273,7 +273,7 @@ function fracSqrtStr(f){
   return{str,exact:true,rational:false};
 }
 /* Presentación de una norma: exacta y, si no es racional, «≈ decimal» */
-function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');return r.str+' ≈ '+s.replace('.',',');}
+function normStr(f,k){const r=fracSqrtStr(f);if(r.rational)return r.str;const x=Math.sqrt(fNum(f));k=(k===undefined)?3:k;/* valores pequeños: cifras significativas, para no imprimir «≈ 0» */let s=(x>0&&x<0.0005)?x.toPrecision(3):x.toFixed(k);if(s.indexOf('e')<0)s=s.replace(/\.?0+$/,'');else s=s.replace(/e([+-]?)(\d+)/,function(m,g,d){return'·10^'+(g==='-'?'−':'')+d;});return r.str+' ≈ '+s.replace('.',',');}
 
 /* ---------- 3. Vectores de fracciones ---------- */
 function vAdd(u,v){return u.map((x,i)=>fAdd(x,v[i]));}
@@ -445,6 +445,19 @@ function decStr(x,k){
   }
   return(x<0?'−':'')+s.replace('.',',');
 }
+/* Decimal de un valor que se sabe IRRACIONAL: nunca se presenta como un entero. Si con k decimales el redondeo da un entero,
+   se añaden decimales (hasta 10, sin pasar de las 15 cifras significativas fiables en un Number) hasta distinguirlo;
+   si no se logra, se indica «(no exactamente)». */
+function decIrr(x,k){
+  const s=decStr(x,k);
+  if(!/^−?\d+$/.test(s))return s;
+  const ax=Math.abs(x),tope=Math.min(10,15-String(Math.round(ax)).length);
+  for(let d=((k===undefined)?3:k)+1;d<=tope;d++){
+    const t=ax.toFixed(d);
+    if(!/^\d+\.0+$/.test(t))return(x<0?'−':'')+t.replace(/0+$/,'').replace('.',',');
+  }
+  return s+' (no exactamente)';
+}
 
 /* ---------- B. Números de la forma c√b (c fracción, b entero ≥ 1) ---------- */
 function radStr(R){
@@ -560,7 +573,7 @@ function cadenasPaso(P){
   const C={r:P.r,v:vStr(P.v),productos:[],suma:vStr(P.suma),vp:vStr(P.vp),cero:P.cero};
   P.productos.forEach(p=>{
     const irr=(p.valor.b!==1n&&!fIsZ(p.valor.c));
-    C.productos.push({i:p.i,cap:p.cap,rac:radStr(p.valor),dec:irr?decStr(radNum(p.valor)):null,coef:fD(p.coef),proy:vStr(p.proy)});
+    C.productos.push({i:p.i,cap:p.cap,rac:radStr(p.valor),dec:irr?decIrr(radNum(p.valor)):null,coef:fD(p.coef),proy:vStr(p.proy)});
   });
   if(P.cero)return C;
   C.n2=fD(P.n2);
@@ -568,13 +581,13 @@ function cadenasPaso(P){
   const num2=P.c.n*P.c.n*P.q,den2=P.c.d*P.c.d;
   C.raiz='√'+(den2===1n?(''+num2):'('+num2+'/'+den2+')');
   C.norma=radStr(P.norma);
-  C.normaDec=P.racional?null:decStr(radNum(P.norma));
+  C.normaDec=P.racional?null:decIrr(radNum(P.norma));
   const N=P.norma.c.n,D=P.norma.c.d;
   C.inv=P.racional?fD(fr(D,N)):((D%P.b===0n)?radStr({c:fr(D/P.b,N),b:P.b}):(D+'/'+(N===1n?'√'+P.b:'('+N+'√'+P.b+')')));   /* 1/‖v_r′‖ */
   C.factor=factorStr(P);
   C.w=vStr(P.w);
   C.u=P.u.map(radStr);
-  C.uDec=P.racional?null:P.u.map(x=>decStr(radNum(x)));
+  C.uDec=P.racional?null:P.u.map(x=>(x.b!==1n&&!fIsZ(x.c))?decIrr(radNum(x)):decStr(radNum(x)));
   C.uVec='('+C.u.join(', ')+')';
   C.uDecVec=P.racional?null:'('+C.uDec.join(', ')+')';
   return C;
