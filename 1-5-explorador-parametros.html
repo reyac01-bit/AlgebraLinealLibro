@@ -524,10 +524,10 @@ function renderCriticals(){
   }
   crits.sort((u,v)=>u.k-v.k);
   if(crits.length===0){
-    row.innerHTML=`<span style="font-size:0.72rem;color:var(--text-muted);">La clasificación no cambia en el rango [${KMIN}, ${KMAX}].</span>`;
+    row.innerHTML=`<span style="font-size:0.72rem;color:var(--text-muted);">No se detectaron cambios en los puntos muestreados del intervalo [${KMIN}, ${KMAX}].</span>`;
     return;
   }
-  let h=`<span style="font-size:0.72rem;color:var(--text-secondary);font-weight:600;align-self:center;">Valores críticos detectados:</span>`;
+  let h=`<span style="font-size:0.72rem;color:var(--text-secondary);font-weight:600;align-self:center;">Cambios detectados en la malla:</span>`;
   crits.forEach(cr=>{
     const col=clsColor(cr.c);
     h+=`<button class="crit-chip" style="color:${col};border-color:${col};" onclick="jumpTo(${cr.k})">${letter} = ${fStr(frN(cr.k))}${cr.border?' (frontera)':''}</button>`;
